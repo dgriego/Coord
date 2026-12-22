@@ -2,4 +2,15 @@
 //! One binary, so adding a file here doesn't add a link step.
 mod access;
 mod auth;
+mod billing;
+mod daybook;
+mod items;
+mod onboarding;
+mod orders;
+mod outside;
+mod paper;
+mod projects;
+mod proposals;
+mod schedules;
+mod tasks_time;
 mod world;

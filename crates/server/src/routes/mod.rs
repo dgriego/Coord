@@ -1,11 +1,50 @@
 //! Every route. One file per part of the product, each ending in a `routes` function.
 use crate::access::Api;
 
-mod auth;
-mod files;
-mod share;
+pub mod auth;
+pub mod board;
+pub mod clip;
+pub mod daybook;
+pub mod files;
+pub mod invoices;
+pub mod items;
+pub mod jump;
+pub mod onboarding;
+pub mod outside;
+pub mod paper;
+pub mod pos;
+pub mod projects;
+pub mod proposals;
+pub mod schedules;
+pub mod share;
+pub mod tasks;
+pub mod time;
+pub mod types;
+pub mod vendors;
 
 /// Files come first: their larger body limit covers only the routes added before it.
 pub fn all(api: Api) -> Api {
-    [files::routes, auth::routes, share::routes].into_iter().fold(api, |api, add| add(api))
+    let parts = [
+        files::routes,
+        auth::routes,
+        share::routes,
+        projects::routes,
+        items::routes,
+        types::routes,
+        clip::routes,
+        vendors::routes,
+        tasks::routes,
+        time::routes,
+        proposals::routes,
+        pos::routes,
+        board::routes,
+        schedules::routes,
+        outside::routes,
+        invoices::routes,
+        onboarding::routes,
+        daybook::routes,
+        jump::routes,
+        paper::routes,
+    ];
+    parts.into_iter().fold(api, |api, add| add(api))
 }
