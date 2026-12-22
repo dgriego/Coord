@@ -1,21 +1,23 @@
-
+/* Text colors here all read at 4.5:1 or better on every surface below them. Keep it that way. */
 :root {
   color-scheme: light;
   --ink: light-dark(#18181b, #e9e7e2);
   --ink-2: light-dark(#3f3f46, #c8c5bd);
-  --muted: light-dark(#71717a, #9a978f);
-  --faint: light-dark(#a1a1aa, #6c6a64);
+  --muted: light-dark(#5f5f68, #a8a59d);
+  --faint: light-dark(#6b6b73, #918e86);
   --paper: light-dark(#f7f6f3, #121211);
   --surface: light-dark(#ffffff, #1a1a18);
   --surface-2: light-dark(#fbfaf8, #20201e);
   --tint: light-dark(#f1efeb, #262523);
   --line: light-dark(#e6e3dd, #2f2e2b);
   --line-strong: light-dark(#d4d0c8, #45433f);
-  --accent: light-dark(#b4532a, #e8875c);
+  --accent: light-dark(#ab4e27, #e8875c);
   --accent-tint: light-dark(#f8ebe4, #3a241a);
-  --ok: light-dark(#2f7d4f, #6cc391);
+  --ok: light-dark(#2b7649, #6cc391);
   --ok-tint: light-dark(#e7f3ec, #183024);
-  --warn: light-dark(#b7791f, #e3b25a);
+  --warn: light-dark(#8f5a10, #e3b25a);
+  --amber: light-dark(#b7791f, #e3b25a); /* bars and dots, never words */
+  --on: light-dark(#fff, #1a1a18); /* words and ticks on ok, bad and accent */
   --warn-tint: light-dark(#fbf2e2, #362a14);
   --bad: light-dark(#c2362b, #ef7d72);
   --bad-tint: light-dark(#fbe9e7, #3a1c19);
@@ -52,7 +54,7 @@ a { color: inherit; text-decoration: none; }
 svg.lucide { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 1.75; }
 .num, .mono { font-variant-numeric: tabular-nums; }
 .mono { font-family: var(--mono); font-size: 12.5px; letter-spacing: -0.01em; }
-:focus-visible { outline: 3px solid var(--halo); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 h1, h2, h3, h4 { margin: 0; letter-spacing: -0.02em; }
 h1 { font-size: 26px; font-weight: 650; line-height: 1.15; }
 h2 { font-size: 17px; font-weight: 620; }
@@ -85,8 +87,8 @@ p { margin: 0; }
 .btn[disabled] { opacity: 0.45; pointer-events: none; }
 .btn.primary { background: var(--ink); color: var(--paper); box-shadow: 0 1px 2px #0003, inset 0 1px 0 #ffffff1f; }
 .btn.primary:hover { background: color-mix(in oklab, var(--ink) 86%, var(--paper)); }
-.btn.accent { background: var(--accent); color: #fff; box-shadow: 0 1px 2px #0003, inset 0 1px 0 #ffffff2a; }
-.btn.danger { background: var(--bad); color: #fff; box-shadow: none; }
+.btn.accent { background: var(--accent); color: var(--on); box-shadow: 0 1px 2px #0003, inset 0 1px 0 #ffffff2a; }
+.btn.danger { background: var(--bad); color: var(--on); box-shadow: none; }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--ink-2); }
 .btn.ghost:hover { background: var(--tint); color: var(--ink); }
 .btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
@@ -132,7 +134,9 @@ kbd, .kbd {
   background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong);
   transition: box-shadow var(--dur);
 }
-.textarea { height: auto; min-height: 70px; padding: 8px 10px; resize: vertical; }
+.textarea { field-sizing: content; height: auto; min-height: 70px; padding: 8px 10px; resize: vertical; }
+/* One value that takes a second line when it needs one, so nothing is cut off. */
+.input.wraps { display: block; field-sizing: content; height: auto; min-height: 34px; padding-block: 7px; line-height: 20px; resize: none; }
 .input:focus, .textarea:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--halo); }
 .input::placeholder { color: var(--faint); }
 .input.sm { height: 28px; font-size: 12.5px; }
@@ -140,7 +144,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .swatch > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 .swatch:has(> img)::before { display: none; }
 @media (pointer: coarse) {
-  .btn { height: 40px; } .btn.sm { height: 36px; } .btn.icon { width: 40px; }
-  .input { height: 42px; font-size: 16px; } .input.sm { height: 38px; font-size: 16px; } .textarea { font-size: 16px; }
+  .btn { height: 40px; } .btn.sm { height: 36px; } .btn.icon { width: 40px; } .btn.icon.sm { width: 36px; }
+  .input { height: 44px; font-size: 16px; } .input.sm { height: 40px; font-size: 16px; } .input.wraps { min-height: 44px; padding-block: 12px; } .textarea { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

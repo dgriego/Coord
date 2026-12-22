@@ -157,7 +157,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .cut-small { display: flex; align-items: center; gap: 14px; padding: 13px 18px; }
 .cut-small .grow { display: flex; flex-direction: column; line-height: 1.4; }
 .cut-small img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
-.cut-ok { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ok); color: #fff; }
+.damage { flex-wrap: wrap; box-shadow: inset 3px 0 0 var(--warn), var(--shadow-1); } .damage .grow { flex-basis: 200px; }
+.cut-ok { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ok); color: var(--on); }
 .cut-ok svg.lucide { width: 14px; height: 14px; stroke-width: 3; }
 
 .receive { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
@@ -166,6 +167,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .receive-line .grow { display: flex; flex-direction: column; line-height: 1.35; }
 .receive .segmented { align-self: flex-start; margin-top: 6px; }
 .receive .segmented button { height: 32px; }
+.receive-which { display: flex; flex-wrap: wrap; gap: 8px; }
+.receive-which .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .receive-photo { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; }
 
 @media (max-width: 1080px) { .po-grid { grid-template-columns: minmax(0, 1fr); } .po-paper { position: static; max-width: 560px; } }
