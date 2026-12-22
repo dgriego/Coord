@@ -1,0 +1,8 @@
+import type { Proposal } from "../../api/types.ts"
+import { ProposalSheet } from "../../outside/client/ProposalSheet.tsx"
+import { fileUrl } from "../../api/client.ts"
+
+/** The client's own page, drawn by the same code, with its buttons asleep. */
+export function Preview({ p, studio }: { p: Proposal; studio: string }) {
+  return <div class="prop-preview outside" inert><ProposalSheet p={p} studio={studio} file={fileUrl} decide={() => undefined} sign={async () => undefined} /></div>
+}

@@ -19,6 +19,9 @@ export function shortDay(day: string): string {
   return d.toLocaleDateString("en-US", far ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" })
 }
 
+/** "The Hollis family" inside a sentence is "the Hollis family". */
+export const midSentence = (name: string): string => name.replace(/^The /, "the ")
+
 type Said = { text: string; tone: "ok" | "warn" | "bad" | "blue" | "outline" }
 export function proposalSays(p: Proposal, today: string): Said {
   const left = p.total - p.received
@@ -61,4 +64,21 @@ export function scheduleSays(s: Schedule, today: string): Said {
   if (!last) return { text: "Not issued yet", tone: "outline" }
   if (s.changes.length) return { text: `${plural(s.changes.length, "change")} since revision ${last.number}`, tone: "warn" }
   return { text: `Revision ${last.number}, issued ${when(last.issued, today)}`, tone: "ok" }
+}
+
+/** The line under a proposal's title. */
+export function proposalStory(p: Proposal, clientName: string, today: string): string {
+  const client = midSentence(clientName)
+  const yes = p.lines.filter((l) => l.decision === "approved").length, no = p.lines.filter((l) => l.decision === "declined").length
+  switch (p.status) {
+    case "draft": return p.lines.length ? `${plural(p.lines.length, "piece")} for ${client}. Nothing goes out until you send it.` : "Add a piece to get going."
+    case "replaced": return "A newer proposal took its place."
+    case "sent": {
+      if (!p.opened) return `Sent ${when(p.sent!, today)}. ${clientName} hasn't opened it yet.`
+      const said = [yes && `yes to ${yes}`, no && `no to ${no}`].filter(Boolean).join(", ")
+      return `Opened ${when(p.opened, today)}. ${said ? `So far: ${said}. Not signed yet.` : "No answer yet."}`
+    }
+    case "signed": return `${p.signed_by} signed ${when(p.signed!, today)}. ${p.received > 0 ? "Part of the payment is in." : "Next, the payment."}`
+    case "paid": return `${p.signed_by} signed and paid. ${yes === 1 ? "It's" : "They're"} ready to order.`
+  }
 }

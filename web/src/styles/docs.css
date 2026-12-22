@@ -33,3 +33,48 @@
   .doc-row .pill { margin-left: 76px; }
   .doc-row .doc-total { flex: 1; }
 }
+
+/* ---------- Proposals ---------- */
+.prop-stack { display: flex; flex: 0 0 74px; }
+.prop-stack .swatch { width: 38px; height: 38px; border-radius: 9px; box-shadow: 0 0 0 2px var(--surface), inset 0 0 0 1px #0000000f; }
+.prop-stack .swatch + .swatch { margin-left: -20px; }
+.prop-view { margin-bottom: 20px; }
+.prop-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 28px; align-items: start; }
+.prop-main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.prop-side { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 14px; }
+.prop-note h3, .prop-room { margin: 0 2px 8px; font-size: 13px; font-weight: 550; color: var(--muted); }
+.prop-note .textarea { min-height: 76px; }
+.prop-sent-note { max-width: 62ch; padding-left: 14px; border-left: 3px solid var(--line-strong); color: var(--ink-2); white-space: pre-line; }
+.prop-line { display: flex; align-items: center; gap: 14px; padding: 13px 16px; }
+.prop-line + .prop-line { border-top: 1px solid var(--line); }
+.prop-line .swatch { width: 56px; height: 56px; border-radius: 10px; }
+.prop-line .grow { display: flex; flex-direction: column; }
+.prop-line b { font-weight: 580; }
+.prop-line a:hover b { text-decoration: underline; text-underline-offset: 2px; }
+.prop-line.no > :is(.swatch, .prop-price) { opacity: 0.45; }
+.prop-price { display: flex; flex-direction: column; text-align: right; font-weight: 560; }
+.prop-price .small { font-weight: 400; }
+.prop-line blockquote { position: relative; margin: 8px 0 2px; padding: 9px 13px; border-radius: 4px 14px 14px 14px; background: var(--accent-tint); font-size: 13.5px; }
+.prop-said { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; flex: 0 0 62px; font-size: 13px; font-weight: 580; color: var(--faint); }
+.prop-said.pending { flex-basis: 104px; font-weight: 500; }
+.prop-said.approved { color: var(--ok); } .prop-said.declined { color: var(--bad); }
+.prop-add { align-self: flex-start; }
+.prop-totals dl { margin: 0; display: flex; flex-direction: column; gap: 9px; }
+.prop-totals dl > div { display: flex; justify-content: space-between; gap: 12px; }
+.prop-totals dt { color: var(--muted); } .prop-totals dd { margin: 0; }
+.prop-totals .sum { margin-top: 3px; padding-top: 12px; border-top: 1px solid var(--line); align-items: baseline; }
+.prop-totals .sum dt { color: var(--ink); font-weight: 580; } .prop-totals .sum dd { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+.prop-preview { max-width: 760px; margin: 0 auto; border-radius: var(--r-xl); box-shadow: var(--shadow-2); overflow: hidden; }
+.pick { display: flex; flex-direction: column; gap: 18px; margin: 16px -8px 0; }
+.pick header { display: flex; align-items: center; justify-content: space-between; padding: 0 0 2px 8px; }
+.pick h3 { font-size: 13px; color: var(--muted); font-weight: 550; }
+.pick-line { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 8px; border-radius: 10px; cursor: pointer; }
+.pick-line:hover { background: var(--tint); }
+.pick-line .swatch { width: 38px; height: 38px; }
+
+@media (max-width: 1080px) { .prop-grid { grid-template-columns: minmax(0, 1fr); } .prop-side { position: static; } }
+@media (max-width: 760px) {
+  .prop-line { flex-wrap: wrap; } .prop-line .grow { flex-basis: calc(100% - 90px); }
+  .prop-line .prop-price { flex: 1; text-align: left; padding-left: 70px; }
+  .doc-row.prop-row .pill { margin-left: 88px; }
+}
