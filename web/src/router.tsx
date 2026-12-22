@@ -1,5 +1,5 @@
 import { computed, signal } from "@preact/signals"
-import type { ComponentChildren, JSX } from "preact"
+import type { ComponentChildren, CSSProperties } from "preact"
 
 export const path = signal(location.pathname + location.search)
 /** How many steps back stay inside Coord. */
@@ -41,7 +41,7 @@ export function match(pattern: string, at = path.value): Record<string, string> 
 }
 export const query = computed(() => new URLSearchParams(path.value.split("?")[1] ?? ""))
 
-type LinkProps = { to: string; children?: ComponentChildren; class?: string; title?: string; style?: JSX.CSSProperties; "aria-label"?: string; onMouseEnter?: () => void }
+type LinkProps = { to: string; children?: ComponentChildren; class?: string; title?: string; style?: CSSProperties; "aria-label"?: string; onMouseEnter?: () => void }
 export function Link({ to, ...rest }: LinkProps) {
   const here = path.value.split("?")[0] === to
   return <a href={to} {...(here ? { "aria-current": "page" as const } : {})} {...rest} onClick={(e) => {

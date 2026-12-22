@@ -60,9 +60,10 @@ export const ColorPicker = ({ value, onPick }: { value: string; onPick: (c: stri
 export function Field({ label, hint, wrong, children }: { label: string; hint?: ComponentChildren; wrong?: string | null | undefined; children: ComponentChildren }) {
   return <label class="field"><span>{label}</span>{children}{wrong ? <span class="wrong" role="alert">{wrong}</span> : hint ? <span class="hint">{hint}</span> : null}</label>
 }
-type InputProps = Omit<JSX.IntrinsicElements["input"], "value" | "onChange" | "ref" | "size" | "role"> & { value: string; onValue: (v: string) => void; small?: boolean; bare?: boolean; ref?: Ref<HTMLInputElement> }
-export const Input = ({ value, onValue, small, bare, class: c, ...rest }: InputProps) =>
-  <input class={cx("input", small && "sm", bare && "bare", c as string)} value={value} onInput={(e) => onValue(e.currentTarget.value)} {...rest} />
+type InputType = "text" | "email" | "password" | "date" | "tel" | "url" | "search" | "number"
+type InputProps = Pick<JSX.IntrinsicElements["input"], "placeholder" | "disabled" | "autofocus" | "autocomplete" | "inputMode" | "id" | "name" | "min" | "max" | "required" | "onBlur" | "onFocus" | "onKeyDown" | "aria-label" | "style" | "maxLength"> & { type?: InputType; class?: string; value: string; onValue: (v: string) => void; small?: boolean; bare?: boolean; ref?: Ref<HTMLInputElement> }
+export const Input = ({ value, onValue, small, bare, class: c, type = "text", ...rest }: InputProps) =>
+  <input class={cx("input", small && "sm", bare && "bare", c)} type={type as "text"} value={value} onInput={(e) => onValue(e.currentTarget.value)} {...rest} />
 
 /** Saves when you leave it or press Enter. Escape puts it back. Good for editing in place. */
 export function EditText({ value, onSave, multiline, class: c, ...rest }: { value: string; onSave: (v: string) => void; multiline?: boolean; placeholder?: string; class?: string; "aria-label": string; disabled?: boolean }) {
