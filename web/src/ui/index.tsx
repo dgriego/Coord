@@ -41,7 +41,7 @@ export function Swatch({ color, image, src, weave, class: c }: { color: string; 
   return <div class={cx("swatch", weave && "weave", c)} style={{ "--c": color }}>{url && <img src={url} alt="" loading="lazy" />}</div>
 }
 export const Empty = ({ title, children }: { title: string; children?: ComponentChildren }) => <div class="empty"><h3>{title}</h3>{children}</div>
-export const Ghost = ({ height = 120 }: { height?: number }) => <div class="ghost" style={{ height }} aria-hidden />
+export const Ghost = ({ height = 120 }: { height?: number }) => <div class="skeleton" style={{ height }} aria-hidden />
 
 export const STEPS: { id: Journey; label: string }[] = [
   { id: "specified", label: "Specified" }, { id: "proposed", label: "With the client" }, { id: "approved", label: "Approved" }, { id: "paid", label: "Ready to order" }, { id: "ordered", label: "Ordered" },
@@ -129,8 +129,13 @@ export function FileDrop({ accept = "image/*,application/pdf", onFile, children 
 // ---------- Layers ----------
 function Layer({ kind, wide, onClose, children, label }: { kind: "dialog" | "sheet"; wide?: boolean; onClose: () => void; children: ComponentChildren; label: string }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => { ref.current?.showModal(); return () => ref.current?.close() }, [])
-  return <dialog ref={ref} class={cx(kind, wide && "wide")} aria-label={label} onCancel={(e) => { if (e.target === ref.current) { e.preventDefault(); onClose() } }} onMouseDown={(e) => { if (ref.current && e.target === ref.current && outside(e, ref.current)) onClose() }}>
+  useEffect(() => {
+    ref.current?.showModal()
+    // The panel takes the focus, not its close button, unless a field asked for it.
+    if (!ref.current?.querySelector("[autofocus]")) ref.current?.focus()
+    return () => ref.current?.close()
+  }, [])
+  return <dialog ref={ref} tabIndex={-1} class={cx(kind, wide && "wide")} aria-label={label} onCancel={(e) => { if (e.target === ref.current) { e.preventDefault(); onClose() } }} onMouseDown={(e) => { if (ref.current && e.target === ref.current && outside(e, ref.current)) onClose() }}>
     <Button look="ghost" size="sm" icon class="close" aria-label="Close" onClick={onClose}><X /></Button>{children}
   </dialog>
 }
