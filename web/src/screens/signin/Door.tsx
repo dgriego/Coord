@@ -1,15 +1,19 @@
 // The way in: signing in, opening a studio, joining one.
 import type { ComponentChildren, TargetedEvent } from "preact"
+import { lazy, Suspense } from "preact/compat"
 import { useState } from "preact/hooks"
 import { Refused } from "../../api/client.ts"
 import { Button, Field, Input } from "../../ui/index.tsx"
 import "../../outside/fonts.css"
 import "../../styles/signin.css"
 
-export function Door({ title, lead, children }: { title: string; lead: string; children: ComponentChildren }) {
+const desk = import.meta.env.VITE_LOOK === "desk"
+const Street = lazy(() => import("../../house/DoorStreet.tsx"))
+
+export function Door({ title, lead, studio = "", children }: { title: string; lead: string; studio?: string; children: ComponentChildren }) {
   return <main class="door">
     <div class="door-form"><span class="door-mark" aria-hidden /><h1>{title}</h1><p class="door-lead">{lead}</p>{children}</div>
-    <div class="door-board" aria-hidden><i class="linen" /><i class="oak" /><i class="clay" /><i class="stone" /><i class="brass" /><i class="mist" /></div>
+    {!desk ? <Suspense fallback={<div />}><Street studio={studio} /></Suspense> : <div class="door-board" aria-hidden><i class="linen" /><i class="oak" /><i class="clay" /><i class="stone" /><i class="brass" /><i class="mist" /></div>}
   </main>
 }
 

@@ -10,7 +10,7 @@ interface WorldProps { steps: Step[]; title: ComponentChildren; sub?: ComponentC
 export function World({ steps, title, sub, picture, children, say = {}, deep }: WorldProps) {
   const out = steps.at(-1)
   return <div class={`world ${hourNow()}${deep ? " deep" : ""}`}>
-    <header class="over">
+    <header class="title">
       {out && <nav class="steps" aria-label="Step back">{steps.map((s) => <a key={s.to} href={s.to} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(s.to, false, s.to !== "/") }}>{s === out && <span aria-hidden>←</span>}{s.label}</a>)}</nav>}
       <h1>{title}</h1>{sub && <p class="sub">{sub}</p>}
     </header>

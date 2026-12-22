@@ -48,7 +48,7 @@ function useCamera(to: Box): Box {
 function useSize(): [RefObject<HTMLDivElement | null>, { w: number; h: number }] {
   const ref = useRef<HTMLDivElement>(null), [size, setSize] = useState({ w: innerWidth, h: innerHeight * 0.5 })
   useLayoutEffect(() => {
-    const watch = new ResizeObserver(([e]) => setSize({ w: Math.max(1, e!.contentRect.width), h: Math.max(1, e!.contentRect.height) }))
+    const watch = new ResizeObserver(([e]) => { const { width: w, height: h } = e!.contentRect; if (w > 1 && h > 1) setSize({ w, h }) })
     watch.observe(ref.current!)
     return () => watch.disconnect()
   }, [])
@@ -125,14 +125,14 @@ function RoomView({ r, u: px, small, open, asleep, sees, pics, hover, onHover, o
   const real = room.pieces.filter((p) => p.stage === "here" || p.stage === "in").length
   const says = `${room.name}, ${plural(room.pieces.length, "piece")}, ${real} here${room.lit ? ", needs you" : ""}`
   const enter = onRoom && !open ? { role: "button" as const, tabindex: 0, "aria-label": says, ...press(() => onRoom(room.id)) } : { role: "group" as const, "aria-label": says }
-  return <g class={cx("room", room.lit && "lit", open && "open", asleep && "asleep")} {...enter}>
-    <rect class="room-wall" x={x} y={y} width={w} height={h} />
-    <rect class="room-floor" x={x} y={floor} width={w} height="15" />
+  return <g class={cx("cell", room.lit && "lit", open && "open", asleep && "asleep")} {...enter}>
+    <rect class="cell-wall" x={x} y={y} width={w} height={h} />
+    <rect class="cell-floor" x={x} y={floor} width={w} height="15" />
     {placed.map((p) => {
       const { piece: k } = p, on = onPiece && open
-      const act = on ? { role: "button" as const, tabindex: 0, "aria-label": `${k.name}. ${wordFor(k.stage)}${k.lit ? ", needs you" : ""}`, ...press(() => onPiece(k)), onMouseEnter: () => onHover?.(k.id), onMouseLeave: () => onHover?.(null) } : {}
+      const act = on ? { role: "button" as const, tabindex: 0, "aria-label": `${k.name}. ${wordFor(k.stage)}${k.lit ? ", needs you" : ""}`, ...press(() => onPiece(k)), onPointerEnter: (e: PointerEvent) => { if (e.pointerType === "mouse") onHover?.(k.id) }, onPointerLeave: () => onHover?.(null) } : {}
       const fill = k.image && pics[k.image] ? `url(#pic-${ident(k.image)})` : k.color
-      return <g key={k.id} class={cx("thing", k.stage, !sees(k) && "dim", hover === k.id && "hover")} style={{ "--c": k.color, "--f": fill }} {...act}>
+      return <g key={k.id} class={cx("piece", k.stage, !sees(k) && "dim", hover === k.id && "hover")} style={{ "--c": k.color, "--f": fill }} {...act}>
         <title>{k.name}</title>
         {/* A lamp is a small thing to hit. */}
         {on && <rect class="hit" x={p.x - 3} y={p.y - 3} width={p.w + 6} height={p.h + 6} />}
@@ -140,7 +140,7 @@ function RoomView({ r, u: px, small, open, asleep, sees, pics, hover, onHover, o
         {k.lit && !asleep && sees(k) && <circle class="bulb" cx={p.x + p.w / 2} cy={p.y - 7 * u} r={4.5 * u} />}
       </g>
     })}
-    {!open && <><path class="room-tag" d={`M${x} ${y}h${tag}v${22 * u}h${-tag}Z`} /><text class="room-name" style={{ "--u": u }} x={x + 9 * u} y={y + 16 * u} textLength={tag - 18 * u} lengthAdjust="spacingAndGlyphs">{room.name}</text></>}
-    {open && placed.length === 0 && <text class="room-empty" text-anchor="middle" x={x + w / 2} y={y + h / 2}>Nothing here yet</text>}
+    {!open && <><path class="cell-tag" d={`M${x} ${y}h${tag}v${22 * u}h${-tag}Z`} /><text class="cell-name" style={{ "--u": u }} x={x + 9 * u} y={y + 16 * u} textLength={Math.max(1, tag - 18 * u)} lengthAdjust="spacingAndGlyphs">{room.name}</text></>}
+    {open && placed.length === 0 && <text class="cell-empty" text-anchor="middle" x={x + w / 2} y={y + h / 2}>Nothing here yet</text>}
   </g>
 }

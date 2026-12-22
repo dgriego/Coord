@@ -19,7 +19,7 @@ export function PieceGround({ hub, item: i }: { hub: Hub; item: Item }) {
   const stage = stageOf(i), step = STAGES.findIndex((s) => s.id === stage), cards = hub.cards.filter((c) => c.item_id === i.id)
   return <div class="piece-ground">
     <div class="piece-main">
-      <ol class="journey" aria-label="How real it is">{STAGES.map((s, n) => <li key={s.id} class={n < step ? "past" : n === step ? "now" : ""} {...(n === step && { "aria-current": "step" as const })}><span class={`mark ${s.id}`} style={{ "--c": i.color }} aria-hidden />{s.word}</li>)}</ol>
+      <ol class="how-real" aria-label="How real it is">{STAGES.map((s, n) => <li key={s.id} class={n < step ? "past" : n === step ? "now" : ""} {...(n === step && { "aria-current": "step" as const })}><span class={`mark ${s.id}`} style={{ "--c": i.color }} aria-hidden />{s.word}</li>)}</ol>
       {cards.map((c, n) => <NeedCard key={c.key} card={c} big={n === 0} here />)}
       <Next hub={hub} item={i} quiet={cards.length > 0} />
     </div>
@@ -61,7 +61,7 @@ function Costs({ item: i }: { item: Item }) {
   const add = (): void => { if (name.trim()) { void addPart(i, name.trim(), i.components.length ? 1000 : i.qty * 1000); setName("") } }
   return <section class="costs"><h3>What it's made of</h3>
     {i.components.map((c) => <Part key={c.id} item={i} part={c} />)}
-    <form class="add-part" onSubmit={(e) => { e.preventDefault(); add() }}><input class="input" aria-label="Add a part" value={name} maxLength={200} placeholder={i.components.length ? "Add its fabric, a finish, labor…" : "Add what you're buying"} onInput={(e) => setName(e.currentTarget.value)} onBlur={add} /></form>
+    <form class="new-part" onSubmit={(e) => { e.preventDefault(); add() }}><input class="input" aria-label="Add a part" value={name} maxLength={200} placeholder={i.components.length ? "Add its fabric, a finish, labor…" : "Add what you're buying"} onInput={(e) => setName(e.currentTarget.value)} onBlur={add} /></form>
     <dl class="pays">
       {i.costs && person.sees_costs && <><div><dt>It costs you</dt><dd class="num">{money(i.costs.cost)}</dd></div><div><dt>You make</dt><dd class="num">{money(i.costs.margin)}</dd></div></>}
       {i.agreed ? <div class="sum"><dt>They pay, agreed</dt><dd class="num">{money(i.price)}</dd></div> : <div class="sum"><MoneyField label="They pay" value={i.price} disabled={!person.sees_costs} onValue={(price) => { if (price !== null) void saveItem(i, { pricing: { mode: "fixed", price } }) }} /></div>}

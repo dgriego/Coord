@@ -6,7 +6,7 @@ import { Door, Entry, Send, useEntry } from "./Door.tsx"
 
 function SignUp() {
   const f = useEntry({ studio_name: "", name: "", email: "", password: "" })
-  return <Door title="Let's open your studio" lead="Under a minute. You can change all of it later.">
+  return <Door title="Let's open your studio" lead="Under a minute. You can change all of it later." studio={f.values.studio_name}>
     <form onSubmit={f.submit(async () => { await api.post("/signup", { ...f.values, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }); await loadMe() })}>
       <Entry f={f} name="studio_name" label="Studio name" autocomplete="organization" autofocus />
       <Entry f={f} name="name" label="Your name" autocomplete="name" />
@@ -30,6 +30,6 @@ function LogIn() {
 
 export default function SignIn() {
   const [fresh, setFresh] = useState(location.search.includes("new"))
-  return <div class="door-wrap">{fresh ? <SignUp /> : <LogIn />}
+  return <div class="door-wrap house-look">{fresh ? <SignUp /> : <LogIn />}
     <p class="door-other">{fresh ? "Already have a studio here?" : "New to Coord?"} <Button look="ghost" size="sm" onClick={() => setFresh(!fresh)}>{fresh ? "Sign in" : "Open a studio"}</Button></p></div>
 }

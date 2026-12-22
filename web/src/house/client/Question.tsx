@@ -17,7 +17,7 @@ export function Question({ line: l, lines, studio, note, file, decide, onNext, o
     <div class="ask-in">
       {l.image && <img class="ask-photo" src={file(l.image)} alt="" />}
       <div class="ask-words">
-        {lines.length > 1 && <div class="dots">{lines.map((x, i) => <button key={x.id} type="button" class={cx("dot", x.decision, x.id === l.id && "now")} aria-label={`${x.name}, ${{ pending: "not answered", approved: "yes", declined: "not this one" }[x.decision]}`} aria-current={x.id === l.id} onClick={() => onPick(x.id)}>{i + 1}</button>)}</div>}
+        {lines.length > 1 && <div class="q-dots">{lines.map((x, i) => <button key={x.id} type="button" class={cx("q-dot", x.decision, x.id === l.id && "now")} aria-label={`${x.name}, ${{ pending: "not answered", approved: "yes", declined: "not this one" }[x.decision]}`} aria-current={x.id === l.id} onClick={() => onPick(x.id)}>{i + 1}</button>)}</div>}
         <h2 ref={heading} tabIndex={-1}>{l.name}{l.qty > 1 && ` × ${l.qty}`}</h2>
         {l.detail && <p>{l.detail}</p>}
         <p class="ask-price"><b class="num">{money(l.price)}</b>{l.freight > 0 && <span class="num">+ {money(l.freight)} estimated freight</span>}</p>

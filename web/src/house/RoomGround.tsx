@@ -30,7 +30,7 @@ export function RoomGround({ hub, room, hover, onHover }: { hub: Hub; room: Room
       <MoneyField label="Budget" value={room.budget || null} optional placeholder="No budget" onValue={(budget) => void editRoom(hub.project.id, room.id, { budget: budget ?? 0 as never })} />
       {items.length === 0 && <Button look="ghost" onClick={() => { go(`/h/${hub.project.id}`, false, true); void removeRoom(hub.project.id, room) }}>Remove this room</Button>}</div>}
     {said && <Slip text={said} to={who} onDone={() => setSaid(null)} />}
-    {links.map((l) => <p key={l.key} class="reading" role="status">Reading {l.host}…</p>)}
+    {links.map((l) => <p key={l.key} class="reading-link" role="status">Reading {l.host}…</p>)}
     {items.length === 0 ? <div class="lead"><h2>Start filling this room</h2><p>Type a name above, like “linen sofa”. Paste a link and Coord reads the picture and price. Or paste a whole list from a spreadsheet.</p></div> : <Rows hub={hub} items={sorted} room={false} hover={hover} onHover={onHover} />}
   </>
 }

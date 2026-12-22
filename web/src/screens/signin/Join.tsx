@@ -23,6 +23,6 @@ export default function Join() {
   const [info, setInfo] = useState<InviteInfo | null>(null)
   const [off, setOff] = useState<string | null>(null)
   useEffect(() => { api.post<InviteInfo>("/invite/look", { token }).then(setInfo, (e: unknown) => setOff(e instanceof Refused ? e.message : "This invite didn't open.")) }, [])
-  if (off) return <div class="door-wrap"><Door title="This invite is used up" lead={off}><Button size="lg" onClick={() => go("/", true)}>Go to sign in</Button></Door></div>
-  return <div class="door-wrap">{info && <JoinForm token={token} info={info} />}</div>
+  if (off) return <div class="door-wrap house-look"><Door title="This invite is used up" lead={off}><Button size="lg" onClick={() => go("/", true)}>Go to sign in</Button></Door></div>
+  return <div class="door-wrap house-look">{info && <JoinForm token={token} info={info} />}</div>
 }

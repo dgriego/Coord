@@ -9,13 +9,24 @@ and says which one needs you now.
 
 ## The three ideas
 
-1. **The Daybook.** The first screen of the day is a short stack of decisions, not a dashboard.
-   Each card says what happened, why it matters now, and has one obvious button. Clear the stack and
-   the day is yours.
-2. **The wall.** A project looks like the project: rooms, and in each room the actual things, with
-   their colors and photos. A thin bar on every card shows how far along it is.
-3. **One page for everyone outside.** The client, the vendor and the contractor each get one private
-   link. No account, no app, nothing to learn.
+1. **The street.** Every project is a house, and every lit window is something that needs you. The
+   first screen says where to start, what's next and what lands this week. Lights out means go home.
+2. **The house, cut open.** A project looks like the project. A piece is a pencil line while it's an
+   idea, hatched once the client is asked, inked at their yes, tinted while it's on its way, and in
+   full color when it's here. "Where are we?" and "where's my sofa?" are answered by looking.
+   Everything you can do is under the ground: one line to say it, one next move, then the papers.
+3. **The client sees the same house.** One private link, one question at a time with the picture
+   standing in front of that piece, a total, a signature. Vendors and contractors get a link too.
+   No account, no app, nothing to learn.
+
+One color has one meaning: lamp yellow is a light left on for you.
+
+## Where other tools leave room
+
+Checked in December 2026. Programa, Studio Designer, DesignFiles, Gather, Mydoma and Design Manager
+are built around tables of records, and most charge by the seat. What designers still do by hand, and Coord does:
+the whole state of a house at a glance, the weekly note to the client, the dates a mill or a vendor
+won't warn you about, moving a spreadsheet in by pasting it, and doing any of it on a phone on site.
 
 ## How we decide
 

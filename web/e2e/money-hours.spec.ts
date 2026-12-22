@@ -187,6 +187,8 @@ test("nothing up front, so every hour is billed", async ({ page }) => {
   // A draft lets go of its hours when it's deleted.
   await page.getByRole("button", { name: "More", exact: true }).click()
   await page.getByRole("menuitem", { name: "Delete draft" }).click()
+  // It steps back by itself once the draft is gone.
+  await expect(page.getByText(/^Draft deleted/)).toBeVisible()
   await page.goto(`${project}/billing`)
   await expect(page.getByRole("heading", { name: "13 h 15 min to bill" })).toBeVisible()
 })

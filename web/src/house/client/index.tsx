@@ -51,7 +51,7 @@ export default function ClientHouse({ link }: { link: string }) {
   const upfront = contract?.signed && !contract.upfront_paid && contract.upfront > 0 ? contract : null
 
   return <div class={`coord visit`}><div class={`world ${hourNow()}${unsigned ? " reading-it" : ""}`}>
-    <header class="over"><p class="visit-studio">{studio.name}</p><h1>{home.project_name}</h1><p class="sub">{headline(home)}</p></header>
+    <header class="title"><p class="visit-studio">{studio.name}</p><h1>{home.project_name}</h1><p class="sub">{headline(home)}</p></header>
     <div class="picture">{pieces.length > 0
       ? <Scene rooms={rooms} color={home.color} flat={kindOf({ id: "", name: home.project_name }) === "flat"} name={home.project_name} room={room} piece={focus?.id} onRoom={(r) => setLook({ room: r })} onPiece={(p) => setLook({ room: p.room, piece: p.id })} />
       : <div class="visit-lot"><Facade kind={kindOf({ id: "", name: home.project_name })} color={home.color} lights={0} sketch={unsigned || upfront !== null} /></div>}</div>
@@ -67,7 +67,7 @@ export default function ClientHouse({ link }: { link: string }) {
           {asking && <Tally p={asking} studio={studio.name} sign={sign(`proposals/${asking.id}`, asking.stamp)} onPick={(id) => { const p = pieceFor(id); if (p) setLook({ room: p.room, piece: p.id }) }} />}
           {due.map((p) => <Pay key={p.id} title={p.lines.length === 1 ? p.lines[0]!.name : "The pieces you approved"} amount={cents(p.total - p.received)} received={p.received} how={studio.pay_instructions} after="We place the orders as soon as it arrives." pdf={`/api${base}/pdf/${p.id}`} />)}
           <Invoices home={home} pdf={(id) => `/api${base}/pdf/${id}`} />
-          {home.install_date && <p>Install day is {longDay(home.install_date)}.</p>}
+          {home.install_date && !headline(home).includes("Install day") && <p>Install day is {longDay(home.install_date)}.</p>}
           <Pieces rooms={rooms} onPick={(p) => setLook({ room: p.room, piece: p.id })} />
           <footer class="visit-foot"><p>Something on your mind? Just reply to {studio.name}.</p>{contract?.signed && <p>You signed the agreement, {contract.signed_by}. <a href={`/api${base}/pdf/contract`} target="_blank" rel="noopener">Read it</a></p>}</footer>
         </>}

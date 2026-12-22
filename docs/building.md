@@ -49,8 +49,17 @@ While working: `cargo run -- demo` and `npm run dev` in `web/` (http://localhost
 ```
 cargo test                                      # money rules, and every route through the front door
 cd web && npx tsc --noEmit && npx vitest run    # the app's own logic
-npm run build && cargo build -p coord && npm run e2e   # the stories in docs/acceptance.md, in a browser
+npm run build && cargo build -p coord && npm run e2e   # the daily jobs, in a browser
+npm run e2e:desk   # every story in docs/acceptance.md, on the first version of the screens (then `npm run build` again)
 ```
+
+## Two looks, one server
+
+`web/src/house` is the app: a street of houses, the picture and the ground under it. Papers that are
+read or signed (contracts, invoices, schedules, settings) use the screens in `web/src/screens` on a
+plain sheet, through `house/Paper.tsx`. The first version, with its sidebar and Daybook, still builds
+with `VITE_LOOK=desk`. It's kept to compare against and because its stories cover the money and the
+rules. Classes in `house.css` must not share a name with `web/src/styles`: both load on one page.
 
 ## The try-it page
 

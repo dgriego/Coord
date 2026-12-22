@@ -3,13 +3,17 @@ import { lazy, Suspense } from "preact/compat"
 import { useEffect, useState } from "preact/hooks"
 import { api, Refused } from "../api/client.ts"
 import type { Opened } from "../api/types.ts"
+import { cx } from "../ui/index.tsx"
 import { Off } from "./Off.tsx"
 import "./fonts.css"
 import "../styles/outside.css"
 
+const desk = import.meta.env.VITE_LOOK === "desk"
+
+const clothes = (): Promise<unknown> => (desk ? Promise.resolve() : Promise.all([import("@fontsource-variable/bricolage-grotesque"), import("@fontsource-variable/instrument-sans"), import("../house/around.css")]))
 /** `VITE_LOOK=desk` builds the first version of the client's page. */
-const client = import.meta.env.VITE_LOOK === "desk" ? lazy(() => import("./client/index.tsx")) : lazy(() => import("../house/client/index.tsx"))
-const pages = { client, vendor: lazy(() => import("./vendor/index.tsx")), trade: lazy(() => import("./trade/index.tsx")) }
+const client = desk ? lazy(() => import("./client/index.tsx")) : lazy(() => import("../house/client/index.tsx"))
+const pages = { client, vendor: lazy(async () => { await clothes(); return import("./vendor/index.tsx") }), trade: lazy(async () => { await clothes(); return import("./trade/index.tsx") }) }
 
 const dark = matchMedia("(prefers-color-scheme: dark)")
 const followDevice = (): void => { document.documentElement.dataset.theme = dark.matches ? "dark" : "light" }
@@ -40,5 +44,5 @@ export default function Outside() {
   if (link === undefined) return <div class="outside" aria-busy="true" />
   if (link === null) return <Off offline={offline} />
   const Page = pages[link.audience]
-  return <div class="outside"><Suspense fallback={null}><Page key={link.link_id} link={link.link_id} /></Suspense></div>
+  return <div class={cx("outside", !desk && link.audience !== "client" && "house-look")}><Suspense fallback={null}><Page key={link.link_id} link={link.link_id} /></Suspense></div>
 }

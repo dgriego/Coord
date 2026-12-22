@@ -1,0 +1,14 @@
+/* The pages around the app, for people who aren't in it: the door, a vendor's order, a contractor's schedule. */
+.house-look { --sans: "Instrument Sans Variable", system-ui, sans-serif; --serif: "Bricolage Grotesque Variable", system-ui, sans-serif; }
+.house-look:is(.door-wrap, .outside) { font-family: var(--sans); --paper: #f6f1e7; --room: #f6f1e7; --surface: #fffdf8; --line: #ddd2bf; --line-strong: #a99c8a; --ink: #26221e; --ink-2: #453e37; --muted: #635a51; --tint: #ece4d5; --accent: #8a5200; background: var(--paper); color: var(--ink); color-scheme: light; }
+.house-look .btn.primary { background: #26221e; color: #fff8ea; border: 0; }
+.house-look :is(h1, h2, h3) { font-family: var(--serif); font-weight: 640; letter-spacing: -0.02em; }
+.house-look .door-mark { display: none; }
+.house-look .door { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } .house-look .door-other { width: 41%; }
+.door-street { height: 100dvh; position: sticky; top: 0; }
+.door-street .world { display: flex; align-items: flex-end; border-bottom: 90px solid #2a2521; } .door-street .houses { width: 100%; gap: 3%; padding: 0 6%; align-items: flex-end; }
+.door-street svg { flex: 1; min-width: 0; height: auto; max-height: 58vh; }
+.house-look .work-head { border-bottom: 3px solid var(--ink); padding: 0 0 16px; } .house-look .work-head h1 { font-size: 40px; }
+.house-look .work-card { border-radius: 0; background: none; box-shadow: none; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.house-look .work-now { background: #ffedc2; padding: 22px 20px; border: 0; }
+@media (max-width: 860px) { .house-look .door-street { height: 170px; position: static; } .door-street .world { border-bottom-width: 20px; } .door-street svg { max-height: 120px; } .house-look .door-other { width: auto; } }

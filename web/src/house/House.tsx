@@ -50,15 +50,15 @@ export function House({ params }: { params: Record<string, string> }) {
   const steps = [{ to: "/", label: "The street" }, ...(inRoom ? [{ to: `/h/${id}`, label: p.name }] : []), ...(piece && inRoom ? [{ to: `/h/${id}/${room}`, label: inRoom.name }] : [])]
   const left = p.install_date ? daysUntil(p.install_date, today) : null
   const total = (k: "planned" | "approved" | "paid") => cents(hub.rooms.reduce((n, r) => n + r.money[k], 0))
-  const scene = <Scene rooms={rooms} color={p.color} flat={kindOf(p) === "flat"} name={p.name} room={inRoom?.id} piece={piece?.id} only={see === null || hub.items.length === 0 ? null : only} hover={hover} onHover={setHover}
-    onRoom={(r) => go(`/h/${id}/${r}`, false, true)} onPiece={(k) => go(`/h/${id}/${k.room}/${k.id}`, false, true)} />
+  const scene = <div class={cx(p.status === "pending" && "sketching")}><Scene rooms={rooms} color={p.color} flat={kindOf(p) === "flat"} name={p.name} room={inRoom?.id} piece={piece?.id} only={see === null || hub.items.length === 0 ? null : only} hover={hover} onHover={setHover}
+    onRoom={(r) => go(`/h/${id}/${r}`, false, true)} onPiece={(k) => go(`/h/${id}/${k.room}/${k.id}`, false, true)} /></div>
 
   if (piece && inRoom) return <World steps={steps} title={piece.name} picture={scene} say={{ hub, room }} deep><PieceGround key={piece.id} hub={hub} item={piece} /></World>
   if (inRoom) return <World steps={steps} title={inRoom.name} sub={<RoomMoney hub={hub} id={inRoom.id} />} picture={scene} say={{ hub, room }}><RoomGround hub={hub} room={inRoom} hover={hover} onHover={setHover} /></World>
 
   const tab = (to: See, label: string, n: number | null, mark?: Stage) => <button key={to} type="button" class={cx("tab", to === "needs" && "lamp")} aria-pressed={at === to} onClick={() => setSee(to)}>{mark && <span class={cx("mark", mark)} style={{ "--c": p.color }} aria-hidden />}{label}{n !== null && <b class="num">{n}</b>}</button>
   return <World steps={steps} title={<EditText aria-label="Project name" value={p.name} onSave={(name) => { if (name) void saveProject(id, { name }) }} />}
-    sub={<>For {theClient(p.client_name)}. {p.install_date ? <>Install {niceDay(p.install_date)}{left !== null && left >= 0 && `, in ${plural(left, "day")}`}. </> : p.status === "active" && "No install day yet. "}{total("planned") > 0 && <><span class="num">{money(total("planned"))}</span> planned, <span class="num">{money(total("paid"))}</span> paid.</>}</>}
+    sub={<>For {theClient(p.client_name)}. {p.install_date ? <>Install {niceDay(p.install_date)}{left !== null && left >= 0 && `, in ${plural(left, "day")}`}. </> : p.status === "active" && "No install day yet. "}{total("planned") > 0 && <span class="line"><span class="num">{money(total("planned"))}</span> planned, <span class="num">{money(total("paid"))}</span> paid.</span>}</>}
     picture={scene} say={{ hub }}>
     <div class="ribbon" role="group" aria-label="What to look at">
       {hub.cards.length > 0 && tab("needs", "Needs you", hub.cards.length)}

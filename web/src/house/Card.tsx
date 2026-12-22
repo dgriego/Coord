@@ -29,7 +29,7 @@ export function NeedCard({ card: c, big, here, onGone }: { card: Card; big?: boo
   return <article class={cx("need", big && "big", m.leavingFor(c) && "leaving")} aria-label={c.title}>
     <div class="need-words"><h2>{c.title}</h2><p>{c.detail}</p></div>
     {(c.memo_file || c.cutting_file) && <div class="cloths">{[["Your memo", c.memo_file], ["Their cutting", c.cutting_file]].map(([label, f]) => <figure key={label}>{f ? <img src={fileUrl(f)} alt={label!} /> : <span class="cloth-none">No photo</span>}<figcaption>{label}</figcaption></figure>)}</div>}
-    {c.was !== null && c.now !== null && <p class="was-now"><s>{money(c.was)}</s> <b>{money(c.now)}</b></p>}
+    {c.was !== null && c.now !== null && <p class="price-change"><s>{money(c.was)}</s> <b>{money(c.now)}</b></p>}
     {asking ? <Question move={asking} blank={blank} onCancel={() => setAsking(null)} onAnswer={(a) => { setAsking(null); void m.move(c, asking, a) }} />
       : <div class="acts">{moves.map((mv, i) => <Button key={mv.label} look={i === 0 && big ? "primary" : "plain"} onClick={() => go1(mv)}>{mv.to?.startsWith("/po/") ? "Show me" : mv.label}</Button>)}<Button look="ghost" onClick={() => void m.snooze(c)}>Tomorrow</Button></div>}
   </article>
