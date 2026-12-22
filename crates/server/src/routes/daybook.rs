@@ -9,7 +9,7 @@ use crate::routes::notice::{Look, about, blank, rank, read_day};
 use crate::routes::notice_orders::Arrivals;
 use crate::routes::{notice_clients, notice_money, notice_orders};
 use axum::Json;
-use axum::extract::Query;
+use axum::extract::{Path, Query};
 use axum::http::StatusCode;
 use coord_core::types::*;
 use rusqlite::{Connection, OptionalExtension, Row};
@@ -21,7 +21,7 @@ const LONG_TIMER: i64 = 8 * 3600;
 const SETTLED: [&str; 7] = ["approved the cutting", "refused the cutting", "received ", "sent ", "recorded ", "waived ", "marked the contract"];
 
 pub fn routes(api: Api) -> Api {
-    api.get("/api/daybook", Who::Member, show).post("/api/daybook/snooze", Who::Member, snooze)
+    api.get("/api/daybook", Who::Member, show).post("/api/daybook/snooze", Who::Member, snooze).delete("/api/daybook/snooze/{key}", Who::Member, bring_back)
 }
 
 #[derive(serde::Deserialize)]
@@ -173,5 +173,11 @@ async fn snooze(actor: Actor, Body(b): Body<SnoozeIn>) -> Res<StatusCode> {
         c.execute("DELETE FROM snoozes WHERE person_id = ? AND until <= ?", (&actor.id, &today))?;
         Ok(c.execute("INSERT INTO snoozes (person_id, key, until) VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET until = excluded.until", (&actor.id, b.key, until))?)
     }).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Undoes `snooze`.
+async fn bring_back(actor: Actor, Path(key): Path<String>) -> Res<StatusCode> {
+    actor.db.write(move |c| Ok(c.execute("DELETE FROM snoozes WHERE person_id = ? AND key = ?", (&actor.id, key))?)).await?;
     Ok(StatusCode::NO_CONTENT)
 }

@@ -23,7 +23,7 @@ function drop(card: Card, cleared: number): void {
 /** The card leaves at once. If saving fails, it comes back with the reason. */
 export function useMoves(onGone: (c: Card) => void) {
   const [leaving, setLeaving] = useState<{ key: string; how: Leaving } | null>(null)
-  const leave = async (card: Card, how: "done" | "later", run: () => Promise<string>): Promise<void> => {
+  const leave = async (card: Card, how: "done" | "later", putAway: boolean, run: () => Promise<string>): Promise<void> => {
     if (leaving) return
     let said = ""
     const saving = attempt(async () => { said = await run() })
@@ -32,17 +32,18 @@ export function useMoves(onGone: (c: Card) => void) {
     drop(card, how === "done" ? 1 : 0)
     onGone(card)
     setLeaving(null)
-    if (await saving) toast(said, how === "later" ? {} : undoFor(card))
+    if (await saving) toast(said, undoFor(card, putAway))
     await Promise.all([refresh(), ...(card.kind === "long_timer" ? [loadMe()] : [])])
   }
   return {
     leavingFor: (c: Card): Leaving => (leaving?.key === c.key ? leaving.how : null),
-    move: (card: Card, m: Move, a: Answer) => leave(card, "done", async () => { if (m.copy) await copyWhenReady(m.copy()); return m.run!(a) }),
-    snooze: (card: Card) => leave(card, "later", async () => { await api.post("/daybook/snooze", { key: card.key }); return "Back tomorrow morning" }),
+    move: (card: Card, m: Move, a: Answer) => leave(card, "done", m.copy !== undefined, async () => { if (m.copy) await copyWhenReady(m.copy()); return m.run!(a) }),
+    snooze: (card: Card) => leave(card, "later", true, async () => { await api.post("/daybook/snooze", { key: card.key }); return "Back tomorrow morning" }),
   }
 }
-function undoFor(card: Card): { undo?: () => void } {
-  const { task } = card
-  if (!task) return {}
-  return { undo: () => void attempt(() => api.patch(`/tasks/${task.id}`, { done: false })).then(refresh) }
+/** A finished task opens again. A card put away for a while comes back. */
+function undoFor({ key, task }: Card, putAway: boolean): { undo?: () => void } {
+  const again = (run: () => Promise<unknown>) => ({ undo: () => void attempt(run).then(refresh) })
+  if (putAway) return again(() => api.delete(`/daybook/snooze/${encodeURIComponent(key)}`))
+  return task ? again(() => api.patch(`/tasks/${task.id}`, { done: false })) : {}
 }

@@ -131,6 +131,11 @@ async fn putting_a_card_away_is_only_for_you_and_only_for_now() {
     assert_eq!(read(&d.sam, "/api/daybook").await.cards.len(), 1, "back the next morning");
     snooze(json!({"key": "task:t", "until": "2020-01-01"})).await.is(422);
     snooze(json!({"key": "nonsense"})).await.is(422);
+
+    snooze(json!({"key": "task:t"})).await.is(204);
+    d.sam.delete("/api/daybook/snooze/task:t").await.is(204);
+    let back: Daybook = d.sam.get("/api/daybook").await.ok();
+    assert_eq!((back.cards.len(), back.snoozed), (1, 0));
 }
 
 #[tokio::test]
