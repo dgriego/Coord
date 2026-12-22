@@ -3,6 +3,7 @@
 import { api } from "../../api/client.ts"
 import { patchData, refresh } from "../../api/data.ts"
 import type { Cents, Component, ComponentIn, Hub, Id, Item, ItemIn, ItemPatch, ProjectPatch, Room } from "../../api/types.ts"
+import { quantity } from "../../money/index.ts"
 import { attempt, toast } from "../../ui/index.tsx"
 
 export const hubPath = (id: Id): string => `/projects/${id}`
@@ -82,8 +83,8 @@ export function saveParts(item: Item, parts: Component[], also: ItemPatch = {}):
   put({ ...preview(item, also), components: parts })
   return save(async () => put(await api.patch<Item>(`/items/${item.id}`, { ...also, components: parts.map(asInput) })))
 }
-export const addPart = (item: Item, name: string): Promise<boolean> =>
-  save(async () => put(await api.patch<Item>(`/items/${item.id}`, { components: [...item.components.map(asInput), { name, qty: 1000, unit: "ea", com: false, ship_to: "" }] })))
+export const addPart = (item: Item, name: string, qty = 1000): Promise<boolean> =>
+  save(async () => put(await api.patch<Item>(`/items/${item.id}`, { components: [...item.components.map(asInput), { name, qty: quantity(qty), unit: "ea", com: false, ship_to: "" }] })))
 export async function removePart(item: Item, part: Component): Promise<void> {
   const { id: _, ...again } = part
   if (await saveParts(item, item.components.filter((c) => c.id !== part.id))) {

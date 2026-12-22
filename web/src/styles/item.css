@@ -21,6 +21,7 @@
 .part-fields { display: grid; grid-template-columns: minmax(0, 1.7fr) 72px 58px minmax(0, 1fr); gap: 10px; }
 .locked { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 550; color: var(--muted); } .locked:hover { color: var(--ink); } .locked svg.lucide { width: 12px; }
 .com { font-size: 13px; }
+.one-piece { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .add-part { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 8px 0 14px; border-radius: var(--r-lg); border: 1.5px dashed var(--line-strong); } .add-part:focus-within { border-style: solid; border-color: var(--accent); } .add-part input { flex: 1; min-width: 0; border: 0; background: none; outline: none; } .add-part input::placeholder { color: var(--muted); } .add-part > svg.lucide { color: var(--faint); }
 .vendor-pick { position: relative; }
 .vendor-list { position: absolute; top: calc(100% + 5px); left: 0; z-index: 6; min-width: 100%; width: max-content; max-width: 300px; padding: 4px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-3); animation: menu-in 0.12s var(--ease); }
@@ -41,10 +42,11 @@
 .journey i { display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line-strong); z-index: 1; } .journey i svg.lucide { width: 10px; stroke-width: 3.5; }
 .journey .past { color: var(--muted); } .journey .past i { background: var(--ok-tint); color: var(--ok); box-shadow: none; } .journey .now i { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-tint); } .journey .now.stuck i { background: var(--amber); box-shadow: 0 0 0 4px var(--warn-tint); } .journey .ahead { color: var(--faint); }
 .po-link { font-weight: 550; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
-@media (pointer: coarse) { .price-how .input { height: 42px; } .vendor-row { min-height: 44px; font-size: 15px; } }
+@media (pointer: coarse) { .vendor-row { min-height: 44px; font-size: 15px; } }
 @media (max-width: 760px) {
   .item-looks .swatch { height: 160px; } .item-looks .photo { height: auto; } .item-looks .photo img { max-height: 300px; }
   .item-title, .item-section { padding-inline: 18px; } .item-top { padding-left: 18px; }
   .item-basics { grid-template-columns: minmax(0, 1fr) 84px; } .item-basics > :last-child, .part-fields > :first-child { grid-column: 1 / -1; }
+  .item-name.input { padding-block: 8px; } .part-name.input { padding-block: 12px; }
   .part-fields { grid-template-columns: 84px 72px minmax(0, 1fr); }
 }

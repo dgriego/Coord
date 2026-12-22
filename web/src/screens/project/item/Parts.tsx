@@ -15,7 +15,8 @@ export function Parts({ item }: { item: Item }) {
   const add = (e: Event): void => { e.preventDefault(); if (name.trim()) { void addPart(item, name.trim()); setName("") } }
   return <>
     {item.components.map((c) => c.locked ? <Ordered key={c.id} item={item} part={c} /> : <Part key={c.id} item={item} part={c} />)}
-    <form class="add-part" onSubmit={add}><Plus /><input value={name} onInput={(e) => setName(e.currentTarget.value)} placeholder={none ? "A frame, a fabric, the whole thing" : "Add component"} aria-label="Add component" maxLength={200} enterKeyHint="done" />{name.trim() && <Button size="sm" type="submit">Add</Button>}</form>
+    {none && <div class="one-piece"><p class="muted">Where are you buying it?</p><Button onClick={() => void addPart(item, item.name, item.qty * 1000)}>All from one vendor</Button></div>}
+    <form class="add-part" onSubmit={add}><Plus /><input value={name} onInput={(e) => setName(e.currentTarget.value)} placeholder={none ? "Or name each part: frame, fabric" : "Add component"} aria-label="Add component" maxLength={200} enterKeyHint="done" />{name.trim() && <Button size="sm" type="submit">Add</Button>}</form>
   </>
 }
 
