@@ -4,6 +4,7 @@ use crate::access::Api;
 pub mod auth;
 pub mod board;
 pub mod clip;
+pub mod components;
 pub mod daybook;
 pub mod files;
 pub mod install;
