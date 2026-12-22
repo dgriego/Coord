@@ -7,7 +7,7 @@ import { parseTask } from "./parse.ts"
 import { addTask } from "./save.ts"
 
 /** One line makes a task. What it understood shows as you type. */
-export function QuickAdd({ about = {}, placeholder = "Add a task. Try “call the electrician friday”" }: { about?: Pick<TaskIn, "project_id" | "link_kind" | "link_id">; placeholder?: string }) {
+export function QuickAdd({ about = {}, placeholder = "Add a task, like “call Ana friday”" }: { about?: Pick<TaskIn, "project_id" | "link_kind" | "link_id">; placeholder?: string }) {
   const [text, setText] = useState("")
   const { today } = signedIn.value
   const { name, due, priority, assignee } = parseTask(text, today, team.value)

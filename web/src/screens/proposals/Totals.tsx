@@ -8,6 +8,7 @@ export function Totals({ p }: { p: Proposal }) {
       <div><dt>{p.signed ? `${plural(count, "piece")} approved` : plural(count, "piece")}</dt><dd class="num">{money(p.subtotal)}</dd></div>
       {p.freight > 0 && <div><dt>Freight, estimated</dt><dd class="num">{money(p.freight)}</dd></div>}
       <div><dt>Sales tax</dt><dd class="num">{money(p.tax)}</dd></div>
+      {p.status === "draft" && p.tax === 0 && p.total > 0 && <div class="small muted"><dt>No sales tax is set for this project. You can set it in the project’s details.</dt></div>}
       <div class="sum"><dt>Total</dt><dd class="num">{money(p.total)}</dd></div>
     </dl>
   </section>

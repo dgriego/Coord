@@ -26,8 +26,8 @@ export function StudioSettings() {
     <header class="set-head"><h2>Studio</h2><p>What clients and vendors see on everything you send.</p></header>
     <section class="card pad set-form">
       <Field label="Name"><EditText aria-label="Studio name" value={s.name} onSave={(name) => { if (name) void saveStudio({ name }) }} /></Field>
-      <Field label="Address"><EditText aria-label="Address" value={s.address} onSave={(address) => void saveStudio({ address })} /></Field>
-      <Field label="Orders ship to" hint="Unless a piece goes somewhere else, like a workroom."><EditText aria-label="Orders ship to" placeholder="Your receiving warehouse" value={s.ship_to} onSave={(ship_to) => void saveStudio({ ship_to })} /></Field>
+      <Field label="Address"><EditText multiline aria-label="Address" value={s.address} onSave={(address) => void saveStudio({ address })} /></Field>
+      <Field label="Orders ship to" hint="Unless a piece goes somewhere else, like a workroom."><EditText multiline aria-label="Orders ship to" placeholder="Your receiving warehouse" value={s.ship_to} onSave={(ship_to) => void saveStudio({ ship_to })} /></Field>
       <Field label="Time zone"><Select value={s.tz} onPick={(tz) => void saveStudio({ tz })} options={zones.map((z) => ({ value: z, label: z.split("/").slice(1).join(", ").replaceAll("_", " ") }))} /></Field>
     </section>
     <h3 class="set-sub">When to nudge you</h3>

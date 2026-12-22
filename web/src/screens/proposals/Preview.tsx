@@ -7,5 +7,5 @@ import "../../styles/docs.css"
 
 /** The client's own page, drawn by the same code, with its buttons asleep. */
 export function Preview({ p, studio }: { p: Proposal; studio: string }) {
-  return <div class="prop-preview outside" inert><ProposalSheet p={p} studio={studio} file={fileUrl} decide={() => undefined} sign={async () => undefined} /></div>
+  return <div class="prop-preview outside" inert><ProposalSheet p={{ ...p, stamp: "" }} studio={studio} file={fileUrl} decide={() => undefined} sign={async () => undefined} /></div>
 }

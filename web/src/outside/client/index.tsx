@@ -23,8 +23,8 @@ export default function ClientPage({ link }: { link: string }) {
   const review = home.proposals.filter((p) => p.status === "sent"), toPay = home.proposals.filter((p) => p.status === "signed")
   const unsigned = contract !== null && contract.signed === null
 
-  const sign = (at: string) => async (name: string): Promise<void> => {
-    show(await api.post<PortalHome>(`${base}/${at}/sign`, { name }))
+  const sign = (at: string, seen: string) => async (name: string): Promise<void> => {
+    show(await api.post<PortalHome>(`${base}/${at}/sign`, { name, seen }))
     setJustSigned(name)
     scrollTo({ top: 0, behavior: "smooth" })
   }
@@ -35,9 +35,9 @@ export default function ClientPage({ link }: { link: string }) {
   return <main class="client">
     <header class="client-head"><p class="client-studio">{studio.name}</p><h1>{home.project_name}</h1><p class="client-lead">{headline(home)}</p></header>
     <div class="announce" role="status">{justSigned && <p class="just-signed"><span aria-hidden>{justSigned}</span>Signed. Thank you.</p>}</div>
-    {unsigned && <ContractStep home={home} contract={contract} file={file} sign={sign("contract")} />}
+    {unsigned && <ContractStep home={home} contract={contract} file={file} sign={sign("contract", contract.stamp)} />}
     {contract?.signed && !contract.upfront_paid && contract.upfront > 0 && <Pay title={`Your ${contract.upfront_name.toLowerCase()}`} amount={contract.upfront} how={studio.pay_instructions} after={`Once it arrives, ${studio.name} gets started.`} />}
-    {!unsigned && review.map((p) => <ProposalSheet key={p.id} p={p} studio={studio.name} file={file} decide={answer(p)} sign={sign(`proposals/${p.id}`)} />)}
+    {!unsigned && review.map((p) => <ProposalSheet key={p.id} p={p} studio={studio.name} file={file} decide={answer(p)} sign={sign(`proposals/${p.id}`, p.stamp)} />)}
     {toPay.map((p) => p.total > 0 && <Pay key={p.id} title={p.lines.length === 1 ? p.lines[0]!.name : `The pieces you approved`} amount={cents(p.total - p.received)} received={p.received} how={studio.pay_instructions} after="We place the orders as soon as it arrives." pdf={`/api${base}/pdf/${p.id}`} />)}
     <Invoices home={home} pdf={(id) => `/api${base}/pdf/${id}`} />
     <Whereabouts home={home} file={file} />

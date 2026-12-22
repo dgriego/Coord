@@ -19,5 +19,6 @@ export function Confirm({ po, save }: { po: VendorPo; save: Save }) {
     </div>
     {sent ? <p class="work-file"><Check />{sent}</p> : <FileDrop onFile={async (f) => { await save(`file?name=${encodeURIComponent(f.name)}`, f); setSent(f.name) }}><Upload /><b class="small">Add your acknowledgment</b><span class="xs">PDF or photo, if you have one</span></FileDrop>}
     <Action look="primary" size="lg" disabled={!ref.trim() && !eta} run={async () => { await save("ack", { vendor_ref: ref.trim(), ...(eta && { eta }) }); setOpen(false); toast("Confirmed. Thank you.") }}>{first ? "Confirm order" : "Save"}</Action>
+    {!ref.trim() && !eta && <p class="small muted">Add an order number or a date first.</p>}
   </section>
 }

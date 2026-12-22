@@ -41,9 +41,10 @@ export function ProposalSheet({ p, studio, file, decide, sign }: Props) {
         {p.freight > 0 && <div><dt>Freight, estimated</dt><dd class="num">{money(p.freight)}</dd></div>}
         <div><dt>Sales tax</dt><dd class="num">{money(p.tax)}</dd></div>
         <div class="sum"><dt>Your total</dt><dd class="num">{money(p.total)}</dd></div>
-      </dl> : <p class="tally-none">Your total adds up here as you say yes.</p>}
+      </dl> : left > 0 && <p class="tally-none">Your total adds up here as you say yes.</p>}
       {left > 0 ? <Button size="lg" onClick={toNext}>{left === p.lines.length ? "Start with the first piece" : `${plural(left, "piece")} left to answer`}</Button>
-        : <Signature says={yes > 0 ? `By signing, you approve ${yes === 1 ? "this piece" : `these ${yes} pieces`}. Freight is estimated; actual freight will be billed.` : `This sends your notes to ${studio}. Nothing is ordered.`} button={yes > 0 ? "Sign and approve" : "Send my answers"} sign={sign} />}
+        : yes === 0 ? <p class="tally-none">{studio} has your answers and will come back with other ideas. There's nothing to sign.</p>
+        : <Signature says={ `By signing, you approve ${yes === 1 ? "this piece" : `these ${yes} pieces`}. Freight is estimated; actual freight will be billed.`} button="Sign and approve" sign={sign} />}
     </div>
   </section>
 }

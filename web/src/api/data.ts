@@ -13,13 +13,16 @@ function entry(path: string): Entry {
   return e
 }
 
-function load(path: string): Promise<void> {
+function load(path: string, again = false): Promise<void> {
   const e = entry(path)
-  e.loading ??= api.get(path)
-    .then((d) => { e.data.value = d; e.error.value = null; e.at = Date.now() })
-    .catch((err: Error) => { e.error.value = err })
-    .finally(() => { e.loading = null })
-  return e.loading
+  if (e.loading && !again) return e.loading
+  const mine: Promise<void> = api.get(path)
+    // An answer to an older question can arrive late. The newest one wins.
+    .then((d) => { if (e.loading === mine) { e.data.value = d; e.error.value = null; e.at = Date.now() } })
+    .catch((err: Error) => { if (e.loading === mine) e.error.value = err })
+    .finally(() => { if (e.loading === mine) e.loading = null })
+  e.loading = mine
+  return mine
 }
 
 /** The reply to `GET path`, or undefined until the first one arrives. Pass null to wait. */
@@ -52,7 +55,7 @@ export async function refresh(): Promise<void> {
   const now: Promise<void>[] = []
   for (const [path, e] of cache) {
     e.at = 0
-    if (e.watchers > 0) now.push(load(path))
+    if (e.watchers > 0) now.push(load(path, true))
   }
   await Promise.all(now)
 }

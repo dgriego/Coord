@@ -9,13 +9,15 @@ import { Button, Empty } from "../ui/index.tsx"
 import { AllProjects } from "./AllProjects.tsx"
 import { BottomBar, TopBar } from "./Bars.tsx"
 import { Jump } from "./Jump.tsx"
+import { ChangePassword, changing } from "./MeMenu.tsx"
 import { Sidebar } from "./Sidebar.tsx"
 import { jumpOpen, projectsOpen } from "./state.ts"
 
 function Page() {
   for (const { pattern, Screen } of screens) {
     const params = match(pattern)
-    if (params) return <Screen params={params} />
+    // Each screen waits for its own code, so leaving one that's still loading doesn't leave a blank page.
+    if (params) return <Suspense key={screens.findIndex((s) => s.Screen === Screen)} fallback={null}><Screen params={params} /></Suspense>
   }
   return <Empty title="There's nothing at this address"><p>It may have been deleted, or the address has a typo.</p><Button look="primary" onClick={() => go("/")}>Open the Daybook</Button></Empty>
 }
@@ -53,10 +55,11 @@ export default function Shell() {
     <Sidebar />
     <div class="main">
       <TopBar />
-      <main class="content" id="content" tabIndex={-1} {...scroll}><Suspense fallback={null}><Page /></Suspense></main>
+      <main class="content" id="content" tabIndex={-1} {...scroll}><Page /></main>
       <BottomBar />
     </div>
     {jumpOpen.value && <Jump />}
     {projectsOpen.value && <AllProjects />}
+    {changing.value && <ChangePassword />}
   </div>
 }

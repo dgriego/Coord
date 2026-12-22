@@ -59,7 +59,7 @@ dialog:focus-visible { outline: none; }
 .dialog.wide { width: min(980px, calc(100vw - 32px)); }
 .dialog h2 { font-size: 18px; padding-right: 32px; }
 .dialog-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
-.close { position: absolute; top: 14px; right: 14px; z-index: 2; }
+.close { position: absolute; top: 14px; right: 14px; z-index: 4; }
 .sheet { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(580px, 100vw); height: 100dvh; max-height: none; max-width: none; border-radius: var(--r-xl) 0 0 var(--r-xl); overflow: hidden; }
 .sheet[open] { display: flex; flex-direction: column; animation: sheet-in 0.32s var(--ease); }
 .sheet-head { padding: 18px 22px 14px; border-bottom: 1px solid var(--line); }

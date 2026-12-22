@@ -2,6 +2,7 @@
 import { signal } from "@preact/signals"
 import { Check, X } from "lucide-preact"
 import type { ComponentChildren, JSX, Ref, TargetedEvent, TargetedKeyboardEvent } from "preact"
+import { createPortal } from "preact/compat"
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks"
 import { fileUrl, Refused } from "../api/client.ts"
 import type { Cents, Journey, Milli, Person, Ppm, Secs } from "../api/types.ts"
@@ -137,8 +138,15 @@ export function FileDrop({ accept = "image/*,application/pdf", onFile, children 
 }
 
 // ---------- Layers ----------
+/** Open dialogs, the newest last. */
+const front = signal<HTMLDialogElement[]>([])
 function Layer({ kind, wide, onClose, children, label }: { kind: "dialog" | "sheet"; wide?: boolean; onClose: () => void; children: ComponentChildren; label: string }) {
   const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const own = ref.current!
+    front.value = [...front.value, own]
+    return () => { front.value = front.value.filter((d) => d !== own) }
+  }, [])
   useEffect(() => {
     ref.current?.showModal()
     // The panel takes the focus, not its close button, unless a field asked for it.
@@ -213,11 +221,18 @@ export function Layers() {
   const q = question.value, ref = useRef<HTMLDivElement>(null)
   const shown = toasts.value.filter((t, i, all) => !all.slice(i + 1).some((later) => later.text === t.text))
   // A popover sits above open dialogs. Showing it again lifts it over the newest one.
-  useEffect(() => { ref.current?.hidePopover(); if (toasts.value.length) ref.current?.showPopover() }, [toasts.value])
+  // One in a dialog that just closed is about to be shown again in the page.
+  useEffect(() => {
+    const el = ref.current
+    if (!el?.isConnected) return
+    el.hidePopover()
+    if (toasts.value.length) el.showPopover()
+  }, [toasts.value, front.value])
   return <>
     {q && <Dialog title={q.title} onClose={() => q.answer(false)}><p class="muted" style={{ marginTop: 6 }}>{q.detail}</p>
       <div class="dialog-foot"><Button onClick={() => q.answer(false)}>Never mind</Button><Button look="danger" onClick={() => q.answer(true)}>{q.yes}</Button></div></Dialog>}
-    <div ref={ref} class="toasts" popover="manual" role="status">{shown.map((t) => <div key={t.id} class={cx("toast", t.bad && "bad")}><span class="t-icon">{t.bad ? <X /> : <Check />}</span>{t.text}{t.undo && <button type="button" onClick={() => { t.undo!(); hide(t.id) }}>Undo</button>}</div>)}</div>
+    {/* Nothing behind an open dialog can be clicked, so Undo has to be inside it. */}
+    {createPortal(<div ref={ref} class="toasts" popover="manual" role="status">{shown.map((t) => <div key={t.id} class={cx("toast", t.bad && "bad")}><span class="t-icon">{t.bad ? <X /> : <Check />}</span>{t.text}{t.undo && <button type="button" onClick={() => { t.undo!(); hide(t.id) }}>Undo</button>}</div>)}</div>, front.value.at(-1) ?? document.body)}
   </>
 }
 

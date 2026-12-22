@@ -3,7 +3,7 @@ import { useData } from "../../../api/data.ts"
 import type { Item, ItemType, Room } from "../../../api/types.ts"
 import { quantity } from "../../../money/index.ts"
 import { EditText, Field, type Option, Select } from "../../../ui/index.tsx"
-import { saveItem, saveParts } from "../save.ts"
+import { saveItem, editPart } from "../save.ts"
 import { NewType } from "./NewType.tsx"
 
 const NEW = "new"
@@ -45,7 +45,7 @@ function HowMany({ item: i }: { item: Item }) {
     // Two lamps means ordering two lamps, unless you've already said otherwise.
     const [part, more] = i.components
     const follows = part && !more && !part.locked && part.unit === "ea" && part.qty === i.qty * 1000
-    void (follows ? saveParts(i, [{ ...part, qty: quantity(qty * 1000) }], { qty }) : saveItem(i, { qty }))
+    void (follows ? editPart(i, part.id, { qty: quantity(qty * 1000) }, { qty }) : saveItem(i, { qty }))
   }
   return <input class="input num" type="number" min="1" step="1" inputMode="numeric" key={i.qty} defaultValue={String(i.qty)} onBlur={(e) => save(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur() }} />
 }

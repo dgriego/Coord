@@ -2,9 +2,11 @@
 import "../../../styles/item.css"
 import { Copy, ExternalLink, Palette, Trash2 } from "lucide-preact"
 import type { ComponentChildren } from "preact"
+import { useState } from "preact/hooks"
 import { api, fileUrl } from "../../../api/client.ts"
 import type { Hub, Item } from "../../../api/types.ts"
 import { Button, ColorPicker, EditText, FileDrop, Pill, Popover, Sheet, stepLabel, Swatch, toast, Track } from "../../../ui/index.tsx"
+import { ReceiveDialog } from "../../orders/Receive.tsx"
 import { QuickAdd } from "../../tasks/QuickAdd.tsx"
 import { TaskRow } from "../../tasks/TaskRow.tsx"
 import { removeItem, save, saveItem } from "../save.ts"
@@ -25,6 +27,7 @@ export function ItemSheet({ item: i, hub, onClose }: { item: Item; hub: Hub; onC
         <Track at={i.journey} stuck={i.flag === "Damaged"} />
         {i.client_note && <blockquote class="client-note">“{i.client_note}”<span class="xs muted">{hub.project.client_name}</span></blockquote>}
       </div>
+      {i.flag === "Damaged" && <Broken item={i} />}
       <Basics item={i} rooms={hub.rooms} />
       <Section title="Made of"><Parts item={i} /></Section>
       <Section title="Price"><Price item={i} /></Section>
@@ -41,6 +44,17 @@ export function ItemSheet({ item: i, hub, onClose }: { item: Item; hub: Hub; onC
       <div class="row spread item-foot"><Button look="ghost" size="sm" onClick={() => void copyIt()}><Copy />Make a copy</Button><Button look="ghost" size="sm" class="danger-text" onClick={() => { onClose(); void removeItem(i) }}><Trash2 />Delete</Button></div>
     </div>
   </Sheet>
+}
+
+/** The photo to claim with, and the way to put it right. */
+function Broken({ item: i }: { item: Item }) {
+  const [replacing, setReplacing] = useState(false)
+  const here = i.components.filter((c) => c.stage === "received"), photo = here.find((c) => c.receive_photo)?.receive_photo
+  return <section class="item-section" aria-label="Damage">
+    <div class="card pad cut-small damage">{photo && <a href={fileUrl(photo)} target="_blank" rel="noopener" aria-label="Photo of the damage"><img src={fileUrl(photo)} alt="" /></a>}
+      <span class="grow"><b>Arrived damaged</b><span class="muted small">It won't count as ready until a good one is here.</span></span><Button onClick={() => setReplacing(true)}>The new one is here</Button></div>
+    {replacing && <ReceiveDialog parts={here} items={[i]} onClose={() => setReplacing(false)} />}
+  </section>
 }
 
 const Section = ({ title, children }: { title: string; children: ComponentChildren }) => <section class="item-section" aria-label={title}><h3>{title}</h3>{children}</section>

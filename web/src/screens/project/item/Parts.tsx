@@ -5,7 +5,7 @@ import type { Component, Item } from "../../../api/types.ts"
 import { formatQuantity } from "../../../money/index.ts"
 import { Link } from "../../../router.tsx"
 import { Button, EditText, Field, money, MoneyField, QtyField, Switch } from "../../../ui/index.tsx"
-import { addPart, removePart, saveParts } from "../save.ts"
+import { addPart, editPart, removePart } from "../save.ts"
 import { Cloth } from "./Cloth.tsx"
 import { VendorPick } from "./VendorPick.tsx"
 
@@ -21,7 +21,7 @@ export function Parts({ item }: { item: Item }) {
 }
 
 function Part({ item, part: c }: { item: Item; part: Component }) {
-  const set = (change: Partial<Component>): void => void saveParts(item, item.components.map((x) => (x.id === c.id ? { ...x, ...change } : x)))
+  const set = (change: Partial<Component>): void => void editPart(item, c.id, change)
   return <div class="part">
     <div class="row"><EditText wraps class="part-name" value={c.name} aria-label="Component name" onSave={(name) => { if (name) set({ name }) }} />
       {c.po_code && c.po_id && <Link to={`/po/${c.po_id}`} class="small muted">On a draft</Link>}
