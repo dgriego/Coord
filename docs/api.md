@@ -10,6 +10,7 @@ reply; no arrow means 204. M = any member, C = sees costs, O = owner.
 |-|-|-|
 | POST | /signup, /login, /logout, /join | anyone; sets the cookie |
 | POST | /invite/look `{token}` | → InviteInfo |
+| POST | /password PasswordIn | M. Needs the current one. Signs out everywhere else |
 | GET | /me | M → Me |
 | PATCH / DELETE | /studio | O → Studio |
 | GET POST DELETE | /invites, /invites/{id} | O → Invite |
@@ -37,6 +38,7 @@ reply; no arrow means 204. M = any member, C = sees costs, O = owner.
 |-|-|-|
 | POST | /projects/{id}/items ItemIn | M → Item. Markup defaults from the studio |
 | GET PATCH DELETE | /items/{id} | M → Item. Can't be deleted with a component on a sent PO |
+| POST | /trash/{id}/restore | M → Item. Brings back a deleted item or component, costs included, for an hour |
 | POST | /items/{id}/copy `{room_id}` | M → Item |
 | POST | /items/{id}/clear | C → Item. "OK to order" when the client paid some other way. Active project only |
 | PUT | /items/{id}/memo/{component} `{file_id}` | M → Item. The memo sample photo |
@@ -123,9 +125,9 @@ reply; no arrow means 204. M = any member, C = sees costs, O = owner.
 | | | |
 |-|-|-|
 | GET | /home | client → PortalHome |
-| POST | /contract/sign SignIn | client → PortalHome |
+| POST | /contract/sign SignIn | client → PortalHome. `seen` is the `stamp` of what was on screen; 409 if it changed since |
 | POST | /lines/{id} LineDecisionIn | client → PortalHome |
-| POST | /proposals/{id}/sign SignIn | client → PortalHome. Every line needs an answer |
+| POST | /proposals/{id}/sign SignIn | client → PortalHome. Every line needs an answer. `seen` as above |
 | GET | /po | vendor → VendorPo |
 | POST | /po/ack AckIn (no file) · /po/shipments ShipmentIn | vendor → VendorPo |
 | POST | /po/file?name= | vendor, body is the file → VendorPo. The acknowledgment |

@@ -43,3 +43,32 @@ cargo run --release -- demo      # http://localhost:4000 with a sample studio
 ```
 
 While working: `cargo run -- demo` and `npm run dev` in `web/` (http://localhost:5173).
+
+## Check it
+
+```
+cargo test                                      # money rules, and every route through the front door
+cd web && npx tsc --noEmit && npx vitest run    # the app's own logic
+npm run build && cargo build -p coord && npm run e2e   # the stories in docs/acceptance.md, in a browser
+```
+
+## The try-it page
+
+The whole app, server included, can run inside one web page with nothing behind it. `crates/browser`
+is the same server compiled for the browser, and `web/demo` is the page around it: a switch between
+the studio, a client and a vendor, over one made-up studio kept in that browser. Pasting a product
+link doesn't work there, because a page can't read other shops.
+
+Needs clang, lld, wasi-libc, libclang-rt-18-dev-wasm32 and binaryen (`apt install`), and
+`rustup target add wasm32-wasip1`.
+
+```
+export CC_wasm32_wasip1=clang AR_wasm32_wasip1=llvm-ar
+export CFLAGS_wasm32_wasip1="--target=wasm32-wasi --sysroot=/usr -isystem /usr/include/wasm32-wasi"
+cargo build -p coord-browser --target wasm32-wasip1 --profile browser
+mkdir -p web/demo-server
+wasm-opt -Oz --enable-bulk-memory --enable-sign-ext --enable-mutable-globals \
+  --enable-nontrapping-float-to-int --enable-multivalue --enable-reference-types \
+  target/wasm32-wasip1/browser/coord_browser.wasm -o web/demo-server/coord_browser.wasm
+cd web && npm run demo      # writes web/demo-dist, ready for any static host
+```

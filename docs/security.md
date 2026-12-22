@@ -14,7 +14,10 @@ review, not an outside one.
 | Vendor paperwork | Stored as private: refused to people without costs, and never usable as an item's photo |
 | Private links | 256-bit tokens after a `#`, so they stay out of server logs. Only a hash is stored. The cookie works for one link, and turning a link off works at once |
 | Passwords | Argon2id, at least 10 characters. Ten wrong tries lock that email for 15 minutes. Four are checked at a time, so a crowd can't use up the memory |
-| Sessions | Random, stored as a hash, HttpOnly, SameSite=Lax, and Secure on https. 30 days. Removing a person signs them out everywhere |
+| Signatures | Each names the version that was on screen. If the words, answers or amounts changed since, nothing is signed |
+| Payments | The same amount, day and note on the same document is refused the second time |
+| Undo | Deleted items keep their costs on the server for an hour, so nobody is sent a cost they can't see |
+| Sessions | Random, stored as a hash, HttpOnly, SameSite=Lax, and Secure on https. 30 days. Removing a person signs them out everywhere. A new password needs the old one and signs out every other device |
 | Forged requests | Every change needs a header that another site can't send, and no other site is allowed in (no CORS) |
 | Pages | The content policy allows only our own scripts and no framing. Private answers are never stored by the browser. On https, browsers are told to stay on https |
 | Files | Type is read from the content: JPEG, PNG, WebP, GIF and PDF only, 25 MB. Names never become paths |
@@ -29,23 +32,20 @@ review, not an outside one.
 
 Most important first.
 
-1. **A contract can change while the client is reading it.** If the studio changes it and sends it
-   again, a page that was already open signs the new words. The signature should name the version seen.
-2. **No way to change a password or sign out other devices**, and no reset for a forgotten one.
-   Until there is, an owner can only remove a person and invite them again.
-3. **Deleting a project leaves its files on disk**, a signed contract included. Replaced photos stay
+1. **No reset for a forgotten password.** An owner can remove a person and invite them again. An
+   owner who forgets their own is locked out.
+2. **Deleting a project leaves its files on disk**, a signed contract included. Replaced photos stay
    too. Deleting the whole studio does remove everything.
-4. **Sign-up is open to anyone** and says when an email already has an account. Nothing limits tries
+3. **Sign-up is open to anyone** and says when an email already has an account. Nothing limits tries
    by address, so one password can be tried on many emails.
-5. **A stranger who knows an email can lock it** for 15 minutes at a time.
-6. **Links don't expire.** They work until someone turns them off, also after a project is archived.
+4. **A stranger who knows an email can lock it** for 15 minutes at a time.
+5. **Links don't expire.** They work until someone turns them off, also after a project is archived.
    Whoever holds a link can use it, and signing needs only a typed name.
-7. **The same typed payment can be recorded twice** by two clicks. Payments with no amount can't.
-8. **People without costs see actual freight**, and any member can send proposals, change client
+6. **People without costs see actual freight**, and any member can send proposals, change client
    details and turn off client links. Decide if that's right for each studio.
-9. **Data isn't encrypted on disk** by Coord, and there is no two-step sign-in, no list of who read
+7. **Data isn't encrypted on disk** by Coord, and there is no two-step sign-in, no list of who read
    what, and no virus scan. PDFs and GIFs keep their own details.
-10. Lists of time entries and notes have no pages. They were fast with 400
+8. Lists of time entries and notes have no pages. They were fast with 400
     entries; years of them were not timed.
 
 ## Before going live

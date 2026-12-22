@@ -126,6 +126,8 @@ Until Stripe is connected, the studio records payments itself. Each record has a
 a note, and is never edited, only removed and entered again. A proposal or invoice counts as paid
 when what was received reaches its total. A part payment leaves it unpaid with the balance shown,
 and anything over the total is shown as a credit (§8). Nothing can be ordered on a part payment.
+The same amount, day and note on the same document is refused the second time, so a double click
+can't count money twice. A real second payment gets a different note.
 
 ## 6. Estimated charges (freight, crating, receiving, install)
 
