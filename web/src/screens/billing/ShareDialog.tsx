@@ -2,6 +2,7 @@
 import { Copy, Mail } from "lucide-preact"
 import { useState } from "preact/hooks"
 import { Button, copy, Dialog } from "../../ui/index.tsx"
+import "../../styles/billing.css"
 
 type Props = { title: string; url: string; message: string; subject: string; email?: string; onClose: () => void }
 export function ShareDialog({ title, url, message, subject, email = "", onClose }: Props) {

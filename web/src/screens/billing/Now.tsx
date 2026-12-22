@@ -16,7 +16,7 @@ export function billingSays(hub: Hub, start: Onboarding | undefined, mode: strin
     case "prepaid": {
       if (covered === null || used === null || covered === 0) return { big: `${spoken(unbilled)} to bill`, small: `There's no ${first} on this project, so every hour is billed.`, share: null }
       if (used < covered) return { big: `${spoken(covered - used)} left on the ${first}`, small: "Billing starts when it runs out.", share: used / covered }
-      return { big: used === covered ? `The ${first} is used up` : `${spoken(used - covered)} past the ${first}`, small: unbilled > 0 ? `${spoken(unbilled)} not billed yet.` : "Everything so far is billed.", share: 1 }
+      return { big: used === covered ? `The ${first} is used up` : `${spoken(used - covered)} past the ${first}`, small: unbilled > 0 ? "There's time here to bill." : "Everything so far is billed.", share: 1 }
     }
     case "held": {
       const held = start?.upfront_received ?? 0

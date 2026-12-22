@@ -29,11 +29,14 @@ export default function Outside() {
   useEffect(() => {
     followDevice()
     dark.addEventListener("change", followDevice)
-    openLink().then(setLink, (e: unknown) => { setOffline(e instanceof Refused && e.status === 0); setLink(null) })
-    return () => dark.removeEventListener("change", followDevice)
+    const open = (): void => void openLink().then(setLink, (e: unknown) => { setOffline(e instanceof Refused && e.status === 0); setLink(null) })
+    open()
+    // A second link pasted into the same tab only changes the part after the #.
+    addEventListener("hashchange", open)
+    return () => { dark.removeEventListener("change", followDevice); removeEventListener("hashchange", open) }
   }, [])
   if (link === undefined) return <div class="outside" aria-busy="true" />
   if (link === null) return <Off offline={offline} />
   const Page = pages[link.audience]
-  return <div class="outside"><Suspense fallback={null}><Page link={link.link_id} /></Suspense></div>
+  return <div class="outside"><Suspense fallback={null}><Page key={link.link_id} link={link.link_id} /></Suspense></div>
 }

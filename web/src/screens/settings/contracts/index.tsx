@@ -16,7 +16,7 @@ export function Contracts() {
   if (open && owner) return <Editor key={open.id} t={open} />
   const take = async (f: File): Promise<void> => {
     const { id } = await api.upload(f)
-    const t = await api.post<ContractTemplate>("/contracts", { name: f.name.replace(/\.pdf$/i, ""), file: id })
+    const t = await api.post<ContractTemplate>("/contracts", { name: f.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").replace(/^./, (c) => c.toUpperCase()), file: id })
     await refresh()
     go(`/settings/contracts?open=${t.id}`)
   }

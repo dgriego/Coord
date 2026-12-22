@@ -20,7 +20,7 @@ import "../../styles/orders.css"
 
 type Open = "share" | "receive" | null
 const message = (d: PoDetail, me: string): string =>
-  `Hi,\n\nHere's ${d.po.code}. You can confirm it, add tracking${d.components.some((c) => c.com) ? ", and send a photo of the cutting" : ""} on the same page. No sign-in needed.\n\nThank you,\n${me}`
+  `Hi,\n\nHere's ${d.po.code}. You can confirm it${d.components.some((c) => c.com) ? ", send a photo of the cutting" : ""} and add tracking on the same page. No sign-in needed.\n\nThank you,\n${me}`
 
 function Next({ d, send, open }: { d: PoDetail; send: () => Promise<void>; open: (o: Open) => void }) {
   const costs = signedIn.value.person.sees_costs
@@ -66,7 +66,7 @@ export default function PoPage({ params }: { params: Record<string, string> }) {
   if (error && !d) return <div class="page"><Empty title="This order isn't here">{error.message}</Empty></div>
   if (!d) return <div class="page"><Ghost height={420} /></div>
   const me = signedIn.value, costs = me.person.sees_costs, draft = d.po.status === "draft"
-  const send = async (): Promise<void> => { setLink((await api.post<PoDetail>(`${path}/send`)).link); setOpen("share"); await refresh() }
+  const send = async (): Promise<void> => { const sent = await api.post<PoDetail>(`${path}/send`); patchData<PoDetail>(path, () => sent); setLink(sent.link); setOpen("share"); await refresh() }
   const share = link ?? d.link
   // A new address when something printed on it changes, so the preview is drawn again.
   const paper = new URLSearchParams({ status: d.po.status, notes: d.notes, to: d.po.ship_to })
@@ -74,7 +74,7 @@ export default function PoPage({ params }: { params: Record<string, string> }) {
     <header class="doc-head">
       <div class="grow">
         <Link to={`/p/${d.po.project_id}/orders`} class="doc-from">{hub && <><Dot color={hub.project.color} />{hub.project.name}</>}</Link>
-        <h1>{d.po.vendor_name}{d.po.code && <span class="mono">{d.po.code}</span>}</h1>
+        <h1>{d.po.vendor_name}<span class="mono">{d.po.code}</span></h1>
         <p class="doc-story">{poStory(d, me.today)}</p>
       </div>
       <div class="row"><More d={d} open={setOpen} /><Next d={d} send={send} open={setOpen} /></div>
@@ -88,7 +88,7 @@ export default function PoPage({ params }: { params: Record<string, string> }) {
         {!draft && d.po.status !== "cancelled" && <Tracking d={d} />}
         <Details d={d} />
       </div>
-      {costs && <aside class="po-paper"><PdfPages url={`/api/pos/${d.po.id}/pdf?${paper}`} label={`${d.po.code || "Draft order"}, as the vendor sees it`} /></aside>}
+      {costs && <aside class="po-paper"><PdfPages url={`/api/pos/${d.po.id}/pdf?${paper}`} label={`${d.po.code}, as the vendor sees it`} /></aside>}
     </div>
     {open === "share" && share && <ShareDialog title={`${d.po.code} is ready for ${d.po.vendor_name}`} url={share.url} subject={`${d.po.code} from ${me.studio.name}`} message={message(d, me.person.name)} onClose={() => { setOpen(null); setLink(null) }} />}
     {open === "receive" && <ReceiveDialog d={d} items={hub?.items ?? []} onClose={() => setOpen(null)} />}
