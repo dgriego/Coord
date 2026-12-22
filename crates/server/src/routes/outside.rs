@@ -3,6 +3,7 @@
 use crate::access::{Api, Body, Guest, Who};
 use crate::app::Ctx;
 use crate::check;
+use crate::db::now;
 use crate::error::{Fail, Res};
 use crate::model::{By, log, word};
 use crate::routes::receiving::{add_cutting, can_take_cutting};
@@ -12,12 +13,15 @@ use axum::Json;
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::handler::Handler;
+use axum::http::StatusCode;
 use coord_core::money::times;
 use coord_core::types::*;
 use rusqlite::{Connection, OptionalExtension, Transaction};
 
 /// A photo from a phone or a scanned PDF.
 const MAX_FILE: usize = 25 * 1024 * 1024;
+/// Far more than one order needs in a day, and too few to fill the disk.
+const FILES_A_DAY: u32 = 100;
 
 pub fn routes(api: Api) -> Api {
     let (client, vendor, trade) = (Who::Link(LinkAudience::Client), Who::Link(LinkAudience::Vendor), Who::Link(LinkAudience::Trade));
@@ -115,9 +119,17 @@ async fn ship(guest: Guest, Body(b): Body<ShipmentIn>) -> Res<Json<VendorPo>> {
 #[derive(serde::Deserialize)]
 struct Named { #[serde(default)] name: String, #[serde(default)] lot: String }
 
+/// A link has no account behind it, so what it can send is limited.
+fn room_for_a_file(c: &Connection, po: &Id) -> Res<()> {
+    let sent: u32 = c.prepare_cached(
+        "SELECT COUNT(*) FROM activity a JOIN pos p ON p.project_id = a.project_id JOIN vendors v ON v.id = p.vendor_id WHERE p.id = ? AND a.person IS NULL AND a.who = v.name AND a.at > ?",
+    )?.query_row((po, now().0 - 86_400), |r| r.get(0))?;
+    if sent < FILES_A_DAY { Ok(()) } else { Err(Fail::new(StatusCode::TOO_MANY_REQUESTS, "slow_down", "That's a lot for one day. Try again tomorrow, or send it to the studio directly.")) }
+}
+
 async fn ack_file(State(ctx): State<Ctx>, guest: Guest, Query(q): Query<Named>, body: Bytes) -> Res<Json<VendorPo>> {
     let id = guest.target_id.clone();
-    guest.db.read(move |c| ordering::live(c, &id).map(|_| ())).await?;
+    guest.db.read(move |c| ordering::live(c, &id).and_then(|_| room_for_a_file(c, &id))).await?;
     let file = files::store(&ctx, &guest.db, &guest.studio_id, &q.name, body, true).await?.id;
     then_po(guest, |c, id, by| ordering::ack(c, id, AckIn { vendor_ref: None, eta: None, file: Some(file) }, by)).await
 }
@@ -126,8 +138,13 @@ async fn cutting(State(ctx): State<Ctx>, guest: Guest, Path((_, component)): Pat
     let (id, part) = (guest.target_id.clone(), component.clone());
     guest.db.read(move |c| {
         c.query_row("SELECT 1 FROM components WHERE id = ? AND po_id = ?", (&part, &id), |_| Ok(())).optional()?.ok_or_else(Fail::not_found)?;
-        can_take_cutting(c, &part).map(|_| ())
+        can_take_cutting(c, &part)?;
+        room_for_a_file(c, &id)
     }).await?;
+    // It's shown beside the memo sample to people who can't see costs, and a PDF could be a price list.
+    if body.starts_with(b"%PDF") {
+        return Err(Fail::field("file", "Send a photo of the cutting (JPEG, PNG or WebP)."));
+    }
     let file = files::store(&ctx, &guest.db, &guest.studio_id, &q.name, body, false).await?.id;
     then_po(guest, move |c, _, by| add_cutting(c, &component, &file, &q.lot, by).map(|_| ())).await
 }

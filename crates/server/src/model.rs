@@ -2,7 +2,7 @@
 //! Every screen and document that shows an item reads it through `items`.
 use crate::db::{list, now};
 use crate::error::{Fail, Res};
-use coord_core::money::{mark_up, times};
+use coord_core::money::{MAX_CENTS, mark_up, times};
 use coord_core::types::*;
 use rusqlite::{Connection, Row, named_params, types::Type};
 use std::collections::HashMap;
@@ -61,7 +61,15 @@ pub fn items(c: &Connection, pick: Pick, view: View) -> Res<Vec<Item>> {
 }
 
 pub fn one_item(c: &Connection, id: &Id, view: View) -> Res<Item> {
-    items(c, Pick::Ids(std::slice::from_ref(id)), view)?.pop().ok_or_else(Fail::not_found)
+    let item = items(c, Pick::Ids(std::slice::from_ref(id)), view)?.pop().ok_or_else(Fail::not_found)?;
+    // Every save ends here, so an item past the money policy's limit is undone before it's kept.
+    let most = item.costs.as_ref().map_or(item.price, |c| c.cost.max(item.price));
+    if most.0 > MAX_CENTS { Err(Fail::field("unit_cost", "This adds up to more than a billion dollars. Check the cost and the quantity.")) } else { Ok(item) }
+}
+
+/// Stops at the largest number instead of wrapping around to a small one.
+fn sum(amounts: impl Iterator<Item = Cents>) -> Cents {
+    Cents(amounts.fold(0, |all, one| all.saturating_add(one.0)))
 }
 
 /// A component with its cost still on it. Private, so a cost can't leave this file by accident.
@@ -85,11 +93,11 @@ fn item(r: &Row, parts: Vec<Part>, view: View) -> rusqlite::Result<Item> {
         Some(m) => Pricing::Markup { markup: Ppm(m) },
         None => Pricing::Fixed { price: Cents(r.get("fixed_price")?) },
     };
-    let cost: Cents = parts.iter().map(|p| times(p.cost, p.c.qty)).sum();
+    let cost = sum(parts.iter().map(|p| times(p.cost, p.c.qty)));
     let agreed: Option<i64> = r.get("agreed_price")?;
     let price = match pricing {
         _ if agreed.is_some() => Cents(agreed.unwrap_or_default()),
-        Pricing::Markup { markup } => parts.iter().map(|p| times(mark_up(p.cost, markup), p.c.qty)).sum(),
+        Pricing::Markup { markup } => sum(parts.iter().map(|p| times(mark_up(p.cost, markup), p.c.qty))),
         Pricing::Fixed { price } => price,
     };
     let client: ClientState = word(r, "client")?;

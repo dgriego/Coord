@@ -13,11 +13,12 @@ pub async fn ensure(ctx: &Ctx, studio: &Id, audience: LinkAudience, target: &Id)
     }
     let id = new_id();
     let row = (id.clone(), hash_token(&ctx.link_token(&id)), studio.clone(), audience.as_str(), target.clone());
-    ctx.control.write(move |c| {
-        c.execute("INSERT INTO links (id, token_hash, studio_id, audience, target_id) VALUES (?, ?, ?, ?, ?)", row)?;
-        Ok(())
-    }).await?;
-    Ok(show(ctx, id, audience, None))
+    // Two people can ask at the same moment. The first link stays.
+    let made = ctx.control.write(move |c| Ok(c.execute("INSERT OR IGNORE INTO links (id, token_hash, studio_id, audience, target_id) VALUES (?, ?, ?, ?, ?)", row)?)).await?;
+    match find(ctx, studio, audience, target).await? {
+        Some(first) if made == 0 => Ok(first),
+        _ => Ok(show(ctx, id, audience, None)),
+    }
 }
 
 pub async fn find(ctx: &Ctx, studio: &Id, audience: LinkAudience, target: &Id) -> Res<Option<ShareLink>> {
