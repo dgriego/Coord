@@ -2,7 +2,7 @@
 import "../../../styles/item.css"
 import { Copy, ExternalLink, Palette, Trash2 } from "lucide-preact"
 import type { ComponentChildren } from "preact"
-import { api } from "../../../api/client.ts"
+import { api, fileUrl } from "../../../api/client.ts"
 import type { Hub, Item } from "../../../api/types.ts"
 import { Button, ColorPicker, EditText, FileDrop, Pill, Popover, Sheet, stepLabel, Swatch, toast, Track } from "../../../ui/index.tsx"
 import { QuickAdd } from "../../tasks/QuickAdd.tsx"
@@ -19,7 +19,7 @@ export function ItemSheet({ item: i, hub, onClose }: { item: Item; hub: Hub; onC
   return <Sheet label={i.name} onClose={onClose}>
     <div class="sheet-body item-sheet">
       <Looks item={i} />
-      <div class="item-top"><EditText class="item-name" value={i.name} aria-label="Item name" onSave={(name) => { if (name) void saveItem(i, { name }) }} /></div>
+      <div class="item-top"><EditText wraps class="item-name" value={i.name} aria-label="Item name" onSave={(name) => { if (name) void saveItem(i, { name }) }} /></div>
       <div class="item-title">
         <div class="row small muted"><span>{stepLabel(i.journey)}</span>{i.flag && <Pill tone="warn">{i.flag}</Pill>}</div>
         <Track at={i.journey} stuck={i.flag === "Damaged"} />
@@ -45,10 +45,11 @@ export function ItemSheet({ item: i, hub, onClose }: { item: Item; hub: Hub; onC
 
 const Section = ({ title, children }: { title: string; children: ComponentChildren }) => <section class="item-section" aria-label={title}><h3>{title}</h3>{children}</section>
 
-/** The photo, or its main material until there is one. */
+/** The whole photo over a soft blur of itself, or its main material until there is one. */
 function Looks({ item: i }: { item: Item }) {
   return <div class="item-looks">
-    <Swatch color={i.color} image={i.image} weave />
+    {i.image && <img class="behind" src={fileUrl(i.image)} alt="" />}
+    <Swatch color={i.color} image={i.image} weave class={i.image ? "photo" : ""} />
     <Popover label="Change the photo or color" class="btn sm" trigger={<><Palette />{i.image ? "Change" : "Photo or color"}</>}>
       {(close) => <div class="stack gap-12">
         <FileDrop accept="image/*" onFile={async (f) => { const { id } = await api.upload(f); close(); await saveItem(i, { image: id }) }}><span class="small">Drop a photo, or choose one</span></FileDrop>

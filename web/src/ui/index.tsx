@@ -65,18 +65,28 @@ type InputProps = Pick<JSX.IntrinsicElements["input"], "placeholder" | "disabled
 export const Input = ({ value, onValue, small, bare, class: c, type = "text", ...rest }: InputProps) =>
   <input class={cx("input", small && "sm", bare && "bare", c)} type={type as "text"} value={value} onInput={(e) => onValue(e.currentTarget.value)} {...rest} />
 
-/** Saves when you leave it or press Enter. Escape puts it back. Good for editing in place. */
-export function EditText({ value, onSave, multiline, class: c, ...rest }: { value: string; onSave: (v: string) => void; multiline?: boolean; placeholder?: string; class?: string; "aria-label": string; disabled?: boolean }) {
+/** Saves when you leave it or press Enter. Escape puts it back. `wraps` lets one long value run onto a second line. */
+export function EditText({ value, onSave, multiline, wraps, class: c, ...rest }: { value: string; onSave: (v: string) => void; multiline?: boolean; wraps?: boolean; placeholder?: string; class?: string; "aria-label": string; disabled?: boolean }) {
   const [text, setText] = useState(value)
   useEffect(() => setText(value), [value])
-  const save = (): void => { if (text.trim() !== value) onSave(text.trim()) }
+  const latest = useRef(value)
+  latest.current = value
+  // An address already has several lines, and a single-line box would run them together.
+  const lines = multiline || value.includes("\n")
+  const save = (): void => {
+    const now = lines ? text.trim() : text.trim().replace(/\s*\n\s*/g, " ")
+    if (now !== value) onSave(now)
+    else setText(value)
+    // A name can't be emptied. Whoever refused it still has the old one, so show that again.
+    if (!now) setTimeout(() => setText(latest.current))
+  }
   const props = { value: text, onBlur: save, ...rest,
     onInput: (e: TargetedEvent<HTMLInputElement | HTMLTextAreaElement>) => setText(e.currentTarget.value),
     onKeyDown: (e: TargetedKeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      if (e.key === "Enter" && !multiline) e.currentTarget.blur()
-      if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); setText(value) }
+      if (e.key === "Enter" && !lines) { e.preventDefault(); e.currentTarget.blur() }
+      if (e.key === "Escape" && text !== value) { e.stopPropagation(); e.preventDefault(); setText(value) }
     } }
-  return multiline ? <textarea class={cx("textarea", c)} {...props} /> : <input class={cx("input", c)} {...props} />
+  return lines || wraps ? <textarea rows={1} class={cx(multiline ? "textarea" : "input wraps", c)} {...props} /> : <input class={cx("input", c)} {...props} />
 }
 
 /** Text that means a number. Says what's wrong in words, and only passes on numbers that are right. */
@@ -95,7 +105,7 @@ function numberField<N extends number>(parse: (t: string) => Parsed<N>, format: 
       if (p.value !== value) onValue(p.value)
     }
     return <Field label={label} hint={hint} wrong={wrong}>
-      <input class={cx("input num", small && "sm")} inputMode={mode} value={text} disabled={disabled} placeholder={placeholder} onInput={(e) => setText(e.currentTarget.value)} onFocus={(e) => e.currentTarget.select()} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") save() }} />
+      <input class={cx("input num", small && "sm")} inputMode={mode} value={text} disabled={disabled} placeholder={placeholder} onInput={(e) => setText(e.currentTarget.value)} onFocus={(e) => e.currentTarget.select()} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape" && text !== show) { e.stopPropagation(); e.preventDefault(); setText(show); setWrong(null) } }} />
     </Field>
   }
 }

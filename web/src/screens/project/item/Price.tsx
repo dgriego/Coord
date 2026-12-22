@@ -28,8 +28,8 @@ export function Freight({ item: i }: { item: Item }) {
   const decide = (freight_decision: "bill" | "absorb") => () => void saveItem(i, { freight_decision })
   return <>
     <div class="grid-2">
-      {i.agreed ? <div class="field"><span>Agreed with the client</span><span class="num agreed">{money(i.freight)}</span></div> : <MoneyField label="Estimate" value={i.freight} onValue={(freight) => { if (freight !== null) void saveItem(i, { freight }) }} />}
-      <MoneyField label="What it really was" value={actual} placeholder="When the bill comes" onValue={(freight_actual) => { if (freight_actual !== null) void saveItem(i, { freight_actual }) }} optional />
+      {i.agreed ? <div class="field"><span>The client agreed to</span><span class="num agreed">{money(i.freight)}</span></div> : <MoneyField label="Estimate" value={i.freight} onValue={(freight) => { if (freight !== null) void saveItem(i, { freight }) }} />}
+      <MoneyField label="What it really was" value={actual} placeholder="No bill yet" onValue={(freight_actual) => { if (freight_actual !== null) void saveItem(i, { freight_actual }) }} optional />
     </div>
     {more !== 0 && <div class="row spread freight-gap"><span class="small">{money(cents(Math.abs(more)))} {more > 0 ? "more" : "less"} than you quoted.{decision && <span class="muted"> {decision === "absorb" ? "The studio keeps the difference." : more > 0 ? "It goes on the next invoice." : "The client gets it back on the next invoice."}</span>}</span>
       {decision ? <Button look="ghost" size="sm" onClick={decide(decision === "bill" ? "absorb" : "bill")}>{decision === "bill" ? "Absorb instead" : "Bill instead"}</Button> : <span class="row"><Button size="sm" onClick={decide("bill")}>{more > 0 ? "Bill it" : "Give it back"}</Button><Button look="ghost" size="sm" onClick={decide("absorb")}>{more > 0 ? "Absorb it" : "Keep it"}</Button></span>}</div>}

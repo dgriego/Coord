@@ -34,7 +34,7 @@ export function Basics({ item: i, rooms }: { item: Item; rooms: Room[] }) {
       <Field label="Type"><Select value={i.type_id ?? ""} options={options(types)} onPick={(v) => { if (v === NEW) setMaking(true); else void saveItem(i, { type_id: v }) }} /></Field>
     </div>
     {making && <NewType tops={types.filter((t) => !t.parent_id)} onClose={() => setMaking(false)} onMade={(type_id) => { setMaking(false); void saveItem(i, { type_id }) }} />}
-    {asked.length + extra.length > 0 && <div class="grid-2">{[...asked, ...extra].map((f) => <Field key={f} label={f}><EditText value={i.specs[f] ?? ""} aria-label={f} onSave={(v) => void saveItem(i, { specs: { ...i.specs, [f]: v } })} /></Field>)}</div>}
+    {asked.length + extra.length > 0 && <div class="grid-2">{[...asked, ...extra].map((f) => <Field key={f} label={f}><EditText wraps value={i.specs[f] ?? ""} aria-label={f} onSave={(v) => void saveItem(i, { specs: { ...i.specs, [f]: v } })} /></Field>)}</div>}
   </section>
 }
 
