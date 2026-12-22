@@ -146,4 +146,4 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .btn { height: 40px; } .btn.sm { height: 36px; } .btn.icon { width: 40px; } .btn.icon.sm { width: 36px; }
   .input.input { min-height: 44px; font-size: 16px; } .input.wraps { padding-block: 12px; } .textarea { font-size: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }

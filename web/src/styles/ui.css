@@ -97,7 +97,7 @@ dialog:focus-visible { outline: none; }
   .field-chip button { position: relative; }
   :is(.check, .unpin, .field-chip button)::after { content: ""; position: absolute; inset: -12px; }
   .timer-stop::after { content: ""; position: absolute; inset: -8px 0; }
-  :is(.link-small, .locked, .po-link, .doc-from, .quiet-link, .text-button, .good-news button, .focus-where a, .desk-group h3 a, .project-meta a) { padding-block: 12px; margin-block: -12px; }
+  :is(.link-small, .locked, .po-link, .doc-from, .quiet-link, .text-button, .good-news button, .focus-where a, .desk-group h3 a, .project-meta a, .client-foot a, .pay-after a) { padding-block: 12px; margin-block: -12px; }
   :is(.chip, .chip-input, .name-chip, .rail-chip, .desk-row, .new-room, .install-date, .set-nav a, .types nav button, .manual input, .quick-add input):not(.btn) { min-height: 44px; }
   .switch::before { content: ""; position: absolute; inset: -12px -5px; }
   .segmented button { height: 38px; } .colors { gap: 8px; } .colors button { width: 36px; height: 36px; }
