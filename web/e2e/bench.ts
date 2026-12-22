@@ -1,18 +1,22 @@
 // The parts of a story that most money and order stories share, done through the screens.
 import { mkdirSync } from "node:fs"
 import { crc32, deflateSync } from "node:zlib"
-import { type Browser, devices, expect, type Locator, type Page } from "@playwright/test"
+import { type Browser, devices, expect, type Locator, type Page, type Request } from "@playwright/test"
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs"
 import { newStudio } from "./studio.ts"
 
 export type Billing = "They buy hours up front" | "You hold a payment to the end" | "You charge a flat fee" | "You just bill your hours"
 
-const busy = new WeakMap<Page, { now: number; at: number }>()
-/** Counts what's on its way to the server, so `saved` can wait for it. */
+const busy = new WeakMap<Page, { now: Set<Request>; at: number }>()
+/** Knows what's on its way to the server, so `saved` can wait for it. */
 function watch(page: Page): void {
-  const line = { now: 0, at: 0 }
-  const step = (by: number) => (r: { url: () => string }): void => { if (r.url().includes("/api/")) { line.now += by; line.at = Date.now() } }
-  page.on("request", step(1)).on("requestfinished", step(-1)).on("requestfailed", step(-1))
+  const line = { now: new Set<Request>(), at: 0 }
+  const over = (r: Request): void => { if (line.now.delete(r)) line.at = Date.now() }
+  page.on("request", (r) => {
+    // Leaving a page drops what it was still asking for, and the browser doesn't always say so.
+    if (r.isNavigationRequest()) line.now.clear()
+    if (r.url().includes("/api/")) line.now.add(r)
+  }).on("requestfinished", over).on("requestfailed", over)
   busy.set(page, line)
 }
 /** Waits until everything typed so far has been saved and shown again. */
@@ -20,7 +24,7 @@ export async function saved(page: Page): Promise<void> {
   if (!busy.has(page)) watch(page)
   const line = busy.get(page)!
   await page.waitForTimeout(40)
-  await expect.poll(() => line.now === 0 && Date.now() - line.at > 40, { intervals: [20] }).toBe(true)
+  await expect.poll(() => line.now.size > 0 ? [...line.now].map((r) => `${r.method()} ${new URL(r.url()).pathname}`) : Date.now() - line.at > 40, { intervals: [20], message: "still on its way" }).toBe(true)
 }
 
 /** A labelled field that saves when you leave it. */

@@ -125,3 +125,21 @@ test("a client who doesn't pay up front starts as soon as they sign", async ({ p
   await expect(page.getByRole("region", { name: "Bringing the client on" })).toHaveCount(0)
   await look(page, "10-waived-studio")
 })
+
+test("a retainer that arrives before the signature", async ({ page, browser }) => {
+  await studioWith(page)
+  await page.goto("/settings/billing")
+  await type(page, /^Usually/, "4500")
+  await addContract(page)
+  await newProject(page, "Hollis House", "Morgan Hollis")
+  const client = await sendContract(page, browser)
+  await page.getByRole("button", { name: "The retainer came in already" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Record it" }).click()
+  await expect(page.getByRole("button", { name: "The retainer came in already" })).toBeHidden()
+  await expect(page.getByText("$4,500.00").first()).toBeVisible()
+  // Paid isn't enough to begin.
+  await expect(page.getByRole("dialog", { name: "Hollis House is a go" })).toHaveCount(0)
+  await signAgreement(client, "Morgan Hollis")
+  await page.reload()
+  await expect(page.getByText("Hollis House can start")).toBeVisible()
+})
