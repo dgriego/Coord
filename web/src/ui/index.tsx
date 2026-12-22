@@ -195,10 +195,10 @@ export function Menu({ trigger, items, label }: { trigger: ComponentChildren; it
 interface Toast { id: number; text: string; bad: boolean; undo: (() => void) | undefined }
 const toasts = signal<Toast[]>([])
 let next = 0
-/** Prefer `undo` over asking first. Saying the same thing again replaces it, so a run of them stays one line. */
+/** Prefer `undo` over asking first. A run of the same words shows as one line, and undoing the last brings back the one before. */
 export function toast(text: string, { bad = false, undo }: { bad?: boolean; undo?: () => void } = {}): void {
   const id = next++
-  toasts.value = [...toasts.value.filter((t) => t.text !== text).slice(-2), { id, text, bad, undo }]
+  toasts.value = [...toasts.value.slice(-2), { id, text, bad, undo }]
   setTimeout(() => hide(id), undo ? 8000 : 4500)
 }
 const hide = (id: number): void => { toasts.value = toasts.value.filter((t) => t.id !== id) }
@@ -211,12 +211,13 @@ export const confirm = (title: string, detail: string, yes: string): Promise<boo
 /** Goes once, at the root. */
 export function Layers() {
   const q = question.value, ref = useRef<HTMLDivElement>(null)
+  const shown = toasts.value.filter((t, i, all) => !all.slice(i + 1).some((later) => later.text === t.text))
   // A popover sits above open dialogs. Showing it again lifts it over the newest one.
   useEffect(() => { ref.current?.hidePopover(); if (toasts.value.length) ref.current?.showPopover() }, [toasts.value])
   return <>
     {q && <Dialog title={q.title} onClose={() => q.answer(false)}><p class="muted" style={{ marginTop: 6 }}>{q.detail}</p>
       <div class="dialog-foot"><Button onClick={() => q.answer(false)}>Never mind</Button><Button look="danger" onClick={() => q.answer(true)}>{q.yes}</Button></div></Dialog>}
-    <div ref={ref} class="toasts" popover="manual" role="status">{toasts.value.map((t) => <div key={t.id} class={cx("toast", t.bad && "bad")}><span class="t-icon">{t.bad ? <X /> : <Check />}</span>{t.text}{t.undo && <button type="button" onClick={() => { t.undo!(); hide(t.id) }}>Undo</button>}</div>)}</div>
+    <div ref={ref} class="toasts" popover="manual" role="status">{shown.map((t) => <div key={t.id} class={cx("toast", t.bad && "bad")}><span class="t-icon">{t.bad ? <X /> : <Check />}</span>{t.text}{t.undo && <button type="button" onClick={() => { t.undo!(); hide(t.id) }}>Undo</button>}</div>)}</div>
   </>
 }
 

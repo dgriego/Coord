@@ -8,7 +8,7 @@ const PHONE = { width: 390, height: 844 }
 async function post<T>(page: Page, path: string, data: object): Promise<T> {
   const res = await page.request.post(`/api${path}`, { headers: { "x-coord": "1" }, data })
   expect(res.ok(), `${path}: ${res.status()}`).toBe(true)
-  return res.json() as Promise<T>
+  return res.status() === 204 ? undefined as T : res.json() as Promise<T>
 }
 /** A studio with one of most things in it, and the address of every main screen. */
 async function studio(page: Page): Promise<{ project: string; item: string; screens: string[] }> {
@@ -66,6 +66,31 @@ test("a name can't be emptied by accident", async ({ page }) => {
   await name.fill("")
   await name.press("Enter")
   await expect(name).toHaveValue("Tight-back sofa with a very long name, 96 in")
+})
+
+test("taking down two notes says so once, and both can come back", async ({ page }) => {
+  const { project } = await studio(page)
+  for (const text of ["Gate code 4471", "No chrome anywhere"]) await post(page, `/projects/${project}/notes`, { text })
+  await page.goto(`/p/${project}`)
+  for (const left of [1, 0]) {
+    await page.getByRole("button", { name: "Take this note down" }).first().click()
+    await expect(page.getByRole("button", { name: "Take this note down" })).toHaveCount(left)
+  }
+  const undo = page.getByRole("button", { name: "Undo" })
+  await expect(undo).toHaveCount(1)
+  await undo.click()
+  await undo.click()
+  await expect(page.getByText("Gate code 4471")).toBeVisible()
+  await expect(page.getByText("No chrome anywhere")).toBeVisible()
+})
+
+test("nothing keeps moving for someone who asked for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  const { project } = await studio(page)
+  await page.route("**/api/projects/*", () => {}) // Never answered, so the page stays on its loading blocks.
+  await page.goto(`/p/${project}`)
+  await expect(page.locator(".skeleton").first()).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0)
 })
 
 test("whatever opens keeps the keyboard inside, and Escape closes it", async ({ page }) => {
