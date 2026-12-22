@@ -1,0 +1,14 @@
+/* ---------- Links to share ---------- */
+.share-text { min-height: 168px; margin-top: 14px; line-height: 1.55; }
+.share-foot .grow { flex: 1; }
+
+/* ---------- Payments ---------- */
+.pay { display: flex; flex-direction: column; gap: 12px; }
+.pay-left { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pay-left b { font-size: 22px; letter-spacing: -0.02em; }
+.pay-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pay-list li { display: flex; align-items: center; gap: 8px; min-height: 34px; font-size: 13px; border-top: 1px solid var(--line); }
+
+@media (max-width: 760px) {
+  .share-foot { flex-wrap: wrap; } .share-foot .btn { flex: 1 1 auto; } .share-foot .grow { display: none; }
+}

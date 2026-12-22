@@ -1,0 +1,35 @@
+/* What proposals, orders, schedules and invoices share. */
+.doc-head { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 22px; }
+.doc-head h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; font-size: 28px; }
+.doc-head h1 .mono { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.doc-from { display: inline-flex; align-items: center; gap: 7px; min-height: 20px; margin-bottom: 6px; font-size: 13px; font-weight: 520; color: var(--muted); }
+.doc-from:hover { color: var(--ink); }
+.doc-story { margin-top: 6px; font-size: 15px; color: var(--ink-2); }
+
+.doc-stack { display: flex; flex-direction: column; gap: 26px; }
+.doc-group > h3 { margin: 0 2px 8px; font-size: 13px; color: var(--muted); font-weight: 550; }
+.doc-list { overflow: hidden; }
+.doc-row { display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 10px 18px; transition: background var(--dur); }
+.doc-row + .doc-row { border-top: 1px solid var(--line); }
+.doc-row:hover { background: var(--surface-2); }
+.doc-row .grow { display: flex; flex-direction: column; }
+.doc-row b { font-weight: 580; }
+.doc-row.faded { opacity: 0.55; }
+.doc-code { flex: 0 0 66px; color: var(--muted); }
+.doc-total { flex: 0 0 104px; text-align: right; font-weight: 580; }
+.quiet-link { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; font-size: 13px; font-weight: 520; color: var(--muted); }
+.quiet-link:hover { color: var(--ink); }
+.file-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 36px; padding: 0 13px 0 10px; border-radius: 9px; background: var(--tint); font-size: 13px; font-weight: 520; }
+.file-chip:hover { background: var(--line); }
+.file-chip svg.lucide { color: var(--accent); }
+.tab-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+@media (max-width: 760px) {
+  .doc-head { flex-direction: column; gap: 16px; }
+  .doc-head > .row { width: 100%; flex-direction: row-reverse; justify-content: flex-end; }
+  .doc-head > .row > .btn.lg { flex: 1; height: 46px; }
+  .doc-row { flex-wrap: wrap; gap: 4px 10px; padding: 13px 14px; }
+  .doc-row .grow { flex-basis: calc(100% - 80px); }
+  .doc-row .pill { margin-left: 76px; }
+  .doc-row .doc-total { flex: 1; }
+}
