@@ -660,6 +660,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "coord-browser"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "coord",
+ "http-body-util",
+ "serde",
+ "serde_json",
+ "tower",
+]
+
+[[package]]
 name = "coord-core"
 version = "0.1.0"
 dependencies = [
@@ -4115,7 +4127,6 @@ dependencies = [
  "futures-core",
  "http",
  "http-body",
- "http-body-util",
  "percent-encoding",
  "pin-project-lite",
  "tokio",

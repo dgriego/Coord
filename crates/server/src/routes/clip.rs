@@ -49,13 +49,13 @@ fn typed(s: &str) -> Res<Url> {
 }
 
 async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Res<T> {
-    tokio::task::spawn_blocking(f).await.map_err(|_| unread())
+    crate::work::off(f).await.map_err(|_| unread())
 }
 
 /// The product photo and its main color. Anything that isn't a picture Coord can open is skipped.
 async fn picture(at: Url) -> Result<(Vec<u8>, String), Refused> {
     let bytes = fetch::get(at).await?.bytes;
-    tokio::task::spawn_blocking(move || {
+    crate::work::off(move || {
         let color = main_color(&open(&bytes).ok_or(Refused)?);
         Ok((bytes, color))
     }).await.map_err(|_| Refused)?

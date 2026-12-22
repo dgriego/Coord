@@ -1,0 +1,15 @@
+[package]
+name = "coord-browser"
+edition.workspace = true
+version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+coord = { path = "../server" }
+serde.workspace = true
+serde_json.workspace = true
+axum = { version = "0.8", default-features = false }
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

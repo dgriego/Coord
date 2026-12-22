@@ -34,7 +34,7 @@ pub async fn store(ctx: &Ctx, db: &Db, studio: &Id, name: &str, body: Bytes, pri
     let mime = kind(&body).ok_or_else(|| Fail::field("file", "Coord takes photos (JPEG, PNG, WebP, GIF) and PDFs."))?;
     let body = photo::without_details(mime, body);
     let info = FileInfo { id: new_id(), name: check::text("name", name, 200)?, mime: mime.into(), size: i64::try_from(body.len()).unwrap_or(i64::MAX) };
-    tokio::fs::write(ctx.file_path(studio, &info.id), body).await.map_err(|e| Fail::internal("file write", e.kind()))?;
+    crate::work::write_file(ctx.file_path(studio, &info.id), body).await.map_err(|e| Fail::internal("file write", e.kind()))?;
     let row = info.clone();
     db.write(move |c| {
         c.execute("INSERT INTO files (id, name, mime, size, private, created) VALUES (?, ?, ?, ?, ?, ?)", (row.id, row.name, row.mime, row.size, private, now().0))?;
@@ -94,7 +94,7 @@ async fn read_public(State(ctx): State<Ctx>, guest: Guest, Path((_, id)): Path<(
 }
 
 async fn send(ctx: &Ctx, studio: &Id, file: FileInfo) -> Res<Response> {
-    let bytes = tokio::fs::read(ctx.file_path(studio, &file.id)).await.map_err(|e| Fail::internal("file read", e.kind()))?;
+    let bytes = crate::work::read_file(ctx.file_path(studio, &file.id)).await.map_err(|e| Fail::internal("file read", e.kind()))?;
     Ok(respond(&file.name, &file.mime, bytes))
 }
 

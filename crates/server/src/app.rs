@@ -78,25 +78,30 @@ impl App {
 }
 
 /// Nobody else with an account on this machine can look inside.
+#[cfg(unix)]
 fn only_ours(dir: &std::path::Path) -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))
 }
 
+#[cfg(not(unix))]
+fn only_ours(_: &std::path::Path) -> std::io::Result<()> {
+    Ok(())
+}
+
 /// On a laptop the secret is a file only its owner can read. In production set COORD_SECRET.
 fn local_secret(dir: &std::path::Path) -> Res<String> {
     use std::io::Write;
-    use std::os::unix::fs::OpenOptionsExt;
     let path = dir.join("secret");
     if let Ok(s) = std::fs::read_to_string(&path) {
         return Ok(s);
     }
     let s = random_text(48);
-    std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&path)
+    let mut fresh = std::fs::OpenOptions::new();
+    fresh.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut fresh, 0o600);
+    fresh.open(&path)
         .and_then(|mut f| f.write_all(s.as_bytes()))
         .map_err(|e| Fail::internal("secret file", e.kind()))?;
     Ok(s)

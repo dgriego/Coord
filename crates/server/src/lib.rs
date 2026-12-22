@@ -9,16 +9,14 @@ pub mod links;
 pub mod model;
 mod photo;
 pub mod routes;
+#[cfg(not(target_family = "wasm"))]
 mod web;
+mod work;
 
 use access::Api;
 use app::Ctx;
 use axum::Router;
-use axum::extract::{MatchedPath, Request};
 use axum::http::{HeaderName, HeaderValue};
-use axum::middleware::{Next, from_fn};
-use axum::response::Response;
-use tower_http::compression::CompressionLayer;
 use tower_http::set_header::SetResponseHeaderLayer;
 
 pub fn api(ctx: &Ctx) -> Api {
@@ -26,7 +24,7 @@ pub fn api(ctx: &Ctx) -> Api {
 }
 
 pub fn router(ctx: Ctx) -> Router {
-    let api = api(&ctx).router.fallback(web::serve).layer(from_fn(log)).layer(CompressionLayer::new());
+    let api = served(api(&ctx).router);
     let secure = ctx.secure();
     let headers = [("x-content-type-options", "nosniff"), ("referrer-policy", "no-referrer"), ("x-robots-tag", "noindex"), ("cache-control", "no-store")];
     // Once a browser has seen the secure address it never tries the plain one.
@@ -36,10 +34,21 @@ pub fn router(ctx: Ctx) -> Router {
         .with_state(ctx)
 }
 
+/// The app's own files, the log and compression. The try-it page has no use for them.
+#[cfg(not(target_family = "wasm"))]
+fn served(api: Router<Ctx>) -> Router<Ctx> {
+    api.fallback(web::serve).layer(axum::middleware::from_fn(log)).layer(tower_http::compression::CompressionLayer::new())
+}
+#[cfg(target_family = "wasm")]
+fn served(api: Router<Ctx>) -> Router<Ctx> {
+    api
+}
+
 /// Logs the route's pattern, never the real path, so no id or token reaches the log.
-async fn log(req: Request, next: Next) -> Response {
+#[cfg(not(target_family = "wasm"))]
+async fn log(req: axum::extract::Request, next: axum::middleware::Next) -> axum::response::Response {
     let method = req.method().clone();
-    let route = req.extensions().get::<MatchedPath>().map(|p| p.as_str().to_owned());
+    let route = req.extensions().get::<axum::extract::MatchedPath>().map(|p| p.as_str().to_owned());
     let start = std::time::Instant::now();
     let res = next.run(req).await;
     if let Some(route) = route.filter(|_| cfg!(not(test)) && std::env::var_os("COORD_QUIET").is_none()) {

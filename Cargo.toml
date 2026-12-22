@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/server", "crates/paper"]
+members = ["crates/core", "crates/server", "crates/paper", "crates/browser"]
+default-members = ["crates/core", "crates/server", "crates/paper"]
 
 [workspace.package]
 edition = "2024"
@@ -19,6 +20,10 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 opt-level = 2
 debug = false
+
+[profile.browser]
+inherits = "release"
+opt-level = "s"
 
 [profile.release]
 lto = "thin"
