@@ -1,0 +1,172 @@
+//! A proposal's life after the draft: sent, answered, signed, paid.
+use crate::check;
+use crate::db::{list, now};
+use crate::error::{Fail, Res};
+use crate::model::{By, clear_to_order, log};
+use crate::routes::payments::record;
+use crate::routes::proposals::load;
+use coord_core::types::*;
+use rusqlite::{Connection, OptionalExtension, Transaction};
+
+fn target(id: &Id) -> Option<String> {
+    Some(format!("proposal:{id}"))
+}
+
+/// Freezes the lines and the tax rate, and shows them to the client.
+pub fn send(c: &Transaction, id: &Id, by: By) -> Res<()> {
+    let p = load(c, id)?;
+    if p.status != ProposalStatus::Draft {
+        return Err(Fail::conflict("This proposal has already been sent."));
+    }
+    let status: String = c.query_row("SELECT status FROM projects WHERE id = ?", [&p.project_id], |r| r.get(0))?;
+    if status != ProjectStatus::Active.as_str() {
+        return Err(Fail::conflict("Proposals can go out once the contract is signed and the first payment is in or waived."));
+    }
+    if p.lines.is_empty() {
+        return Err(Fail::conflict("Add at least one item before sending this."));
+    }
+    let items: Vec<Id> = p.lines.iter().filter_map(|l| l.item_id.clone()).collect();
+    refuse_agreed(c, &items)?;
+    freeze(c, &p)?;
+    replace_older(c, id, &items)?;
+    c.execute("UPDATE items SET client = 'proposed', client_note = '' WHERE id IN rarray(?)", [list(&items)])?;
+    log(c, Some(&p.project_id), by, &format!("sent proposal {}", p.version), target(id), false)
+}
+
+/// Nobody should be asked to pay for the same thing twice.
+fn refuse_agreed(c: &Transaction, items: &[Id]) -> Res<()> {
+    let agreed: Option<String> = c.query_row(
+        "SELECT i.name FROM items i WHERE i.id IN rarray(?) AND (i.cleared IS NOT NULL OR EXISTS (
+           SELECT 1 FROM proposal_lines l JOIN proposals p ON p.id = l.proposal_id
+           WHERE l.item_id = i.id AND l.decision = 'approved' AND p.status IN ('signed', 'paid'))) LIMIT 1",
+        [list(items)], |r| r.get(0),
+    ).optional()?;
+    match agreed {
+        Some(name) => Err(Fail::conflict(format!("The client has already agreed to {name}. Take it off this proposal."))),
+        None => Ok(()),
+    }
+}
+
+fn freeze(c: &Transaction, p: &Proposal) -> Res<()> {
+    c.execute("DELETE FROM proposal_lines WHERE proposal_id = ? AND item_id IS NULL", [&p.id])?;
+    let mut save = c.prepare_cached("UPDATE proposal_lines SET room = ?, name = ?, detail = ?, qty = ?, color = ?, image = ?, price = ?, freight = ? WHERE id = ?")?;
+    for l in &p.lines {
+        save.execute((&l.room, &l.name, &l.detail, l.qty, &l.color, &l.image, l.price.0, l.freight.0, &l.id))?;
+    }
+    c.execute("UPDATE proposals SET status = 'sent', sent = ?, tax = (SELECT tax FROM projects WHERE id = project_id) WHERE id = ?", (now().0, &p.id))?;
+    Ok(())
+}
+
+/// The client only ever has one live question about an item.
+fn replace_older(c: &Transaction, id: &Id, items: &[Id]) -> Res<()> {
+    let old = c.prepare_cached("SELECT DISTINCT p.id FROM proposal_lines l JOIN proposals p ON p.id = l.proposal_id WHERE l.item_id IN rarray(?) AND p.status = 'sent' AND p.id <> ?")?
+        .query_map((list(items), id), |r| r.get(0))?.collect::<Result<Vec<Id>, _>>()?;
+    c.execute("UPDATE proposals SET status = 'replaced' WHERE id IN rarray(?)", [list(&old)])?;
+    // Items only the old one asked about aren't with the client any more.
+    c.execute(
+        "UPDATE items SET client = 'none', client_note = '' WHERE client IN ('proposed', 'declined') AND id IN (SELECT item_id FROM proposal_lines WHERE proposal_id IN rarray(?))
+         AND NOT EXISTS (SELECT 1 FROM proposal_lines l JOIN proposals p ON p.id = l.proposal_id WHERE l.item_id = items.id AND p.status = 'sent')",
+        [list(&old)],
+    )?;
+    Ok(())
+}
+
+/// The client's answer to one line. It can change until they sign. A no reaches the studio right
+/// away; a yes only counts once it's signed.
+pub fn decide(c: &Transaction, project: &Id, line: &Id, b: LineDecisionIn) -> Res<()> {
+    let comment = check::text("comment", b.comment.as_deref().unwrap_or_default(), 1000)?;
+    let (proposal, status, item, name, before): (Id, String, Option<Id>, String, String) = c.query_row(
+        "SELECT p.id, p.status, l.item_id, l.name, l.decision FROM proposal_lines l JOIN proposals p ON p.id = l.proposal_id WHERE l.id = ? AND p.project_id = ? AND p.status <> 'draft'",
+        (line, project), |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+    )?;
+    open(&status)?;
+    c.execute("UPDATE proposal_lines SET decision = ?, comment = ? WHERE id = ?", (b.decision.as_str(), &comment, line))?;
+    let client = if b.decision == Decision::Declined { ClientState::Declined } else { ClientState::Proposed };
+    c.execute("UPDATE items SET client = ?, client_note = ? WHERE id = ?", (client.as_str(), &comment, item))?;
+    if b.decision == Decision::Declined && before != Decision::Declined.as_str() {
+        log(c, Some(project), By::Outside(&client_name(c, project)?), &format!("said no to {name}"), target(&proposal), false)?;
+    }
+    Ok(())
+}
+
+/// Still waiting for the client.
+fn open(status: &str) -> Res<()> {
+    match status {
+        "sent" => Ok(()),
+        "replaced" => Err(Fail::conflict("The studio has sent a newer version of this. Reload the page to see it.")),
+        _ => Err(Fail::conflict("This proposal is already signed. Ask the studio if something should change.")),
+    }
+}
+
+/// The client's name, for the activity list.
+pub fn client_name(c: &Connection, project: &Id) -> Res<String> {
+    Ok(c.prepare_cached("SELECT client_name FROM projects WHERE id = ?")?.query_row([project], |r| r.get(0))?)
+}
+
+/// Typing a name is the signature. It fixes the answers and the total.
+pub fn sign(c: &Transaction, project: &Id, id: &Id, b: &SignIn) -> Res<()> {
+    let name = check::name("name", &b.name)?;
+    let p = load(c, id)?;
+    if p.project_id != *project || p.status == ProposalStatus::Draft {
+        return Err(Fail::not_found());
+    }
+    open(p.status.as_str())?;
+    if p.lines.iter().any(|l| l.decision == Decision::Pending) {
+        return Err(Fail::conflict("Say yes or no to every item first, then sign."));
+    }
+    if p.lines.iter().all(|l| l.decision == Decision::Declined) {
+        return Err(Fail::conflict("There's nothing to sign, because you said no to everything here. The studio can see your answers and will send a new version."));
+    }
+    c.execute("UPDATE proposals SET status = 'signed', signed = ?, signed_by = ? WHERE id = ?", (now().0, name, id))?;
+    c.execute(
+        "UPDATE items SET client = l.decision, client_note = l.comment FROM proposal_lines l WHERE l.item_id = items.id AND l.proposal_id = ?",
+        [id],
+    )?;
+    log(c, Some(project), By::Outside(&client_name(c, project)?), &format!("signed proposal {}", p.version), target(id), true)?;
+    settle(c, id)
+}
+
+/// Records money for a signed proposal.
+pub fn pay(c: &Transaction, id: &Id, b: PaymentIn, by: By) -> Res<()> {
+    let p = load(c, id)?;
+    if !matches!(p.status, ProposalStatus::Signed | ProposalStatus::Paid) {
+        return Err(Fail::conflict("The client signs first. Then their payment can be recorded."));
+    }
+    record(c, &p.project_id, "proposal", id, p.total, b)?;
+    log(c, Some(&p.project_id), by, &format!("recorded a payment for proposal {}", p.version), target(id), false)?;
+    settle(c, id)
+}
+
+/// Fully paid, so what was approved can be ordered. A part payment changes nothing.
+fn settle(c: &Transaction, id: &Id) -> Res<()> {
+    let p = load(c, id)?;
+    if p.status != ProposalStatus::Signed || p.received < p.total {
+        return Ok(());
+    }
+    let items = approved(&p);
+    c.execute("UPDATE proposals SET status = 'paid', paid = ? WHERE id = ?", (now().0, id))?;
+    c.execute("UPDATE items SET client = 'paid' WHERE id IN rarray(?)", [list(&items)])?;
+    clear_to_order(c, &items)
+}
+
+fn approved(p: &Proposal) -> Vec<Id> {
+    p.lines.iter().filter(|l| l.decision == Decision::Approved).filter_map(|l| l.item_id.clone()).collect()
+}
+
+/// After a payment was removed. If the rest doesn't cover the total, its items wait for the money
+/// again, which is only possible while none of them is on a PO.
+pub fn unsettle(c: &Transaction, id: &Id) -> Res<()> {
+    let p = load(c, id)?;
+    if p.status != ProposalStatus::Paid || p.received >= p.total {
+        return Ok(());
+    }
+    let items = list(&approved(&p));
+    let on_po: bool = c.query_row("SELECT EXISTS (SELECT 1 FROM components WHERE po_id IS NOT NULL AND item_id IN rarray(?))", [&items], |r| r.get(0))?;
+    if on_po {
+        return Err(Fail::conflict("What this paid for is already on a purchase order. Cancel or delete that order first."));
+    }
+    c.execute("UPDATE proposals SET status = 'signed', paid = NULL WHERE id = ?", [id])?;
+    c.execute("UPDATE items SET client = 'approved', cleared = NULL WHERE id IN rarray(?)", [&items])?;
+    c.execute("UPDATE components SET column_id = NULL WHERE item_id IN rarray(?)", [&items])?;
+    Ok(())
+}
