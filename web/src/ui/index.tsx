@@ -195,10 +195,10 @@ export function Menu({ trigger, items, label }: { trigger: ComponentChildren; it
 interface Toast { id: number; text: string; bad: boolean; undo: (() => void) | undefined }
 const toasts = signal<Toast[]>([])
 let next = 0
-/** Prefer `undo` over asking first. */
+/** Prefer `undo` over asking first. Saying the same thing again replaces it, so a run of them stays one line. */
 export function toast(text: string, { bad = false, undo }: { bad?: boolean; undo?: () => void } = {}): void {
   const id = next++
-  toasts.value = [...toasts.value.slice(-2), { id, text, bad, undo }]
+  toasts.value = [...toasts.value.filter((t) => t.text !== text).slice(-2), { id, text, bad, undo }]
   setTimeout(() => hide(id), undo ? 8000 : 4500)
 }
 const hide = (id: number): void => { toasts.value = toasts.value.filter((t) => t.id !== id) }

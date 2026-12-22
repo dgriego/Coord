@@ -1,6 +1,6 @@
 import { FileText, Plus } from "lucide-preact"
 import { lazy, Suspense } from "preact/compat"
-import { useEffect, useState } from "preact/hooks"
+import { useEffect, useRef, useState } from "preact/hooks"
 import { api } from "../../api/client.ts"
 import type { Hub, Item, Proposal } from "../../api/types.ts"
 import { go } from "../../router.tsx"
@@ -17,8 +17,11 @@ const Onboarding = lazy(() => import("../billing/Onboarding.tsx"))
 
 export function Overview({ hub }: { hub: Hub }) {
   useEffect(() => () => { picked.value = null }, [])
+  // Sending a long contract leaves you at the bottom of it. The next step is at the top.
+  const welcome = useRef<HTMLDivElement>(null), sent = hub.onboarding && ["sent", "signed"].includes(hub.onboarding.contract) ? hub.onboarding.contract : "", was = useRef(sent)
+  useEffect(() => { if (sent && sent !== was.current) welcome.current?.scrollIntoView({ block: "center" }); was.current = sent }, [sent])
   return <div class="page">
-    {hub.onboarding && <Suspense fallback={null}><div class="welcome"><Onboarding hub={hub} /></div></Suspense>}
+    {hub.onboarding && <Suspense fallback={null}><div ref={welcome} class="welcome"><Onboarding hub={hub} /></div></Suspense>}
     <Decisions cards={hub.onboarding ? hub.cards.filter((c) => c.kind !== "onboarding") : hub.cards} />
     <div class="overview">
       <Wall hub={hub} />

@@ -3,9 +3,9 @@ import "../styles/shell.css"
 import { Suspense } from "preact/compat"
 import { useEffect, useLayoutEffect, useRef } from "preact/hooks"
 import { loadMe } from "../me.ts"
-import { match, path } from "../router.tsx"
+import { go, match, path } from "../router.tsx"
 import { screens } from "../screens/index.tsx"
-import { Empty } from "../ui/index.tsx"
+import { Button, Empty } from "../ui/index.tsx"
 import { AllProjects } from "./AllProjects.tsx"
 import { BottomBar, TopBar } from "./Bars.tsx"
 import { Jump } from "./Jump.tsx"
@@ -17,7 +17,7 @@ function Page() {
     const params = match(pattern)
     if (params) return <Screen params={params} />
   }
-  return <Empty title="There's nothing at this address"><p>It may have been deleted. The Daybook knows what's still here.</p></Empty>
+  return <Empty title="There's nothing at this address"><p>It may have been deleted, or the address has a typo.</p><Button look="primary" onClick={() => go("/")}>Open the Daybook</Button></Empty>
 }
 
 /** A new page starts at the top. Going back returns to where you were. */

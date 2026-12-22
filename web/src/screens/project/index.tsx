@@ -6,7 +6,7 @@ import { useRef } from "preact/hooks"
 import { useData } from "../../api/data.ts"
 import type { Hub, Item } from "../../api/types.ts"
 import { back, go, match } from "../../router.tsx"
-import { Empty, Ghost } from "../../ui/index.tsx"
+import { Button, Empty, Ghost } from "../../ui/index.tsx"
 import { Header } from "./Header.tsx"
 import { ItemSheet } from "./item/index.tsx"
 import { Overview } from "./Overview.tsx"
@@ -27,7 +27,7 @@ export default function ProjectScreen({ params }: { params: Record<string, strin
   if (!itemId) behind.current = { id: params.id!, tab: params.tab ?? "" }
   const id = opened?.project_id ?? behind.current.id, tab = id === behind.current.id ? behind.current.tab : ""
   const { data: hub, error } = useData<Hub>(id ? hubPath(id) : null)
-  if (error ?? lost) return <Empty title="This isn't here anymore"><p>{(error ?? lost)!.message}</p></Empty>
+  if (error ?? lost) return <Empty title="This isn't here anymore"><p>{(error ?? lost)!.message}</p><Button look="primary" onClick={() => go("/")}>Open the Daybook</Button></Empty>
   if (!hub) return <div class="page"><Ghost height={90} /><Ghost height={400} /></div>
 
   const Tab = isTab(tab) ? TABS[tab] : null
