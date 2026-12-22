@@ -14,11 +14,11 @@ function MoreCards({ column, page, onMove }: { column: string; page: number; onM
   return <>{data?.lines.map((l) => <Card key={l.id} line={l} onMove={onMove} />)}</>
 }
 
-type ColumnProps = { column: BoardColumn; lines: OrderLine[]; pages: number; onMore: () => void; onMove: (l: OrderLine) => void; onEdit: () => void }
-function Column({ column: c, lines, pages, onMore, onMove, onEdit }: ColumnProps) {
+type ColumnProps = { column: BoardColumn; base: string; lines: OrderLine[]; pages: number; onMore: () => void; onMove: (l: OrderLine) => void; onEdit: () => void }
+function Column({ column: c, base, lines, pages, onMore, onMove, onEdit }: ColumnProps) {
   const left = c.count - pages * PER_COLUMN
   const remove = async (): Promise<void> => {
-    if (!await confirm(`Delete “${c.name}”?`, c.count ? `Its ${plural(c.count, "card")} go back to the column before it.` : "It's empty, so nothing moves.", "Delete column")) return
+    if (!await confirm(`Delete “${c.name}”?`, c.count ? `Its ${plural(c.count, "card")} ${c.count === 1 ? "goes" : "go"} back to “${base}”.` : "It's empty, so nothing moves.", "Delete column")) return
     await attempt(() => api.delete(`/columns/${c.id}`))
     await refresh()
   }
@@ -80,7 +80,7 @@ export function Board({ board }: { board: BoardData }) {
   return <>
     <Rail columns={board.columns} seen={seen} onJump={jump} onStep={(by) => ref.current?.scrollBy({ left: by * 584, behavior: "smooth" })} />
     <div class="board" ref={ref} tabIndex={-1}>
-      {board.columns.map((c) => <Column key={c.id} column={c} lines={board.lines.filter((l) => l.column_id === c.id)} pages={pagesOf(c.id)} onMore={() => setPages({ ...pages, [c.id]: pagesOf(c.id) + 1 })} onMove={setMoving} onEdit={() => setEditing(c)} />)}
+      {board.columns.map((c) => <Column key={c.id} column={c} base={board.columns.find((b) => b.builtin && b.stage === c.stage)?.name ?? ""} lines={board.lines.filter((l) => l.column_id === c.id)} pages={pagesOf(c.id)} onMore={() => setPages({ ...pages, [c.id]: pagesOf(c.id) + 1 })} onMove={setMoving} onEdit={() => setEditing(c)} />)}
       <button type="button" class="add-col" onClick={() => setEditing("new")}><Plus />Add a column</button>
     </div>
     {moving && <MoveDialog line={moving} columns={board.columns} onPick={(to) => { move(moving, to); setMoving(null) }} onClose={() => setMoving(null)} />}

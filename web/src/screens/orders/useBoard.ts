@@ -99,8 +99,10 @@ function pan(el: HTMLElement, from: PointerEvent): void {
 function lift(el: HTMLElement, card: HTMLElement, from: PointerEvent, drop: RefObject<Drop>): void {
   const box = card.getBoundingClientRect()
   let ghost: HTMLElement | null = null, over: HTMLElement | null = null, x = from.clientX, y = from.clientY
+  // The space under a short column belongs to it, so a card can be let go anywhere below its name.
   const aim = (): void => {
-    const next = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-col]") ?? null
+    const b = el.getBoundingClientRect(), inside = x >= b.left && x <= b.right && y >= b.top && y <= b.bottom
+    const next = inside ? [...el.querySelectorAll<HTMLElement>("[data-col]")].find((c) => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right }) ?? null : null
     if (next === over) return
     over?.classList.remove("drop")
     over = next
