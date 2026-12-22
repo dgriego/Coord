@@ -1,0 +1,14 @@
+/* A real sheet of paper: white in both themes. */
+.pdf-pages { display: flex; flex-direction: column; gap: 14px; }
+.pdf-page { position: relative; width: 100%; overflow: hidden; border-radius: 4px; background: #fff; box-shadow: var(--shadow-2); container-type: inline-size; }
+.pdf-page > canvas { display: block; width: 100%; height: 100%; animation: fade 0.25s; }
+.pdf-failed { display: grid; place-items: center; padding: 24px; text-align: center; color: #71717a; }
+.pdf-failed a { color: #b4532a; text-decoration: underline; }
+
+/* What's written on it. Sizes follow the page, so it reads the same at any width. */
+.fill { position: absolute; display: flex; align-items: center; padding: 0 0.4cqw; border-radius: 0.3cqw; font: 1.85cqw/1.15 "Times New Roman", ui-serif, Georgia, serif; color: #17171a; background: #fff3c4; white-space: nowrap; overflow: hidden; transition: background 0.4s; }
+.fill.blank { background: #fde7e4; color: #b3372b; font-style: italic; }
+.fill.theirs { background: #e6eefc; color: #3559c7; font: 550 1.5cqw/1.1 var(--sans); }
+.fill.plain { background: #fff; padding: 0 0.2cqw; }
+.fill.signed { background: #fff; color: #1f3f93; font-family: "Coord Signature", cursive; font-size: 3.4cqw; overflow: visible; }
+.fill.focus { background: #ffdf7a; }
