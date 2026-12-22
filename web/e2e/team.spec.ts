@@ -137,11 +137,13 @@ test("my junior runs the orders, not the margins", async ({ page, browser }) => 
   await type(sheet, "How many", "2")
   await look(lee, "8-item")
   await expect(sheet).not.toContainText(WORDS)
+  await saved(lee)
 
   await lee.goto("/orders")
   await lee.getByRole("button", { name: "Move Brass floor lamp" }).or(lee.getByRole("button", { name: "Move Lamp" })).click()
   await lee.getByRole("dialog", { name: "Move to" }).getByRole("button", { name: "Shipped" }).click()
   await expect(lee.getByText("Moved to Shipped")).toBeVisible()
+  await saved(lee)
   await lee.goto(orders[2]!)
   await lee.getByRole("button", { name: "It's here" }).click()
   await lee.getByRole("dialog").getByRole("button", { name: "Mark as here" }).click()

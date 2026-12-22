@@ -1,6 +1,6 @@
 // Story 10 in docs/acceptance.md: a new client, from yes to started, with the studio's own contract.
 import { type Browser, expect, type Page, test } from "@playwright/test"
-import { look, outsider, pdfText, recordPayment, saved, studioWith, takeLink, type } from "./bench.ts"
+import { look, outsider, pdfText, saved, studioWith, takeLink, type } from "./bench.ts"
 
 test.setTimeout(90_000)
 // Starts counting requests before anything loads.

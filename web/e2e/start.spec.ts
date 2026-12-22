@@ -73,6 +73,13 @@ test("a kind of light asks its own questions, and its parent's first", async ({ 
   await saved(page)
   await look(page, "types")
 
+  // On a phone, tapping a type brings what it asks for into view.
+  await page.setViewportSize({ width: 390, height: 420 })
+  await page.getByRole("button", { name: "Lighting", exact: true }).click()
+  await expect(page.getByLabel("Type name")).toHaveValue("Lighting")
+  await expect(page.getByLabel("Type name")).toBeInViewport()
+  await page.setViewportSize({ width: 1280, height: 720 })
+
   const project = await projectFor(page, "Hollis House")
   await addPiece(page, "Living room", "Glass pendant", { parts: [] })
   await page.getByRole("link", { name: "Glass pendant" }).click()

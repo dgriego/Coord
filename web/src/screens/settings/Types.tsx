@@ -36,7 +36,9 @@ export function Types() {
     setPicked(null)
     await save(() => api.delete(`/types/${x.id}`))
   }
-  const node = (x: ItemType) => <button key={x.id} type="button" class={cx(x.parent_id && "sub")} aria-current={x.id === t?.id} onClick={() => setPicked(x.id)}>{x.name}{x.used > 0 && <span class="num">{x.used}</span>}</button>
+  // On a phone what it asks for sits under the list, so bring it up.
+  const show = (id: string): void => { setPicked(id); requestAnimationFrame(() => document.querySelector(".types > section")?.scrollIntoView({ block: "nearest", behavior: "smooth" })) }
+  const node = (x: ItemType) => <button key={x.id} type="button" class={cx(x.parent_id && "sub")} aria-current={x.id === t?.id} onClick={() => show(x.id)}>{x.name}{x.used > 0 && <span class="num">{x.used}</span>}</button>
   return <>
     <header class="set-head"><h2>Item types</h2><p>What you write down for each kind of piece, so a sofa asks about fabric and a lamp asks about bulbs.</p></header>
     {t ? <div class="types">
