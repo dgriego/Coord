@@ -12,3 +12,34 @@
 @media (max-width: 760px) {
   .share-foot { flex-wrap: wrap; } .share-foot .btn { flex: 1 1 auto; } .share-foot .grow { display: none; }
 }
+
+/* ---------- A project's billing ---------- */
+.bill-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+.bill-now { padding: 24px; }
+.bill-now h2 { font-size: 24px; } .bill-now p { margin-top: 4px; font-size: 15px; } .bill-now .bar { margin-top: 18px; }
+.bill-grid .tab-head { margin-bottom: 12px; }
+.balance { display: flex; flex-direction: column; gap: 16px; }
+.balance > div { display: flex; flex-direction: column; } .balance > div + div { padding-top: 14px; border-top: 1px solid var(--line); }
+.balance span { font-size: 13px; color: var(--muted); } .balance b { font-size: 22px; letter-spacing: -0.02em; }
+.balance .credit b { color: var(--ok); }
+.choices { display: grid; gap: 10px; margin-top: 16px; }
+.btn.choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; height: auto; padding: 15px 17px; border-radius: 13px; white-space: normal; text-align: left; font-weight: 400; }
+.choice b { font-size: 15px; font-weight: 600; } .choice span { color: var(--muted); }
+.fee-sum { font-size: 17px; }
+.fee-part { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 8px 12px 8px 18px; }
+.fee-part + .fee-part { border-top: 1px solid var(--line); }
+.fee-part .grow { display: flex; flex-direction: column; } .fee-part b { font-weight: 570; } .fee-gap { width: 28px; }
+.fee-new { align-items: flex-end; padding-block: 14px; } .fee-new .field { flex: 1; }
+.rate-card { display: flex; flex-direction: column; gap: 16px; max-width: 480px; padding: 26px; } .rate-card h2 { font-size: 21px; } .rate-card h2 + p { margin-top: -10px; } .rate-card > .btn { align-self: flex-start; }
+
+.invoice-sheet { padding: 26px 28px; }
+.invoice-sheet header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+.invoice-sheet header div { display: flex; flex-direction: column; } .invoice-sheet .r { text-align: right; }
+.invoice-sheet ul { margin: 0; padding: 0; list-style: none; }
+.invoice-sheet li { display: flex; gap: 20px; padding: 13px 0; border-top: 1px solid var(--line); }
+.invoice-sheet li .grow { display: flex; flex-direction: column; } .invoice-sheet li b { font-weight: 560; }
+.invoice-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 16px; border-top: 1.5px solid var(--ink); }
+.invoice-total b { font-size: 26px; letter-spacing: -0.025em; }
+.invoice-refund { margin-top: 16px; padding: 12px 15px; border-radius: 11px; background: var(--ok-tint); }
+@media (max-width: 1080px) { .bill-grid { grid-template-columns: minmax(0, 1fr); } .balance { order: -1; flex-direction: row; flex-wrap: wrap; gap: 14px 34px; } .balance > div + div { padding: 0; border: 0; } }
+@media (max-width: 760px) { .invoice-sheet { padding: 20px 18px; } .fee-new { flex-wrap: wrap; } }

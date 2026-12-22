@@ -11,12 +11,11 @@ import { Payments } from "../billing/Payments.tsx"
 import { ShareDialog } from "../billing/ShareDialog.tsx"
 import { Answers } from "./Answers.tsx"
 import { Draft } from "./Draft.tsx"
+import { clientMessage } from "./message.ts"
 import { Preview } from "./Preview.tsx"
 import { Totals } from "./Totals.tsx"
 import { midSentence, proposalStory } from "./words.ts"
 import "../../styles/docs.css"
-
-export const clientMessage = (hub: Hub | undefined, me: string, what: string): string => `Hi${hub ? ` ${midSentence(hub.project.client_name)}` : ""},\n\n${what}\n\nThank you,\n${me}`
 
 export default function ProposalPage({ params }: { params: Record<string, string> }) {
   const path = `/proposals/${params.id}`
