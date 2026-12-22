@@ -2,7 +2,8 @@
 .input.title-edit { height: 38px; margin-left: -6px; padding: 0 6px; font-size: 28px; font-weight: 650; letter-spacing: -0.02em; border-radius: 9px; }
 
 .grid-card { overflow: hidden; }
-.grid-scroll { overflow-x: auto; }
+/* Relative, so the words only a screen reader hears scroll with it instead of widening the page. */
+.grid-scroll { position: relative; overflow-x: auto; }
 .grid-table { width: 100%; min-width: 940px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
 .grid-table th { height: 36px; padding: 0 10px; text-align: left; font-size: 12px; font-weight: 560; color: var(--muted); background: var(--surface-2); border-bottom: 1px solid var(--line); }
 .grid-table td { position: relative; height: 44px; padding: 0; border-bottom: 1px solid var(--line); vertical-align: top; }
