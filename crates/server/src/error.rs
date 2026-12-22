@@ -49,8 +49,19 @@ impl From<rusqlite::Error> for Fail {
                 eprintln!("constraint {}", f.extended_code);
                 Self::conflict("That clashes with something already saved.")
             }
-            _ => Self::internal("database", &e),
+            _ => Self::internal("database", kind(&e)),
         }
+    }
+}
+
+/// Which kind of thing broke. The error's own words can quote what was stored, so they stay out of the log.
+fn kind(e: &rusqlite::Error) -> String {
+    match e {
+        rusqlite::Error::SqliteFailure(f, _) => format!("code {}", f.extended_code),
+        rusqlite::Error::InvalidColumnName(column) | rusqlite::Error::InvalidColumnType(_, column, _) => format!("column {column}"),
+        // The queries are ours and hold no values.
+        rusqlite::Error::SqlInputError { msg, .. } => msg.clone(),
+        other => format!("{other:?}").split(['(', ' ', '{']).next().unwrap_or_default().to_owned(),
     }
 }
 
@@ -58,5 +69,19 @@ impl IntoResponse for Fail {
     fn into_response(self) -> Response {
         let body = ApiError { code: self.code.into(), message: self.message, field: self.field.map(Into::into) };
         (self.status, Json(body)).into_response()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_broken_row_is_logged_without_what_it_held() {
+        let stored = serde_json::from_str::<u32>("\"Dana Hollis\"").unwrap_err();
+        assert!(stored.to_string().contains("Dana"), "the error itself does quote it");
+        let e = rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Text, stored.into());
+        assert_eq!(kind(&e), "FromSqlConversionFailure");
+        assert_eq!(kind(&rusqlite::Error::InvalidColumnName("client".into())), "column client");
     }
 }
