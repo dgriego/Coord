@@ -25,7 +25,7 @@ export async function saved(page: Page): Promise<void> {
 
 /** A labelled field that saves when you leave it. */
 export async function type(box: Page | Locator, label: string | RegExp, value: string): Promise<void> {
-  const field = box.getByLabel(label, { exact: true })
+  const field = box.getByLabel(label, { exact: true }).and(box.locator("input, textarea"))
   await field.fill(value)
   await field.blur()
   await saved("goto" in box ? box : box.page())
@@ -86,6 +86,7 @@ export async function addPiece(page: Page, room: string, name: string, { price, 
   for (const p of parts) await addPart(sheet, p)
   if (price) {
     await sheet.getByRole("button", { name: "Set price" }).click()
+    await saved(page)
     await type(sheet, "Price", price)
   }
   if (freight) await type(sheet, "Estimate", freight)
@@ -172,6 +173,7 @@ export async function look(page: Page, name: string): Promise<void> {
   const folder = process.env.SHOTS
   if (!folder) return
   mkdirSync(folder, { recursive: true })
+  await page.waitForTimeout(400)
   await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true })
 }
 
