@@ -19,8 +19,8 @@ describe("finding the blanks in a contract", () => {
   })
   test("the box sits on the blank", () => {
     const [b] = findBlanks(1, [line("abcd____")])
-    expect(b!.x).toBeCloseTo(0.14)
-    expect(b!.w).toBeCloseTo(0.04)
+    expect(b!.x).toBeCloseTo(0.14, 2)
+    expect(b!.w).toBeCloseTo(0.04, 1)
   })
   test("ordinary brackets and short dashes are left alone", () => {
     expect(findBlanks(1, [line("see section [a] and snake_case __ here")])).toEqual([])

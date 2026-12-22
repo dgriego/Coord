@@ -47,7 +47,7 @@ export function Editor({ t }: { t: ContractTemplate }) {
   </div>
 
   return <div class="editor">
-    <header><Button look="ghost" icon aria-label="All contracts" onClick={() => void leave()}><ArrowLeft /></Button><EditText class="bare editor-name" aria-label="Contract name" value={t.name} onSave={(name) => { if (name) void attempt(() => api.patch(`/contracts/${t.id}`, { name })).then(refresh) }} /><Button look="ghost" icon aria-label="Delete contract" onClick={() => void removeAll()}><Trash2 /></Button><Button look="primary" onClick={() => void leave()}>Done</Button></header>
+    <header><Button look="ghost" icon aria-label="All contracts" onClick={() => void leave()}><ArrowLeft /></Button><EditText class="quiet editor-name" aria-label="Contract name" value={t.name} onSave={(name) => { if (name) void attempt(() => api.patch(`/contracts/${t.id}`, { name })).then(refresh) }} /><Button look="ghost" icon aria-label="Delete contract" onClick={() => void removeAll()}><Trash2 /></Button><Button look="primary" onClick={() => void leave()}>Done</Button></header>
     <div class="editor-grid">
       <PdfPages url={fileUrl(t.file)} label={t.name} over={onPage} onReady={(d: PDFDocumentProxy) => void readBlanks(d).then(setBlanks)} />
       <aside>

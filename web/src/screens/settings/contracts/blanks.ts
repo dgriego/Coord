@@ -29,7 +29,7 @@ function guess(blank: string, before: string, line: string): Guess {
     // A date on the signing line is the day they sign, not the day it's sent.
     return g.fills === "today" && /signature/i.test(line) ? { kind: "signed_date", fills: "", label: "Date signed" } : g
   }
-  return text("", tidy(blank) || "Fill in")
+  return text("", tidy(blank) || tidy(/([\w' ]{3,24}):$/.exec(near)?.[1] ?? "") || "Fill in")
 }
 
 export function findBlanks(page: number, runs: Run[]): Blank[] {
@@ -37,8 +37,8 @@ export function findBlanks(page: number, runs: Run[]): Blank[] {
   for (const [i, run] of runs.entries()) for (const m of run.text.matchAll(BLANK)) {
     const each = run.w / run.text.length, line = runs.filter((r) => Math.abs(r.y - run.y) < run.h * 0.6).map((r) => r.text).join(" ")
     const before = `${runs[i - 1]?.text ?? ""} ${run.text.slice(0, m.index)}`
-    const g = guess(m[0], before, line), tall = g.kind === "signature" ? 1.9 : 1.15
-    found.push({ page, x: run.x + each * m.index, y: run.y + run.h - run.h * tall, w: each * m[0].length, h: run.h * tall + run.h * 0.18, ...g })
+    const g = guess(m[0], before, line), tall = g.kind === "signature" ? 1.9 : 0.98, edge = run.h * 0.1
+    found.push({ page, x: run.x + each * m.index - edge, y: run.y + run.h - run.h * tall, w: each * m[0].length + edge * 2, h: run.h * (tall + 0.3), ...g })
   }
   return found
 }
