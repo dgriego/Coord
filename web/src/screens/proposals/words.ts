@@ -41,7 +41,7 @@ export function proposalSays(p: Proposal, today: string): Said {
 export function invoiceSays(v: Invoice, today: string): Said {
   const left = v.total - v.received
   if (v.status === "draft") return { text: "Draft", tone: "outline" }
-  if (left < 0) return { text: `Paid, with a ${money(-left)} credit`, tone: "ok" }
+  if (left < 0) return { text: v.total < 0 ? `${money(-left)} credit` : `Paid, with a ${money(-left)} credit`, tone: "ok" }
   if (v.status === "paid") return { text: v.paid ? `Paid ${when(v.paid, today)}` : "Paid", tone: "ok" }
   if (v.received > 0) return { text: `${money(left)} still to come`, tone: "warn" }
   return { text: `Sent ${when(v.sent!, today)}, not paid yet`, tone: "blue" }
