@@ -89,7 +89,7 @@ button.desk-row { cursor: pointer; } button.desk-row:hover { background: var(--t
 .task { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: var(--r); transition: background var(--dur); }
 .task:hover { background: var(--tint); }
 .task .check { margin-top: 1px; }
-.task-name.input { height: 22px; padding: 0; border-radius: 3px; background: none; box-shadow: none; font-size: 14px; text-overflow: ellipsis; } .task-name.input:focus { box-shadow: 0 1px 0 var(--accent); }
+.task-name { display: block; width: 100%; padding: 0; border: 0; background: none; font-size: 14px; line-height: 22px; text-align: left; text-wrap: pretty; cursor: text; } textarea.task-name { field-sizing: content; resize: none; outline: none; box-shadow: 0 1px 0 var(--accent); }
 .task.done .task-name { color: var(--faint); text-decoration: line-through; }
 .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 12.5px; color: var(--muted); } .task-meta svg.lucide { width: 12px; height: 12px; }
 .task-link { max-width: 220px; padding: 0; border: 0; background: none; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; cursor: pointer; } .task-link:hover { color: var(--ink); }
@@ -106,5 +106,5 @@ button.desk-row { cursor: pointer; } button.desk-row:hover { background: var(--t
   .card-visual { height: 170px; } .compare .swatch { height: 200px; } .was-now { left: 18px; }
   .ticks { margin-top: 32px; }
   .clear-room, .is-clear .clear-room { height: 240px; }
-  .quick-add input { font-size: 16px; } .task-name.input { font-size: 15px; } .task-more { width: 36px; height: 36px; }
+  .quick-add input { font-size: 16px; } .task-name { font-size: 15px; } textarea.task-name { font-size: 16px; } .task-more { width: 36px; height: 36px; }
 }
