@@ -142,6 +142,7 @@ async fn damaged_stays_flagged_until_a_good_one_arrives() {
     let items: Vec<Item> = s.owner.post("/api/receive", json!({"component_ids": [rug], "damaged": true, "note": "Torn edge", "photo": s.photo().await})).await.ok();
     assert_eq!((items[0].flag.as_deref(), items[0].journey), (Some("Damaged"), Journey::Received));
     assert_eq!(s.po(&po.po.id).await.po.flag.as_deref(), Some("Damaged"));
+    s.advance(&rug, OrderStage::Installed).await.is(409);
     s.advance(&rug, OrderStage::Making).await.is(200);
     assert_eq!(s.po(&po.po.id).await.po.flag.as_deref(), Some("Damaged"));
     let items: Vec<Item> = s.owner.post("/api/receive", json!({"component_ids": [rug], "damaged": false, "note": ""})).await.ok();

@@ -8,7 +8,7 @@ use coord_core::types::*;
 use rusqlite::{Connection, OptionalExtension, Transaction};
 
 /// A component and the order it's on.
-pub struct Line { name: String, item: Id, item_name: String, project: Id, com: bool, cfa: CfaStatus, lot: String, stage: Option<OrderStage>, po: Option<Id> }
+pub struct Line { name: String, item: Id, item_name: String, project: Id, com: bool, damaged: bool, cfa: CfaStatus, lot: String, stage: Option<OrderStage>, po: Option<Id> }
 
 impl Line {
     fn target(&self) -> Option<String> {
@@ -19,13 +19,13 @@ impl Line {
 /// `po` is only set once that order was sent.
 fn lines(c: &Connection, ids: &[Id]) -> Res<Vec<Line>> {
     let mut q = c.prepare_cached(
-        "SELECT k.id, k.name, k.item_id, i.name AS item_name, i.project_id, k.com, k.cfa, k.cfa_lot, b.stage, p.id AS po
+        "SELECT k.id, k.name, k.item_id, i.name AS item_name, i.project_id, k.com, k.damaged, k.cfa, k.cfa_lot, b.stage, p.id AS po
          FROM components k JOIN items i ON i.id = k.item_id LEFT JOIN board_columns b ON b.id = k.column_id LEFT JOIN pos p ON p.id = k.po_id AND p.status <> 'draft' WHERE k.id IN rarray(?)",
     )?;
     let rows = q.query_map([list(ids)], |r| {
         Ok(Line {
             name: r.get("name")?, item: r.get("item_id")?, item_name: r.get("item_name")?, project: r.get("project_id")?,
-            com: r.get("com")?, cfa: word(r, "cfa")?, lot: r.get("cfa_lot")?, stage: maybe_word(r, "stage")?, po: r.get("po")?,
+            com: r.get("com")?, damaged: r.get("damaged")?, cfa: word(r, "cfa")?, lot: r.get("cfa_lot")?, stage: maybe_word(r, "stage")?, po: r.get("po")?,
         })
     })?;
     Ok(rows.collect::<Result<_, _>>()?)
@@ -57,6 +57,9 @@ pub fn shift(c: &Transaction, id: &Id, column: &Id, by: By) -> Res<()> {
     }
     if to >= OrderStage::Shipped {
         cuttings_approved(c, std::slice::from_ref(id))?;
+    }
+    if to == OrderStage::Installed && k.damaged {
+        return Err(Fail::conflict(format!("{} arrived damaged. Mark the new one as here first.", k.name)));
     }
     let received = (to >= OrderStage::Received).then(|| now().0);
     c.execute("UPDATE components SET column_id = ?1, received = CASE WHEN ?2 IS NULL THEN NULL ELSE COALESCE(received, ?2) END WHERE id = ?3", (column, received, id))?;
