@@ -1,7 +1,7 @@
 // Bringing a client on: the contract, their signature, the first payment. One at a time.
 import { Check } from "lucide-preact"
 import { useState } from "preact/hooks"
-import { useData } from "../../api/data.ts"
+import { refresh, useData } from "../../api/data.ts"
 import type { Hub, Onboarding as Data } from "../../api/types.ts"
 import { signedIn } from "../../me.ts"
 import { cx, money } from "../../ui/index.tsx"
@@ -12,7 +12,8 @@ import { SignatureStep } from "./SignatureStep.tsx"
 import { Welcome } from "./Welcome.tsx"
 import "../../styles/onboarding.css"
 
-const isDone = (o: Data): boolean => o.contract === "signed" && (o.upfront_waived || o.upfront === 0 || o.upfront_paid !== null)
+/** The same rule the server starts a project by. An amount nobody has typed yet isn't settled. */
+const isDone = (o: Data): boolean => o.contract === "signed" && (o.upfront_waived || o.upfront_paid !== null || signedIn.value.studio.billing === "plain")
 
 export default function Onboarding({ hub }: { hub: Hub }) {
   const { data } = useData<Data>(`/projects/${hub.project.id}/onboarding`)
@@ -21,9 +22,9 @@ export default function Onboarding({ hub }: { hub: Hub }) {
   const { today, studio } = signedIn.value
   const o = data ?? hub.onboarding
   if (!o) return null
-  const settle = (next: Data): void => { if (isDone(next)) setActive(true) }
+  const settle = async (next: Data): Promise<void> => { if (isDone(next)) setActive(true); else await refresh() }
   const at = o.contract === "none" || o.contract === "draft" ? 0 : o.contract === "sent" ? 1 : 2
-  const paid = o.upfront_waived ? "Skipped" : o.upfront_paid ? "Received" : money(o.upfront)
+  const paid = o.upfront_waived ? "Skipped" : o.upfront_paid ? "Received" : o.upfront > 0 ? money(o.upfront) : ""
   const steps = [
     { label: "Contract", detail: at > 0 ? (o.sent ? `Sent ${when(o.sent, today)}` : "Signed elsewhere") : "Fill it in and send it" },
     { label: "Signature", detail: o.signed ? `Signed ${when(o.signed, today)}` : at === 1 ? (o.opened ? `Opened ${when(o.opened, today)}` : "Not opened yet") : "" },

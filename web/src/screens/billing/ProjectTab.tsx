@@ -11,6 +11,7 @@ import { invoiceSays, shortDay } from "../proposals/words.ts"
 import OnboardingSteps from "./Onboarding.tsx"
 import { Milestones } from "./Milestones.tsx"
 import { Now } from "./Now.tsx"
+import { PaymentList } from "./Payments.tsx"
 import { RateForm } from "./RateForm.tsx"
 import "../../styles/docs.css"
 import "../../styles/billing.css"
@@ -54,6 +55,7 @@ export default function ProjectTab({ hub }: { hub: Hub }) {
       <div><span>Client owes</span><b class="num">{money(owed)}</b></div>
       {credit > 0 && <div class="credit"><span>Credit to give back</span><b class="num">{money(credit)}</b></div>}
       {first && <div><span>{studio.upfront_name} received</span><b class="num">{money(start.upfront_received)}</b></div>}
+      {first && <PaymentList payments={start.payments} after={`${hub.project.name} waits for its ${studio.upfront_name.toLowerCase()} until you record it again.`} />}
     </aside>
     {asking && <MakeInvoice project={id} name={studio.upfront_name.toLowerCase()} onClose={() => setAsking(false)} />}
   </div>

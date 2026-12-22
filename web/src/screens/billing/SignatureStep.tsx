@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks"
 import { api, fileUrl } from "../../api/client.ts"
-import { refresh, useData } from "../../api/data.ts"
+import { useData } from "../../api/data.ts"
 import type { ContractTemplate, Hub, Onboarding, ShareLink } from "../../api/types.ts"
 import { signedIn } from "../../me.ts"
 import { ContractPages } from "../../outside/ContractPages.tsx"
@@ -9,7 +9,7 @@ import { clientMessage } from "../proposals/message.ts"
 import { when } from "../proposals/words.ts"
 import { ShareDialog } from "./ShareDialog.tsx"
 
-type Props = { hub: Hub; o: Onboarding; settle: (o: Onboarding) => void }
+type Props = { hub: Hub; o: Onboarding; settle: (o: Onboarding) => Promise<void> }
 
 /** For a contract signed on paper or in another app. */
 export function SignedElsewhere({ hub, settle }: Props) {
@@ -17,8 +17,7 @@ export function SignedElsewhere({ hub, settle }: Props) {
   if (!signedIn.value.person.owner) return null
   const signed = async (): Promise<void> => {
     const next = await api.post<Onboarding>(`/projects/${hub.project.id}/contract/signed-elsewhere`)
-    settle(next)
-    if (next.upfront_paid === null && !next.upfront_waived) await refresh()
+    await settle(next)
     setAsking(false)
   }
   return <><Button look="ghost" onClick={() => setAsking(true)}>Signed somewhere else</Button>

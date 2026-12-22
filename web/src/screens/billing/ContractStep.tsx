@@ -12,7 +12,7 @@ import { midSentence } from "../proposals/words.ts"
 import { ShareDialog } from "./ShareDialog.tsx"
 import { SignedElsewhere } from "./SignatureStep.tsx"
 
-type Props = { hub: Hub; o: Onboarding; settle: (o: Onboarding) => void }
+type Props = { hub: Hub; o: Onboarding; settle: (o: Onboarding) => Promise<void> }
 
 export function ContractStep(props: Props) {
   const { data } = useData<ContractTemplate[]>("/contracts")
