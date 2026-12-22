@@ -4,12 +4,13 @@
 #set text(fill: rgb("#1f1d1a"), hyphenate: false)
 #set par(leading: 0.45em)
 
-// As large as reads well, smaller when the words need it.
+// As large as reads well, smaller when the words need it. White underneath, as on the client's screen,
+// so a printed [CLIENT NAME] or underline never shows through what was filled in.
 #let fit(b, words) = context {
   let size = calc.min(b.h * 0.74, if b.script { 26 } else { 10.5 }) * 1pt
   let set-in(size) = text(font: if b.script { ("Coord Signature", "Inter") } else { ("Inter",) }, size: size, words)
   while size > 4pt and measure(block(width: b.w * 1pt, set-in(size))).height > b.h * 1pt { size -= 0.5pt }
-  box(width: b.w * 1pt, height: b.h * 1pt, align(left + horizon, set-in(size)))
+  box(width: b.w * 1pt, height: b.h * 1pt, fill: if words == "" { none } else { white }, align(left + horizon, set-in(size)))
 }
 
 #for p in d.pages {

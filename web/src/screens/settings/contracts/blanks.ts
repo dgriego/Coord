@@ -7,7 +7,8 @@ export interface Run { text: string; x: number; y: number; w: number; h: number 
 export type Blank = Omit<ContractField, "id">
 type Guess = { kind: FieldKind; fills: string; label: string }
 
-const BLANK = /_{4,}|\[[A-Z][A-Z0-9 '’/&-]{1,40}\]|\{\{?[\w .-]{2,40}\}?\}/g
+// A dollar sign belongs to its blank, because an amount is filled in with its own.
+const BLANK = /(?:\$ ?)?_{4,}|\[[A-Z][A-Z0-9 '’/&-]{1,40}\]|\{\{?[\w .-]{2,40}\}?\}/g
 const text = (fills: string, label: string): Guess => ({ kind: "text", fills, label })
 const RULES: [RegExp, Guess][] = [
   [/initial/, { kind: "initials", fills: "", label: "Client initials" }],
@@ -20,10 +21,10 @@ const RULES: [RegExp, Guess][] = [
   [/client('s)? name|name of client|^client:?$|between$/, text("client.name", "Client name")],
   [/date|made on|dated/, text("today", "Date sent")],
 ]
-const tidy = (s: string): string => { const t = s.replace(/[[\]{}_]/g, " ").trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1) }
+const tidy = (s: string): string => { const t = s.replace(/[[\]{}_$]/g, " ").trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1) }
 
 function guess(blank: string, before: string, line: string): Guess {
-  const inside = tidy(blank).toLowerCase(), near = before.split(BLANK).at(-1)!.toLowerCase().trimEnd().slice(-34)
+  const inside = tidy(blank).toLowerCase(), near = (before.split(BLANK).at(-1)! + (blank.startsWith("$") ? "$" : "")).toLowerCase().trimEnd().slice(-34)
   for (const [rule, g] of RULES) {
     if (!(inside ? rule.test(inside) : rule.test(near))) continue
     // A date on the signing line is the day they sign, not the day it's sent.

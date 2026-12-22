@@ -25,6 +25,12 @@ describe("finding the blanks in a contract", () => {
   test("ordinary brackets and short dashes are left alone", () => {
     expect(findBlanks(1, [line("see section [a] and snake_case __ here")])).toEqual([])
   })
+  test("a printed dollar sign goes under the box, so it isn't said twice", () => {
+    const [b] = findBlanks(1, [line("a retainer of $____ now")])
+    expect(b).toMatchObject({ fills: "upfront.amount" })
+    expect(b!.x).toBeCloseTo(0.1 + 14 * 0.01, 2)
+    expect(b!.w).toBeCloseTo(5 * 0.01, 1)
+  })
   test("a blank under a box that's already placed isn't offered again", () => {
     const [b] = findBlanks(1, [line("abcd____")])
     expect(covered(b!, [{ ...b!, id: "1" }])).toBe(true)

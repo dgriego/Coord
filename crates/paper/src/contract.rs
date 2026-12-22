@@ -187,6 +187,23 @@ mod tests {
         }
     }
 
+    /// The blank page has a gray square near its bottom left. A box over it hides it, as on the client's screen.
+    #[test]
+    fn what_was_printed_in_a_blank_never_shows_through() {
+        let gray_at = |value: &str| {
+            let signing = Signing { studio: "S".into(), name: "Zoë Brown".into(), day: String::new(), at: String::new() };
+            let out = signed_contract(&blank(0), &[field("name", 0.88, FieldKind::Text)], &BTreeMap::from([("name".into(), value.into())]), &signing).unwrap();
+            let dir = tempfile::tempdir().unwrap();
+            let pdf = dir.path().join("signed.pdf");
+            std::fs::write(&pdf, out).unwrap();
+            let seen = std::process::Command::new("pdftoppm").args(["-r", "72", "-gray", "-f", "1", "-l", "1"]).arg(&pdf).output().expect("pdftoppm is installed").stdout;
+            // The right end of the box, past the words and still over the square.
+            seen[seen.len() - 612 * 792 + 612 * 713 + 115]
+        };
+        assert!(gray_at("") < 240);
+        assert_eq!(gray_at("Zoë"), 255);
+    }
+
     #[test]
     fn a_broken_file_is_refused() {
         assert_eq!(page_count(b"%PDF-1.7 not really"), Err(Stuck("reading the contract")));
