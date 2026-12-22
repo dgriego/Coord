@@ -17,7 +17,7 @@ select.input { appearance: none; padding-right: 28px; cursor: pointer; backgroun
 .switch[aria-checked="true"]::after { translate: 14px 0; }
 .segmented { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: var(--tint); }
 .segmented button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border: 0; border-radius: 7px; background: none; cursor: pointer; font-size: 12.5px; font-weight: 550; color: var(--muted); transition: background var(--dur), color var(--dur); }
-.segmented button[aria-pressed="true"] { background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink); }
+.segmented button[aria-pressed="true"] { background: light-dark(var(--surface), #3b3a36); box-shadow: var(--shadow-1); color: var(--ink); }
 .colors { display: flex; gap: 6px; flex-wrap: wrap; }
 .colors button { width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--c); cursor: pointer; box-shadow: inset 0 0 0 1px #0000001a; transition: transform 0.15s var(--spring); }
 .colors button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--c); }
@@ -74,6 +74,8 @@ dialog:focus-visible { outline: none; }
 .menu button:is(:hover, :focus-visible), .menu a:is(:hover, :focus-visible) { background: var(--tint); outline: none; }
 .menu .danger { color: var(--bad); }
 .menu hr { height: 1px; margin: 4px; border: 0; background: var(--line); }
+.popover { position: fixed; inset: auto; margin: 0; width: min(280px, calc(100vw - 16px)); padding: 14px; border: 0; border-radius: var(--r-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-3); }
+.popover:popover-open { animation: menu-in 0.14s var(--ease); }
 @keyframes menu-in { from { opacity: 0; scale: 0.96; } }
 
 /* ---------- Toasts ---------- */

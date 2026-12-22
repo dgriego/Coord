@@ -2,7 +2,7 @@
 import { signal } from "@preact/signals"
 import { Check, X } from "lucide-preact"
 import type { ComponentChildren, JSX, Ref, TargetedEvent, TargetedKeyboardEvent } from "preact"
-import { useEffect, useId, useRef, useState } from "preact/hooks"
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks"
 import { fileUrl, Refused } from "../api/client.ts"
 import type { Cents, Journey, Milli, Person, Ppm, Secs } from "../api/types.ts"
 import { formatDuration, formatMoney, formatQuantity, formatRate, type Parsed, parseDuration, parseMoney, parseQuantity, parseRate } from "../money/index.ts"
@@ -142,16 +142,35 @@ export function Dialog({ title, wide, onClose, children }: { title: string; wide
 export const Sheet = ({ label, onClose, children }: { label: string; onClose: () => void; children: ComponentChildren }) => <Layer kind="sheet" onClose={onClose} label={label}>{children}</Layer>
 
 export interface MenuItem { label: string; icon?: ComponentChildren; danger?: boolean; run: () => void }
+/** Puts a popover just under its button, kept on screen. */
+function place(btn: HTMLElement, pop: HTMLElement): void {
+  const r = btn.getBoundingClientRect(), below = r.bottom + 6, tall = pop.offsetHeight
+  pop.style.top = `${Math.max(8, below + tall > innerHeight - 8 && r.top - tall - 6 > 8 ? r.top - tall - 6 : Math.min(below, innerHeight - tall - 8))}px`
+  pop.style.left = `${Math.max(8, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 8))}px`
+}
+/** A small panel under a button, for one or two fields. `Menu` is for a list of actions. */
+export function Popover({ trigger, label, class: c = "btn", panel = "popover", id, children }: { trigger: ComponentChildren; label: string; class?: string; panel?: string; id?: string; children: (close: () => void) => ComponentChildren }) {
+  const own = useId(), name = id ?? own, ref = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  useLayoutEffect(() => {
+    if (!open) return
+    // It has a size only once the browser has shown it, which is just before the next frame.
+    const frame = requestAnimationFrame(() => {
+      place(btn.current!, ref.current!)
+      ref.current!.querySelector<HTMLElement>("input, textarea, select, button")?.focus()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [open])
+  return <>
+    <button ref={btn} type="button" class={c} aria-label={label} popovertarget={name}>{trigger}</button>
+    <div ref={ref} id={name} popover="auto" class={panel} role="group" aria-label={label} onBeforeToggle={(e) => setOpen(e.newState === "open")}>{open && children(() => ref.current?.hidePopover())}</div>
+  </>
+}
 export function Menu({ trigger, items, label }: { trigger: ComponentChildren; items: (MenuItem | null)[]; label: string }) {
   const id = useId(), ref = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null)
-  const place = (): void => {
-    const r = btn.current!.getBoundingClientRect(), m = ref.current!
-    m.style.top = `${Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8)}px`
-    m.style.left = `${Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8))}px`
-  }
   return <>
     <Button ref={btn} look="ghost" size="sm" icon aria-label={label} popovertarget={id} onClick={(e) => e.stopPropagation()}>{trigger}</Button>
-    <div ref={ref} id={id} popover="auto" class="menu" role="menu" onToggle={(e) => { if (e.newState === "open") { place(); ref.current?.querySelector("button")?.focus() } }}>
+    <div ref={ref} id={id} popover="auto" class="menu" role="menu" onToggle={(e) => { if (e.newState === "open") { place(btn.current!, ref.current!); ref.current?.querySelector("button")?.focus() } }}>
       {items.map((it, i) => it ? <button key={it.label} type="button" role="menuitem" class={cx(it.danger && "danger")} onClick={(e) => { e.stopPropagation(); ref.current?.hidePopover(); it.run() }}>{it.icon}{it.label}</button> : <hr key={i} />)}
     </div>
   </>
