@@ -4,7 +4,7 @@ import { api } from "../../api/client.ts"
 import { refresh, useData } from "../../api/data.ts"
 import type { Invite, Person, PersonPatch } from "../../api/types.ts"
 import { me, signedIn } from "../../me.ts"
-import { Action, attempt, Avatar, Button, ColorPicker, confirm, copy, dayOf, Dialog, EditText, Field, Input, Switch, toast } from "../../ui/index.tsx"
+import { Action, attempt, Avatar, Button, ColorPicker, confirm, dayOf, Dialog, EditText, Field, Input, Switch, toast } from "../../ui/index.tsx"
 import { ShareDialog } from "../billing/ShareDialog.tsx"
 import { shortDay } from "../proposals/words.ts"
 
@@ -57,7 +57,7 @@ export function Team() {
   return <>
     <header class="set-head"><h2>Team</h2>{person.owner && <Button look="primary" onClick={() => setInviting(true)}><UserPlus />Invite someone</Button>}</header>
     <div class="card doc-list">{people.filter((p) => p.active).map(row)}
-      {invites?.map((v) => <div key={v.id} class="doc-row"><span class="invite-mark"><Link2 /></span><span class="grow"><b>{v.name}</b><span class="muted small">Invited, open until {shortDay(dayOf(v.expires))}</span></span><Button size="sm" onClick={() => copy(v.url)}>Copy link</Button><Button look="ghost" size="sm" icon aria-label={`Cancel ${v.name}'s invite`} onClick={() => void attempt(() => api.delete(`/invites/${v.id}`)).then((ok) => { if (ok) toast("Invite cancelled"); return refresh() })}><X /></Button></div>)}</div>
+      {invites?.map((v) => <div key={v.id} class="doc-row"><span class="invite-mark"><Link2 /></span><span class="grow"><b>{v.name}</b><span class="muted small">Invited. Their link works once, until {shortDay(dayOf(v.expires))}. If it got lost, cancel this and invite them again.</span></span><Button look="ghost" size="sm" icon aria-label={`Cancel ${v.name}'s invite`} onClick={() => void attempt(() => api.delete(`/invites/${v.id}`)).then((ok) => { if (ok) toast("Invite cancelled"); return refresh() })}><X /></Button></div>)}</div>
     {chosen && <PersonDialog p={chosen} onClose={() => setOpen(null)} />}
     {inviting && <InviteDialog onClose={() => setInviting(false)} />}
   </>
