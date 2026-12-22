@@ -1,0 +1,8 @@
+.paper { height: 100dvh; display: flex; flex-direction: column; font-family: "Instrument Sans Variable", system-ui, sans-serif;
+  --paper: #f6f1e7; --surface: #fffdf8; --surface-2: #fbf7ee; --tint: #eee6d8; --line: #e2d8c7; --line-strong: #cdbfa9; --ink: #26221e; --ink-2: #453e37; --muted: #635a51; --faint: #6d645a; --accent: #8a5200; --accent-tint: #ffedc2; background: var(--paper); color: var(--ink); }
+.paper h1, .paper h2, .paper h3 { font-family: "Bricolage Grotesque Variable", system-ui, sans-serif; letter-spacing: -0.015em; }
+.paper-sky { height: auto; display: flex; gap: 4px; padding: 10px 26px; flex: none; }
+.paper-sky .btn { color: inherit; font-weight: 600; } .paper-sky .btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.paper .page h1 { font-size: 32px; font-weight: 640; margin: 2px 0 18px; } .paper-of { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.paper .btn.primary { background: #26221e; color: #fff8ea; border: 0; } .paper .btn.primary:hover { background: #453e37; }
+@media (max-width: 640px) { .paper .page { padding: 20px 18px 60px; } .paper-sky { padding: 8px 10px; } }

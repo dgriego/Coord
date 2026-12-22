@@ -7,7 +7,9 @@ import { Off } from "./Off.tsx"
 import "./fonts.css"
 import "../styles/outside.css"
 
-const pages = { client: lazy(() => import("./client/index.tsx")), vendor: lazy(() => import("./vendor/index.tsx")), trade: lazy(() => import("./trade/index.tsx")) }
+/** `VITE_LOOK=desk` builds the first version of the client's page. */
+const client = import.meta.env.VITE_LOOK === "desk" ? lazy(() => import("./client/index.tsx")) : lazy(() => import("../house/client/index.tsx"))
+const pages = { client, vendor: lazy(() => import("./vendor/index.tsx")), trade: lazy(() => import("./trade/index.tsx")) }
 
 const dark = matchMedia("(prefers-color-scheme: dark)")
 const followDevice = (): void => { document.documentElement.dataset.theme = dark.matches ? "dark" : "light" }

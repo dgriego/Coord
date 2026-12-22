@@ -1,0 +1,23 @@
+import "@fontsource-variable/bricolage-grotesque"
+import "@fontsource-variable/instrument-sans"
+import "./house.css"
+import { useEffect } from "preact/hooks"
+import { go, match, path } from "../router.tsx"
+import { House } from "./House.tsx"
+import { NewHouse } from "./NewHouse.tsx"
+import { Paper, paperAt } from "./Paper.tsx"
+import { openTarget } from "./Say.tsx"
+import { Street } from "./Street.tsx"
+import { Studio } from "./Studio.tsx"
+
+/** Links people already have, from the first version. */
+function Moved() {
+  useEffect(() => { const [, kind, id] = path.value.split(/[/?]/); if (id && kind === "p") go(`/h/${id}`, true); else if (id && kind === "item") openTarget(`${kind}:${id}`).catch(() => go("/", true)); else go("/", true) }, [path.value])
+  return null
+}
+export default function HouseApp() {
+  const at = path.value.split("?")[0], house = match("/h/:id/:room?/:item?")
+  const paper = paperAt()
+  if (paper) return <Paper key={paper.key} Screen={paper.Screen} params={paper.params} />
+  return <div class="coord">{at === "/" ? <Street /> : at === "/new" ? <NewHouse /> : at === "/studio" ? <Studio /> : house ? <House key={house.id} params={house} /> : <Moved />}</div>
+}

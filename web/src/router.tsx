@@ -11,12 +11,13 @@ addEventListener("popstate", () => {
   path.value = location.pathname + location.search
 })
 
-export function go(to: string, replace = false): void {
+/** `still` when the page moves by itself, like the camera walking into a room. */
+export function go(to: string, replace = false, still = false): void {
   if (to === path.value) return
   if (!replace) depth.value++
   history[replace ? "replaceState" : "pushState"]({ depth: depth.value }, "", to)
   const move = (): void => { path.value = to }
-  if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(move)
+  if (!still && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) void document.startViewTransition(move).ready.catch(() => {}) // Turning the phone skips the fade.
   else move()
 }
 /** The arrow at the top of every page. */

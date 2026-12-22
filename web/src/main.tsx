@@ -10,7 +10,8 @@ import { loadMe, me } from "./me.ts"
 import { path } from "./router.tsx"
 import { Layers } from "./ui/index.tsx"
 
-const Shell = lazy(() => import("./shell/index.tsx"))
+/** `VITE_LOOK=desk` builds the first version of the studio's side. */
+const Shell = import.meta.env.VITE_LOOK === "desk" ? lazy(() => import("./shell/index.tsx")) : lazy(() => import("./house/index.tsx"))
 const SignIn = lazy(() => import("./screens/signin/index.tsx"))
 const Join = lazy(() => import("./screens/signin/Join.tsx"))
 /** A client's, vendor's or contractor's page. Never loads the studio's app. */

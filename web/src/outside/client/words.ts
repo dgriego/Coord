@@ -9,8 +9,9 @@ const around = (d: string): string => new Date(`${d}T12:00:00`).toLocaleDateStri
 export function headline(h: PortalHome): string {
   if (h.contract && h.contract.signed === null) return "Welcome. There's one thing to sign, then we begin."
   if (h.contract && !h.contract.upfront_paid && h.contract.upfront > 0) return "Thank you for signing. One last thing before we begin."
-  const waiting = h.proposals.filter((p) => p.status === "sent").reduce((n, p) => n + p.lines.length, 0)
+  const open = h.proposals.filter((p) => p.status === "sent").flatMap((p) => p.lines), waiting = open.filter((l) => l.decision === "pending").length
   if (waiting > 0) return `${countWord(waiting)} ${waiting === 1 ? "piece is" : "pieces are"} waiting for your yes.`
+  if (open.length > 0) return open.some((l) => l.decision === "approved") ? "That's every piece. Sign once and they're yours." : "Thank you. New ideas are on their way."
   if (h.proposals.some((p) => p.status === "signed" && p.total > 0)) return "Lovely choices. Here's how to get them on order."
   if (h.invoices.some((v) => v.status === "sent")) return "There's an invoice to look at."
   if (h.items.length > 0 && h.items.every((i) => i.step === "installed")) return "Everything is home. Enjoy it."
