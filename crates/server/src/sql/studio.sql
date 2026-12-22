@@ -138,6 +138,9 @@ CREATE TABLE items (
 ) STRICT;
 CREATE INDEX items_project ON items(project_id, room_id, position);
 CREATE INDEX items_room ON items(room_id);
+-- What the Daybook looks for.
+CREATE INDEX items_declined ON items(project_id) WHERE client = 'declined';
+CREATE INDEX items_freight ON items(project_id) WHERE freight_actual IS NOT NULL AND freight_decision IS NULL;
 
 CREATE TABLE board_columns (
   id TEXT PRIMARY KEY,
@@ -207,6 +210,7 @@ CREATE INDEX components_po ON components(po_id);
 CREATE INDEX components_column ON components(column_id);
 CREATE INDEX components_vendor ON components(vendor_id);
 CREATE INDEX components_cfa ON components(cfa) WHERE cfa <> 'off';
+CREATE INDEX components_damaged ON components(damaged) WHERE damaged = 1;
 
 CREATE TABLE proposals (
   id TEXT PRIMARY KEY,
