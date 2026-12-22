@@ -46,10 +46,10 @@
 .compare.large { margin-top: 16px; cursor: default; border-radius: var(--r-lg); overflow: hidden; } .compare.large .swatch { height: min(64dvh, 560px); }
 
 .ticks { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 40px; padding: 0 6px; font-size: 12px; color: var(--faint); }
-.tick-row { display: flex; gap: 5px; }
-.tick-row i { width: 14px; height: 4px; border-radius: 4px; background: var(--line-strong); transition: background 0.4s; }
+.tick-row { display: flex; flex: 1; gap: 5px; min-width: 0; }
+.tick-row i { flex: 0 1 14px; height: 4px; border-radius: 4px; background: var(--line-strong); transition: background 0.4s; }
 .tick-row i.on { background: var(--ok); }
-.keys { display: flex; align-items: center; gap: 5px; } .keys kbd + kbd, .keys kbd:first-child { margin: 0; } .keys kbd:last-of-type { margin-left: 10px; }
+.keys { display: flex; align-items: center; gap: 5px; white-space: nowrap; } .keys kbd + kbd, .keys kbd:first-child { margin: 0; } .keys kbd:last-of-type { margin-left: 10px; }
 @media (pointer: coarse) { .keys, .key-hint { display: none; } }
 
 /* ---------- The desk beside it ---------- */
@@ -102,7 +102,8 @@ button.desk-row { cursor: pointer; } button.desk-row:hover { background: var(--t
   .greet { flex-wrap: wrap; gap: 14px; } .greet > .grow { flex-basis: 100%; } .greet h1 { font-size: 28px; }
   .desk { margin-top: 20px; }
   .focus-body { padding: 18px 18px 0; } .focus-body h2 { font-size: 21px; } .focus-moves, .focus-ask { padding: 18px; }
-  .focus-moves .primary { flex: 1 0 100%; height: 48px; font-size: 15px; } .focus-moves .btn:not(.primary) { height: 44px; padding: 0 14px; } .focus-moves .snooze { width: 44px; }
+  /* The answer and "not today" side by side, everything else under them. */
+  .focus-moves .btn { flex: 1 1 auto; height: 48px; padding: 0 12px; font-size: 15px; } .focus-moves .primary { flex: 1 0 calc(100% - 56px); order: -2; } .focus-moves .snooze { flex: 0 0 48px; order: -1; padding: 0; }
   .card-visual { height: 170px; } .compare .swatch { height: 200px; } .was-now { left: 18px; }
   .ticks { margin-top: 32px; }
   .clear-room, .is-clear .clear-room { height: 240px; }

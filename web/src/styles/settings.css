@@ -35,6 +35,6 @@
 @media (max-width: 860px) {
   .settings { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .set-nav { position: static; flex-direction: row; overflow-x: auto; margin: -8px -16px 0; padding: 2px 16px; scrollbar-width: none; } .set-nav a { white-space: nowrap; } .set-nav a svg.lucide { display: none; }
-  .settings .doc-row { flex-wrap: nowrap; gap: 12px; } .settings .doc-row .grow { flex-basis: 0; min-width: 0; } .settings .doc-row > .muted { flex: 0 1 auto; text-align: right; }
+  .settings .doc-row { flex-wrap: nowrap; gap: 12px; } .settings .doc-row .grow { flex: 1 0 46%; min-width: 0; } .settings .doc-row > .muted { flex: 0 1 auto; text-align: right; }
   .ways, .types { grid-template-columns: minmax(0, 1fr); }
 }

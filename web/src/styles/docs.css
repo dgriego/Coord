@@ -29,8 +29,10 @@
   .doc-head > .row { width: 100%; flex-direction: row-reverse; justify-content: flex-end; }
   .doc-head > .row > .btn.lg { flex: 1; height: 46px; }
   .doc-row { flex-wrap: wrap; gap: 4px 10px; padding: 13px 14px; }
-  .doc-row .grow { flex-basis: calc(100% - 80px); }
+  .doc-row .grow { flex-basis: calc(100% - 90px); }
+  .tab-head { flex-wrap: wrap; }
   .doc-row:has(.swatch, .po-thumb, .doc-code) .pill { margin-left: 76px; }
+  .doc-row .sched-tag ~ .pill { margin-left: 48px; }
   .doc-row .doc-total { flex: 1; }
 }
 
