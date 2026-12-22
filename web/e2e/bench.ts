@@ -25,10 +25,14 @@ export async function saved(page: Page): Promise<void> {
 
 /** A labelled field that saves when you leave it. */
 export async function type(box: Page | Locator, label: string | RegExp, value: string): Promise<void> {
+  const page = "goto" in box ? box : box.page()
   const field = box.getByLabel(label, { exact: true }).and(box.locator("input, textarea"))
+  // A field that just appeared needs a moment, the way it gets one from a person.
+  await field.click()
+  await page.waitForTimeout(40)
   await field.fill(value)
   await field.blur()
-  await saved("goto" in box ? box : box.page())
+  await saved(page)
 }
 
 /** The studio in every story: sales tax 8.25%, markup 35%, time in quarter hours. */

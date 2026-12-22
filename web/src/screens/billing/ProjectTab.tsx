@@ -46,7 +46,7 @@ export default function ProjectTab({ hub }: { hub: Hub }) {
   const settles = first && (studio.billing === "held" || studio.billing === "prepaid")
   return <div class="bill-grid">
     <div class="doc-stack">
-      <Now hub={hub} start={start} />
+      <Now hub={hub} start={start} invoices={invoices} />
       {studio.billing === "flat" && <Milestones project={id} />}
       <section class="doc-group"><div class="tab-head"><h2>Invoices</h2>{settles ? <Button look="primary" onClick={() => setAsking(true)}><Plus />Make an invoice</Button> : <Action look="primary" run={make}><Plus />Make an invoice</Action>}</div>
         {invoices.length > 0 ? <div class="card doc-list">{invoices.map((v) => <Row key={v.id} v={v} />)}</div> : <p class="muted">None yet.</p>}</section>
