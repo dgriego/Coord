@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "preact/hooks"
 import { FileSignature, Receipt, Shapes, Store, Users, House } from "lucide-preact"
 import { signedIn } from "../../me.ts"
 import { Link } from "../../router.tsx"
@@ -23,8 +24,11 @@ const TABS = [
 export default function Settings({ params }: { params: Record<string, string> }) {
   const tabs = TABS.filter((t) => !t.owner || signedIn.value.person.owner)
   const at = tabs.find((t) => t.id === params.tab) ?? tabs[0]!
+  const nav = useRef<HTMLElement>(null)
+  // On a phone the row of tabs scrolls, so bring the chosen one into it.
+  useEffect(() => { const el = nav.current, here = el?.querySelector<HTMLElement>(".here"); if (el && here) el.scrollLeft = here.offsetLeft - (el.clientWidth - here.offsetWidth) / 2 }, [at.id])
   return <div class="page settings">
-    <nav class="set-nav" aria-label="Settings">{tabs.map(({ id, label, Icon }) => <Link key={id} to={`/settings/${id}`} class={cx(id === at.id && "here")}><Icon />{label}</Link>)}</nav>
+    <nav ref={nav} class="set-nav" aria-label="Settings">{tabs.map(({ id, label, Icon }) => <Link key={id} to={`/settings/${id}`} class={cx(id === at.id && "here")}><Icon />{label}</Link>)}</nav>
     <div class={cx("set-body", at.id === "contracts" && "wide")}><at.Tab /></div>
   </div>
 }
