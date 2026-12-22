@@ -182,12 +182,15 @@ pub fn cancel(c: &Transaction, po: &Id, by: By) -> Res<()> {
     if here {
         return Err(Fail::conflict("Part of this order has already arrived, so it can't be cancelled."));
     }
+    // The order lets go of its lines, so the history is what remembers them.
+    let (first, more): (String, i64) = c.query_row("SELECT COALESCE(MIN(name), ''), COUNT(*) - 1 FROM components WHERE po_id = ?", [po], |r| Ok((r.get(0)?, r.get(1)?)))?;
+    let what = if more > 0 { format!("{first} and {more} more") } else { first };
     c.execute(
         "UPDATE components SET po_id = NULL, column_id = ?, cfa = 'off', cfa_lot = '', cfa_note = '', cutting_file = NULL WHERE po_id = ?",
         (column_for(c, OrderStage::ToOrder)?, po),
     )?;
     c.execute("UPDATE pos SET status = 'cancelled' WHERE id = ?", [po])?;
-    log(c, Some(&head.project), by, &format!("cancelled {}", head.code), target(po), false)
+    log(c, Some(&head.project), by, &format!("cancelled {}, {what}", head.code), target(po), false)
 }
 
 /// An order is as far along as its slowest line.

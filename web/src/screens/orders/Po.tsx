@@ -7,7 +7,7 @@ import type { Hub, PoDetail, PoPatch, ShareLink } from "../../api/types.ts"
 import { signedIn } from "../../me.ts"
 import { back, Link } from "../../router.tsx"
 import { PdfPages } from "../../outside/PdfPages.tsx"
-import { Action, attempt, Button, confirm, Dot, EditText, Empty, Ghost, Menu, toast } from "../../ui/index.tsx"
+import { Action, ago, attempt, Button, confirm, Dot, EditText, Empty, Ghost, Menu, toast } from "../../ui/index.tsx"
 import { ShareDialog } from "../billing/ShareDialog.tsx"
 import { Confirmation } from "./Confirmation.tsx"
 import { Cuttings } from "./Cutting.tsx"
@@ -39,13 +39,18 @@ function More({ d, open }: { d: PoDetail; open: (o: Open) => void }) {
     await refresh()
   }
   const items = [
-    costs && status !== "draft" ? { label: "Download PDF", icon: <Download />, run: () => { window.open(`/api/pos/${id}/pdf`, "_blank", "noopener") } } : null,
+    costs && status !== "draft" && status !== "cancelled" ? { label: "Download PDF", icon: <Download />, run: () => { window.open(`/api/pos/${id}/pdf`, "_blank", "noopener") } } : null,
     d.link && status === "shipped" ? { label: "Vendor link", icon: <Link2 />, run: () => open("share") } : null,
     status !== "draft" && status !== "shipped" && status !== "received" && status !== "cancelled" ? { label: "It's already here", icon: <ArrowRight />, run: () => open("receive") } : null,
     costs && status === "draft" ? { label: "Delete draft", icon: <Trash2 />, danger: true, run: () => void attempt(() => api.delete(`/pos/${id}`)).then((ok) => { if (ok) { toast("Draft deleted"); back(); void refresh() } }) } : null,
     costs && status !== "draft" && status !== "cancelled" && status !== "received" ? { label: "Cancel order", icon: <Ban />, danger: true, run: () => void cancel() } : null,
   ].filter((i) => i !== null)
   return items.length > 0 ? <Menu label="More" trigger={<MoreHorizontal />} items={items} /> : null
+}
+
+/** A cancelled order has let go of its pieces, so what happened to it says what they were. */
+function History({ d }: { d: PoDetail }) {
+  return <section class="card pad po-details" aria-label="What happened">{d.activity.map((a) => <p key={`${a.at}${a.text}`}><b>{a.who}</b> {a.text} <span class="faint">{ago(a.at)}</span></p>)}</section>
 }
 
 function Details({ d }: { d: PoDetail }) {
@@ -66,7 +71,7 @@ export default function PoPage({ params }: { params: Record<string, string> }) {
   const [link, setLink] = useState<ShareLink | null>(null)
   if (error && !d) return <div class="page"><Empty title="This order isn't here">{error.message}</Empty></div>
   if (!d) return <div class="page"><Ghost height={420} /></div>
-  const me = signedIn.value, costs = me.person.sees_costs, draft = d.po.status === "draft"
+  const me = signedIn.value, costs = me.person.sees_costs, draft = d.po.status === "draft", off = d.po.status === "cancelled"
   const send = async (): Promise<void> => { const sent = await api.post<PoDetail>(`${path}/send`); patchData<PoDetail>(path, () => sent); setLink(sent.link); setOpen("share"); await refresh() }
   const share = link ?? d.link
   // A new address when something printed on it changes, so the preview is drawn again.
@@ -80,17 +85,17 @@ export default function PoPage({ params }: { params: Record<string, string> }) {
       </div>
       <div class="row"><More d={d} open={setOpen} /><Next d={d} send={send} open={setOpen} /></div>
     </header>
-    {d.po.status !== "cancelled" && !draft && <ol class="po-steps" aria-label="Progress">{poSteps(d.po).map((s) => <li key={s.label} class={s.state} aria-current={s.state === "now" ? "step" : undefined}>{s.label}</li>)}</ol>}
-    <div class={costs ? "po-grid" : "po-grid alone"}>
+    {!off && !draft && <ol class="po-steps" aria-label="Progress">{poSteps(d.po).map((s) => <li key={s.label} class={s.state} aria-current={s.state === "now" ? "step" : undefined}>{s.label}</li>)}</ol>}
+    <div class={costs && !off ? "po-grid" : "po-grid alone"}>
       <div class="po-main">
         {hub && <Damages d={d} items={hub.items} />}
         {hub && <Cuttings d={d} items={hub.items} />}
-        <Lines d={d} items={hub?.items ?? []} />
-        {!draft && d.po.status !== "cancelled" && <Confirmation d={d} />}
-        {!draft && d.po.status !== "cancelled" && <Tracking d={d} />}
+        {off ? <History d={d} /> : <Lines d={d} items={hub?.items ?? []} />}
+        {!draft && !off && <Confirmation d={d} />}
+        {!draft && !off && <Tracking d={d} />}
         <Details d={d} />
       </div>
-      {costs && <aside class="po-paper"><PdfPages url={`/api/pos/${d.po.id}/pdf?${paper}`} label={`${d.po.code}, as the vendor sees it`} /></aside>}
+      {costs && !off && <aside class="po-paper"><PdfPages url={`/api/pos/${d.po.id}/pdf?${paper}`} label={`${d.po.code}, as the vendor sees it`} /></aside>}
     </div>
     {open === "share" && share && <ShareDialog title={`${d.po.code} is ready for ${d.po.vendor_name}`} url={share.url} subject={`${d.po.code} from ${me.studio.name}`} message={message(d, me.person.name)} onClose={() => { setOpen(null); setLink(null) }} />}
     {open === "receive" && <ReceiveDialog parts={missing(d)} items={hub?.items ?? []} onClose={() => setOpen(null)} />}

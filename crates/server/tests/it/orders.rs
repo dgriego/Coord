@@ -160,6 +160,7 @@ async fn cancelling_lets_the_lines_be_ordered_again() {
     s.owner.post(&format!("/api/components/{linen}/cfa"), json!({"approve": true})).await.is(200);
     let gone: PoDetail = s.owner.post(&format!("/api/pos/{}/cancel", mill.po.id), json!({})).await.ok();
     assert_eq!((gone.po.status, gone.components.len()), (PoStatus::Cancelled, 0));
+    assert_eq!(gone.activity[0].text, format!("cancelled {}, Wren linen", mill.po.code), "what was on it stays in the history");
     s.owner.post(&format!("/api/pos/{}/ack", mill.po.id), json!({})).await.is(409);
     let again = s.ordered().await;
     assert_eq!((again.len(), again[0].po.code.as_str(), again[0].components[0].cfa), (1, "HILL-03", CfaStatus::Waiting), "new fabric, new cutting");

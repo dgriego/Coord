@@ -47,12 +47,12 @@ function ReadyToOrder({ hub }: { hub: Hub }) {
 }
 
 function OrderRow({ po }: { po: Po }) {
-  const says = orderSays(po, signedIn.value.today)
-  return <Link to={`/po/${po.id}`} class={cx("doc-row", po.status === "cancelled" && "faded")} onMouseEnter={() => warm(`/pos/${po.id}`)}>
+  const says = orderSays(po, signedIn.value.today), off = po.status === "cancelled"
+  return <Link to={`/po/${po.id}`} class={cx("doc-row", off && "faded")} onMouseEnter={() => warm(`/pos/${po.id}`)}>
     <span class="mono doc-code">{po.code}</span>
-    <span class="grow"><b class="truncate">{po.vendor_name}</b><span class="muted small">{plural(po.lines, "line")}</span></span>
+    <span class="grow"><b class="truncate">{po.vendor_name}</b>{!off && <span class="muted small">{plural(po.lines, "line")}</span>}</span>
     <Pill tone={says.tone}>{says.text}</Pill>
-    {po.total !== null && <span class="num doc-total">{money(po.total)}</span>}
+    {po.total !== null && !off && <span class="num doc-total">{money(po.total)}</span>}
   </Link>
 }
 
