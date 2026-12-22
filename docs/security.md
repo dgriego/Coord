@@ -18,7 +18,7 @@ review, not an outside one.
 | Forged requests | Every change needs a header that another site can't send, and no other site is allowed in (no CORS) |
 | Pages | The content policy allows only our own scripts and no framing. Private answers are never stored by the browser. On https, browsers are told to stay on https |
 | Files | Type is read from the content: JPEG, PNG, WebP, GIF and PDF only, 25 MB. Names never become paths |
-| Photos | Place, time, device and comments are removed before a photo is stored. Huge pictures are refused before they're opened |
+| Photos | Place, time, device and comments are removed before a photo is stored. A picture too big to open safely is left out of PDFs |
 | Product links | Only public web addresses on the usual ports, checked again on every redirect and on the address really used. 5 seconds, 3 MB |
 | Money | Whole cents, within the money policy's limits. Signing twice, or paying what's due twice, counts once. A sent proposal is frozen |
 | Logs | Route patterns, status and time. Errors say what kind of thing broke, never what it held |
@@ -45,7 +45,8 @@ Most important first.
    details and turn off client links. Decide if that's right for each studio.
 9. **Data isn't encrypted on disk** by Coord, and there is no two-step sign-in, no list of who read
    what, and no virus scan. PDFs and GIFs keep their own details.
-10. Lists of time entries and notes have no pages. They stay fast for years of normal use.
+10. Lists of time entries and notes have no pages. They were fast with 400
+    entries; years of them were not timed.
 
 ## Before going live
 
