@@ -1,0 +1,7 @@
+[package]
+name = "coord-paper"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+coord-core.workspace = true

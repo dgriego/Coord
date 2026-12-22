@@ -1,9 +1,0 @@
-coverage/
-dist/
-package-lock.json
-PLAN.md
-.stryker-tmp/
-reports/
-docs/roadmap.html
-.claude/
-.vercel/

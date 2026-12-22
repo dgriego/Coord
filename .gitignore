@@ -1,9 +1,7 @@
+/target
 node_modules/
-dist/
-.data/
+web/dist/
+/data/
 .env
 *.log
-coverage/
-.vercel/
-.stryker-tmp/
-reports/
+/shots/

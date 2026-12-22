@@ -1,0 +1,12 @@
+[package]
+name = "coord-core"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+ts-rs = { version = "12", features = ["no-serde-warnings"] }
+
+[dev-dependencies]
+proptest = "1"

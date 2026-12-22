@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/server", "crates/paper"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+
+[workspace.dependencies]
+coord-core = { path = "crates/core" }
+coord-paper = { path = "crates/paper" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+jiff = { version = "1", features = ["serde"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+lto = "thin"
+strip = true

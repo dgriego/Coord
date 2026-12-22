@@ -1,6 +1,6 @@
 # Money policy
 
-> Status: **Approved** (2026-11-03)
+> Status: **Approved** (2026-11-03), except the parts marked as added 2026-12-21
 > Each rule here is tested exactly as written. Changing a rule means changing this file first.
 
 This file is the contract between how studios think about money and what the code computes. Every
@@ -97,6 +97,35 @@ contracts must be added here before they are built.
   and refunds **$1,500.00**.
 - **Recorded:** the deposit amount and whether it was paid are stored in Coord. Amounts always come
   from Coord's data and are written onto a document, never read from an uploaded file.
+
+### How each studio bills (added 2026-12-21, from Daniel's decisions of 2026-11-08)
+
+> These rules are new on this branch and **need Daniel's approval**. Where they differ from the
+> section above, that section describes the earlier decision.
+
+The billing style is one studio-wide setting. The first payment has whatever name the studio gives
+it, can be waived per client, and is typed in when the client is brought on. The rate and budgeted
+hours are set later, once the project is active, so the payment is no longer calculated from them.
+
+- **Prepaid** (the rules above): the payment buys hours. Hours covered = payment ÷ rate, rounded
+  **down** to the second. An invoice shows all unbilled billable time, then takes off what is left
+  of the payment, up to the time total. $5,250.00 of time − $4,500.00 = **$750.00**.
+- **Held**: every invoice bills its time in full. What is left of the payment comes off the
+  **final** invoice, up to that invoice's time total, and the rest is shown as a refund due.
+  $4,500.00 held, $1,000.00 of final time: $0.00 due, **$3,500.00 to refund**.
+- **Flat fee**: a fixed fee in named parts. An invoice bills the parts marked done. Hours are
+  tracked for the studio only and never appear on an invoice. The first payment is itself a part
+  of the fee, so it is never billed again.
+- **No first payment**: every billable hour is invoiced.
+
+In every style the payment comes off time only, never off freight or other product changes.
+
+### Money recorded by hand (added 2026-12-21)
+
+Until Stripe is connected, the studio records payments itself. Each record has an amount, a day and
+a note, and is never edited, only removed and entered again. A proposal or invoice counts as paid
+when what was received reaches its total. A part payment leaves it unpaid with the balance shown,
+and anything over the total is shown as a credit (§8). Nothing can be ordered on a part payment.
 
 ## 6. Estimated charges (freight, crating, receiving, install)
 
