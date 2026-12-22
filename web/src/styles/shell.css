@@ -65,6 +65,7 @@
 .jump-row { display: flex; align-items: center; gap: 11px; min-height: 40px; padding: 0 12px; border-radius: 9px; cursor: pointer; }
 .jump-row.on { background: var(--tint); }
 .jump-icon { display: grid; place-items: center; width: 18px; color: var(--muted); flex-shrink: 0; }
+.jump-none { padding: 10px 12px; color: var(--muted); }
 .jump-detail { margin-left: auto; flex-shrink: 0; max-width: 45%; }
 
 /* ---------- All projects ---------- */
@@ -88,7 +89,7 @@
   .page { padding: 22px 16px 40px; }
   .top { padding: 0 12px 0 6px; padding-top: env(safe-area-inset-top); height: calc(52px + env(safe-area-inset-top)); }
   .me-small { display: block; }
-  .timer-what { display: none; }
+  .timer-what { display: none; } .timer-face, .timer-pill { flex-shrink: 0; }
   .timer-face { height: 40px; } .timer-pill { height: 40px; } .timer-stop { height: 32px; }
   .bottom { display: grid; grid-template-columns: repeat(5, 1fr); flex-shrink: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface-2); }
   .bottom :is(a, button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 50px; border: 0; background: none; color: var(--muted); font-size: 11px; font-weight: 550; }
@@ -96,7 +97,8 @@
   .bottom svg.lucide { width: 21px; height: 21px; }
   .tab-icon { position: relative; display: grid; }
   .tab-icon i { position: absolute; top: -1px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface-2); }
-  .palette { margin-top: 12px; }
+  .palette { margin-top: 12px; } .jump-row { min-height: 48px; } .jump-row:has(.jump-detail) { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 11px; padding-block: 7px; line-height: 1.35; } .jump-detail { grid-column: 2; max-width: none; margin: 0; }
+  .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .project-link b { white-space: normal; }
   .pin { opacity: 1; }
   .toasts { bottom: calc(70px + env(safe-area-inset-bottom)); }
 }

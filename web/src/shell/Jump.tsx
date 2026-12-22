@@ -35,19 +35,19 @@ async function addTask(name: string): Promise<void> {
 }
 
 /** Waits for a pause in typing, and keeps showing the last results until new ones arrive. */
-function useHits(q: string): JumpHit[] {
+function useHits(q: string): { hits: JumpHit[]; none: boolean } {
   const [asked, ask] = useState("")
   const last = useRef<JumpHit[]>([])
   useEffect(() => { const id = setTimeout(() => ask(q), 80); return () => clearTimeout(id) }, [q])
   const { data } = useData<JumpHit[]>(`/jump?q=${encodeURIComponent(asked)}`)
   if (data) last.current = data
-  return last.current
+  return { hits: last.current, none: q !== "" && asked === q && data?.length === 0 }
 }
 
 export function Jump() {
   const box = useRef<HTMLDialogElement>(null)
   const [text, setText] = useState(""), [at, setAt] = useState(0)
-  const q = text.trim(), hits = useHits(q).map(fromHit), more = actions(q), all = [...hits, ...more]
+  const q = text.trim(), { hits: found, none } = useHits(q), hits = found.map(fromHit), more = actions(q), all = [...hits, ...more]
   const close = (): void => { jumpOpen.value = false }
   useLayoutEffect(() => { box.current?.showModal(); return () => box.current?.close() }, [])
   useEffect(() => { document.getElementById(`jump-${at}`)?.scrollIntoView({ block: "nearest" }) }, [at])
@@ -64,7 +64,8 @@ export function Jump() {
     <input class="jump-input" role="combobox" aria-expanded="true" aria-controls="jump-list" aria-activedescendant={`jump-${at}`} aria-label="Jump to anything" autofocus value={text} placeholder="A project, a sofa, a vendor, a PO" onInput={(e) => { setText(e.currentTarget.value); setAt(0) }} onKeyDown={onKeyDown} />
     <div id="jump-list" role="listbox" class="jump-list">
       {hits.map(row)}
-      {hits.length > 0 && <hr />}
+      {hits.length > 0 && <hr aria-hidden />}
+      {none && <p class="jump-none" role="presentation">Nothing called “{q}” yet.</p>}
       {more.map((c, i) => row(c, i + hits.length))}
     </div>
   </dialog>

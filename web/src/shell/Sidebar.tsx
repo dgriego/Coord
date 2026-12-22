@@ -9,13 +9,15 @@ import { Avatar, Dot } from "../ui/index.tsx"
 import { MeMenu } from "./MeMenu.tsx"
 import { jumpOpen, projectsOpen } from "./state.ts"
 
+const KEYS = /Mac|iP/.test(navigator.platform) ? "⌘K" : "Ctrl K"
+
 export function Sidebar() {
   const { person, studio } = signedIn.value
   const cards = useData<Daybook>(daybookPath.value).data?.cards.length ?? 0
   const pinned = useData<ProjectCard[]>("/projects").data?.filter((p) => p.pinned) ?? []
   return <aside class="side">
     <div class="brand"><span class="brand-mark" /><div class="grow"><b>Coord</b><div class="xs muted truncate">{studio.name}</div></div></div>
-    <button type="button" class="jump" onClick={() => { jumpOpen.value = true }}><Search />Jump to…<kbd>⌘K</kbd></button>
+    <button type="button" class="jump" onClick={() => { jumpOpen.value = true }}><Search />Jump to…<kbd>{KEYS}</kbd></button>
     <nav class="nav" aria-label="Main">
       <NavLink to="/" icon={<Inbox />} count={cards}>Daybook</NavLink>
       <NavLink to="/tasks" icon={<ListTodo />}>Studio tasks</NavLink>
