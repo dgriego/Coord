@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Coord, try it</title>
+    <meta name="claude:search" content="A working demo of Coord, project management for interior design studios. Click through a sample studio as its owner, an assistant, a client, a vendor or a contractor. Proposals, orders, schedules, time and invoices all work, and everything stays in the browser." />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    <header id="bar" hidden>
+      <span id="lead">See it as</span>
+      <nav id="who" aria-label="See it as"></nav>
+      <button id="phone" type="button" aria-pressed="false">Phone size</button>
+      <button id="over" type="button">Start over</button>
+    </header>
+    <main id="stage"><div id="wait" role="status"><b>Opening the demo studio</b><i><u id="done"></u></i><span id="note">Everything here is made up, and what you change stays in this browser.</span></div></main>
+    <script type="module" src="./stage.ts"></script>
+  </body>
+</html>
