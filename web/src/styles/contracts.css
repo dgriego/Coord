@@ -1,0 +1,21 @@
+.editor > header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 6px; margin: -8px -8px 14px; padding: 8px; background: var(--paper); }
+.input.editor-name { flex: 1; font-size: 18px; font-weight: 620; }
+.editor-grid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; align-items: start; }
+.editor aside { position: sticky; top: 58px; display: flex; flex-direction: column; gap: 12px; }
+.found { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; box-shadow: var(--shadow-2); } .found > svg.lucide { color: var(--accent); width: 20px; height: 20px; }
+.editor-help h3 { margin-bottom: 3px; } .needs-sign { margin-top: 12px; padding: 9px 12px; border-radius: 9px; background: var(--warn-tint); font-size: 13px; }
+.fill-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; } .fill-panel > div { width: 100%; } .fill-panel p { margin-bottom: 7px; }
+.pick-chip { min-height: 30px; padding: 4px 11px; border: 0; border-radius: 9px; background: var(--tint); font-size: 12.5px; font-weight: 540; cursor: pointer; text-align: left; transition: background var(--dur), color var(--dur); }
+.pick-chip:hover { background: var(--line); } .pick-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.boxes { position: absolute; inset: 0; cursor: crosshair; user-select: none; }
+.box { position: absolute; padding: 0; border: 0; border-radius: 0.35cqw; }
+div.box { display: flex; align-items: center; background: #ffe89acc; box-shadow: inset 0 0 0 1.5px #d9a514; cursor: move; touch-action: none; }
+div.box > span { overflow: hidden; padding: 0 0.6cqw; font: 600 max(9px, 1.35cqw)/1.1 var(--sans); color: #4a3700; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
+div.box.theirs { background: #cfdcfbcc; box-shadow: inset 0 0 0 1.5px #5f82dd; } .box.theirs > span { color: #22408f; }
+div.box.picked { z-index: 2; box-shadow: 0 0 0 2px #18181b, 0 6px 18px -4px #0005; } div.box:focus-visible { outline: 3px solid #b4532a88; }
+.grip { position: absolute; right: -6px; bottom: -6px; width: 13px; height: 13px; border-radius: 50%; background: #18181b; box-shadow: 0 0 0 2px #fff; cursor: nwse-resize; opacity: 0; } .picked .grip { opacity: 1; }
+.box.offer { background: #b4532a14; box-shadow: inset 0 0 0 1.5px #b4532a; cursor: pointer; animation: offer 1.8s ease-in-out infinite alternate; } .box.offer:hover { background: #b4532a33; }
+@keyframes offer { to { background: #b4532a2e; } }
+div.box.drawing { background: #ffe89a88; pointer-events: none; }
+@media (max-width: 1080px) { .editor-grid { grid-template-columns: minmax(0, 1fr); } .editor aside { order: -1; top: 50px; z-index: 4; } }
