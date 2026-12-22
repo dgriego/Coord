@@ -6,14 +6,14 @@ import type { Vendor, VendorPatch } from "../../api/types.ts"
 import { go, query } from "../../router.tsx"
 import { Action, attempt, Button, confirm, Dialog, EditText, Empty, Field, Ghost, Input, plural } from "../../ui/index.tsx"
 
-const pace = (v: Vendor): string => [v.open_orders > 0 && `${plural(v.open_orders, "open order")}`, v.ack_days !== null && `confirms in about ${plural(v.ack_days, "day")}`].filter(Boolean).join(", ")
+const pace = (v: Vendor): string => [v.open_orders > 0 && `${plural(v.open_orders, "open order")}`, v.ack_days !== null && `confirms in about ${plural(v.ack_days, "day")}`].filter(Boolean).join(", ").replace(/^./, (c) => c.toUpperCase())
 
 function VendorDialog({ v, onClose }: { v: Vendor; onClose: () => void }) {
   const save = (p: VendorPatch): void => { patchData<Vendor[]>("/vendors", (l) => l.map((x) => (x.id === v.id ? { ...x, ...p } : x))); void attempt(() => api.patch(`/vendors/${v.id}`, p)).then(refresh) }
   const text = (key: "email" | "phone" | "website" | "account", label: string, hint = "") => <Field label={label}><EditText aria-label={label} placeholder={hint} value={v[key]} onSave={(x) => save({ [key]: x })} /></Field>
   const remove = async (): Promise<void> => { if (await confirm(`Delete ${v.name}?`, "This can't be undone.", "Delete vendor") && await attempt(() => api.delete(`/vendors/${v.id}`))) { onClose(); await refresh() } }
   return <Dialog title={v.name} onClose={onClose}><div class="set-form" style={{ marginTop: 14 }}>
-    {pace(v) && <p class="muted">{pace(v).replace(/^./, (c) => c.toUpperCase())}.</p>}
+    {pace(v) && <p class="muted">{pace(v)}.</p>}
     <Field label="Name"><EditText aria-label="Name" value={v.name} onSave={(name) => { if (name) save({ name }) }} /></Field>
     <div class="grid-2">{text("email", "Email")}{text("phone", "Phone")}{text("website", "Website")}{text("account", "Your account number")}</div>
     <Field label="Notes"><EditText multiline aria-label="Notes" placeholder="Ask for Dana. Closed in August." value={v.notes} onSave={(notes) => save({ notes })} /></Field></div>

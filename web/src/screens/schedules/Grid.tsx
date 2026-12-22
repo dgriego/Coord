@@ -56,7 +56,7 @@ export function Grid({ s, hub }: { s: Schedule; hub: Hub | undefined }) {
     <div class="grid-scroll"><table class="grid-table" onKeyDown={onKeys}>
       <thead><tr>{COLUMNS.map(([k, l]) => <th key={k} data-key={k}>{l}</th>)}<th><span class="sr">Remove</span></th></tr></thead>
       <tbody ref={body}>{s.rows.map((r) => { const c = changes.get(r.id); return <tr key={r.id} class={cx(c && "changed")}>
-        {COLUMNS.map(([k]) => <td key={k} data-key={k}><EditText key={again} class="bare" aria-label={`${COLUMNS.find((x) => x[0] === k)![1]}, ${r.tag}`} value={String(r[k])} onSave={(v) => void save(r, k, v)} />{k === "name" && c && <span class="grid-change">{c.what}</span>}</td>)}
+        {COLUMNS.map(([k]) => <td key={k} data-key={k}><EditText key={again} aria-label={`${COLUMNS.find((x) => x[0] === k)![1]}, ${r.tag}`} value={String(r[k])} onSave={(v) => void save(r, k, v)} />{k === "name" && c && <span class="grid-change">{c.what}</span>}</td>)}
         <td class="grid-x"><Button look="ghost" size="sm" icon tabIndex={-1} aria-label={`Take out ${r.tag}`} onClick={() => void remove(r)}><X /></Button></td>
       </tr> })}</tbody>
     </table></div>
@@ -69,5 +69,5 @@ export function Grid({ s, hub }: { s: Schedule; hub: Hub | undefined }) {
 function AddLine({ add }: { add: (r: ScheduleRowIn) => Promise<void> }) {
   const [name, setName] = useState("")
   const save = (): void => { if (name.trim()) { void add({ name: name.trim() }); setName("") } }
-  return <div class="grid-new"><Plus /><input class="input bare" value={name} placeholder="Add a line" aria-label="Add a line" onInput={(e) => setName(e.currentTarget.value)} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") save() }} /></div>
+  return <div class="grid-new"><Plus /><input class="input quiet" value={name} placeholder="Add a line" aria-label="Add a line" onInput={(e) => setName(e.currentTarget.value)} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") save() }} /></div>
 }

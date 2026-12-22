@@ -34,7 +34,7 @@ export default function SchedulePage({ params }: { params: Record<string, string
     <header class="doc-head">
       <div class="grow">
         <Link to={`/p/${s.project_id}/schedules`} class="doc-from">{hub && <><Dot color={hub.project.color} />{hub.project.name}</>}</Link>
-        <EditText class="bare title-edit" aria-label="Schedule name" value={s.name} onSave={(name) => { if (name) void attempt(() => api.patch(path, { name })).then(refresh) }} />
+        <EditText class="quiet title-edit" aria-label="Schedule name" value={s.name} onSave={(name) => { if (name) void attempt(() => api.patch(path, { name })).then(refresh) }} />
         <p class="doc-story">{scheduleSays(s, signedIn.value.today).text}</p>
       </div>
       <div class="row">

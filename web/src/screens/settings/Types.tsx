@@ -10,7 +10,7 @@ function Adder({ label, onAdd, open = false }: { label: string; onAdd: (name: st
   const [text, setText] = useState("")
   const save = (): void => { if (text.trim()) onAdd(text.trim()); setText("") }
   if (!on) return <Button look="ghost" size="sm" onClick={() => setOn(true)}><Plus />{label}</Button>
-  return <input class="input sm adder" autofocus value={text} placeholder={label} aria-label={label} maxLength={60} onInput={(e) => setText(e.currentTarget.value)} onBlur={() => { save(); if (!open) setOn(false) }} onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") { e.stopPropagation(); setText(""); setOn(open) } }} />
+  return <input class="input sm adder" autofocus={!open} value={text} placeholder={label} aria-label={label} maxLength={60} onInput={(e) => setText(e.currentTarget.value)} onBlur={() => { save(); if (!open) setOn(false) }} onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") { e.stopPropagation(); setText(""); setOn(open) } }} />
 }
 
 export function Types() {
@@ -39,7 +39,7 @@ export function Types() {
     <div class="types">
       <nav aria-label="Types">{tops.map((x) => <div key={x.id}>{node(x)}{data.filter((y) => y.parent_id === x.id).map(node)}</div>)}<Adder label="New type" onAdd={(n) => void add(n)} /></nav>
       {t ? <section class="card pad" key={t.id}>
-        <div class="row"><EditText class="bare type-name" aria-label="Type name" value={t.name} onSave={(name) => { if (name) change(t, { name }) }} /><Button look="ghost" icon aria-label={`Delete ${t.name}`} onClick={() => void remove(t)}><Trash2 /></Button></div>
+        <div class="row"><EditText class="quiet type-name" aria-label="Type name" value={t.name} onSave={(name) => { if (name) change(t, { name }) }} /><Button look="ghost" icon aria-label={`Delete ${t.name}`} onClick={() => void remove(t)}><Trash2 /></Button></div>
         <h3>It asks for</h3>
         <div class="row wrap">{above?.fields.map((f) => <span key={f} class="field-chip from">{f}</span>)}{t.fields.map((f) => <span key={f} class="field-chip">{f}<button type="button" aria-label={`Remove ${f}`} onClick={() => change(t, { fields: t.fields.filter((x) => x !== f) })}><X /></button></span>)}
           <Adder open label="Add a detail" onAdd={(f) => { if (!t.fields.includes(f) && !above?.fields.includes(f)) change(t, { fields: [...t.fields, f] }) }} /></div>

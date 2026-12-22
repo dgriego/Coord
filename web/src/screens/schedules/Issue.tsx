@@ -16,7 +16,7 @@ export function IssueDialog({ s, number, onClose, onDone }: { s: Schedule; numbe
       <p class="muted" style={{ marginTop: 4 }}>Tell the contractor why each one changed.</p>
       <ol class="issue">{s.changes.map((c, i) => <li key={c.row_id}>
         <p><b class="mono">{c.tag}</b> {c.name}<span class="grid-change">{c.what}</span></p>
-        <div><Input value={why[i]!.reason} autofocus={i === 0} onValue={(reason) => set(i, { reason })} placeholder="Client asked for two more" aria-label={`Why ${c.tag} changed`} /><Input type="date" value={why[i]!.day} onValue={(day) => set(i, { day })} aria-label={`When ${c.tag} changed`} /></div>
+        <div><Input value={why[i]!.reason} autofocus={i === 0} onValue={(reason) => set(i, { reason })} placeholder={i === 0 ? "Client asked for two more" : "Why?"} aria-label={`Why ${c.tag} changed`} /><Input type="date" value={why[i]!.day} onValue={(day) => set(i, { day })} aria-label={`When ${c.tag} changed`} /></div>
       </li>)}</ol></>}
     <div style={{ marginTop: 16 }}><Field label="A note for everyone, if you like"><textarea class="textarea" value={note} onInput={(e) => setNote(e.currentTarget.value)} /></Field></div>
     <div class="dialog-foot"><Button onClick={onClose}>Not yet</Button><Action look="primary" disabled={missing} run={async () => { await api.post(`/schedules/${s.id}/issue`, { note, reasons: why }); await refresh(); await onDone() }}>Issue it</Action></div>

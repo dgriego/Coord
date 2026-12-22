@@ -78,3 +78,6 @@
   .prop-line .prop-price { flex: 1; text-align: left; padding-left: 70px; }
   .doc-row.prop-row .pill { margin-left: 88px; }
 }
+
+/* A name you can click and change, that doesn't look like a form until you do. */
+.input.quiet { background: none; box-shadow: none; } .input.quiet:hover { box-shadow: inset 0 0 0 1px var(--line-strong); } .input.quiet:focus { background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--halo); }

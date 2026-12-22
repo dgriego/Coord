@@ -6,8 +6,9 @@ import { refresh, useData } from "../../api/data.ts"
 import type { Hub, Invoice, Onboarding } from "../../api/types.ts"
 import { signedIn } from "../../me.ts"
 import { go, Link } from "../../router.tsx"
-import { Action, Button, Dialog, Empty, Ghost, money, Pill } from "../../ui/index.tsx"
-import { invoiceSays } from "../proposals/words.ts"
+import { Action, Button, dayOf, Dialog, Empty, Ghost, money, Pill } from "../../ui/index.tsx"
+import { invoiceSays, shortDay } from "../proposals/words.ts"
+import OnboardingSteps from "./Onboarding.tsx"
 import { Milestones } from "./Milestones.tsx"
 import { Now } from "./Now.tsx"
 import { RateForm } from "./RateForm.tsx"
@@ -18,7 +19,7 @@ const isOpen = (v: Invoice): boolean => v.status !== "draft"
 
 function Row({ v }: { v: Invoice }) {
   const says = invoiceSays(v, signedIn.value.today)
-  return <Link to={`/invoice/${v.id}`} class="doc-row"><span class="grow"><b>Invoice {v.number}</b>{v.is_final && <span class="muted small">Final</span>}</span><Pill tone={says.tone}>{says.text}</Pill><span class="num doc-total">{money(v.total)}</span></Link>
+  return <Link to={`/invoice/${v.id}`} class="doc-row"><span class="grow"><b>Invoice {v.number}</b><span class="muted small">{[v.is_final && "Last one", v.sent && `Sent ${shortDay(dayOf(v.sent))}`].filter(Boolean).join(", ")}</span></span><Pill tone={says.tone}>{says.text}</Pill><span class="num doc-total">{money(v.total)}</span></Link>
 }
 
 function MakeInvoice({ project, name, onClose }: { project: string; name: string; onClose: () => void }) {
@@ -34,6 +35,7 @@ export default function ProjectTab({ hub }: { hub: Hub }) {
   const { data: invoices } = useData<Invoice[]>(can ? `/projects/${id}/invoices` : null)
   const { data: start } = useData<Onboarding>(`/projects/${id}/onboarding`)
   const [asking, setAsking] = useState(false)
+  if (hub.onboarding) return <OnboardingSteps hub={hub} />
   if (!can) return <Empty title="Billing stays with the people who see costs"><p>Your own hours are under Time.</p></Empty>
   if (!invoices) return <Ghost height={260} />
   if (hub.project.rate === null && studio.billing !== "flat") return <RateForm project={hub.project} />

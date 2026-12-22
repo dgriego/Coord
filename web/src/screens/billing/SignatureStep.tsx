@@ -4,7 +4,7 @@ import { refresh, useData } from "../../api/data.ts"
 import type { ContractTemplate, Hub, Onboarding, ShareLink } from "../../api/types.ts"
 import { signedIn } from "../../me.ts"
 import { ContractPages } from "../../outside/ContractPages.tsx"
-import { Action, confirm } from "../../ui/index.tsx"
+import { Action, Button, Dialog } from "../../ui/index.tsx"
 import { clientMessage } from "../proposals/message.ts"
 import { when } from "../proposals/words.ts"
 import { ShareDialog } from "./ShareDialog.tsx"
@@ -13,13 +13,17 @@ type Props = { hub: Hub; o: Onboarding; settle: (o: Onboarding) => void }
 
 /** For a contract signed on paper or in another app. */
 export function SignedElsewhere({ hub, settle }: Props) {
+  const [asking, setAsking] = useState(false)
   if (!signedIn.value.person.owner) return null
-  return <Action look="ghost" run={async () => {
-    if (!await confirm("Already signed?", `Coord counts the contract for ${hub.project.name} as signed. It won't have a copy of it.`, "Yes, it's signed")) return
+  const signed = async (): Promise<void> => {
     const next = await api.post<Onboarding>(`/projects/${hub.project.id}/contract/signed-elsewhere`)
     settle(next)
     if (next.upfront_paid === null && !next.upfront_waived) await refresh()
-  }}>Signed somewhere else</Action>
+    setAsking(false)
+  }
+  return <><Button look="ghost" onClick={() => setAsking(true)}>Signed somewhere else</Button>
+    {asking && <Dialog title="Already signed?" onClose={() => setAsking(false)}><p class="muted" style={{ marginTop: 6 }}>On paper, or in another app. Keep that copy safe, Coord won't have one.</p>
+      <div class="dialog-foot"><Button onClick={() => setAsking(false)}>Not yet</Button><Action look="primary" run={signed}>Yes, it's signed</Action></div></Dialog>}</>
 }
 
 export function SignatureStep({ hub, o, settle }: Props) {

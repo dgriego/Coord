@@ -6,7 +6,7 @@ import type { Cents, ContractTemplate, ContractValues, Hub, Onboarding, ShareLin
 import { signedIn } from "../../me.ts"
 import { ContractPages } from "../../outside/ContractPages.tsx"
 import { go } from "../../router.tsx"
-import { Action, Button, Empty, Field, Ghost, Input, money, MoneyField, Select, Switch } from "../../ui/index.tsx"
+import { Action, Button, Empty, Field, Ghost, Input, money, MoneyField, plural, Select, Switch } from "../../ui/index.tsx"
 import { clientMessage } from "../proposals/message.ts"
 import { midSentence } from "../proposals/words.ts"
 import { ShareDialog } from "./ShareDialog.tsx"
@@ -47,9 +47,9 @@ function Fill({ hub, o, settle, templates }: Props & { templates: ContractTempla
       {templates.length > 1 && <Field label="Which contract"><Select value={t.id} onPick={setPicked} options={templates.map((x) => ({ value: x.id, label: x.name }))} /></Field>}
       {person.sees_costs && studio.billing !== "plain" && <div class="fill-pay"><label class="row spread"><b>Ask for a {studio.upfront_name.toLowerCase()}</b><Switch on={!o.upfront_waived} onToggle={() => void pay({ waived: !o.upfront_waived })} aria-label={`Ask for a ${studio.upfront_name.toLowerCase()}`} /></label>
         {!o.upfront_waived && <MoneyField label="Amount" value={o.upfront} onValue={(amount) => { if (amount !== null) void pay({ amount }) }} />}</div>}
-      {ours.filter((f) => f.fills !== "upfront.amount").map((f) => <Field key={f.id} label={f.label}><Input value={values[f.id] ?? ""} onFocus={() => find(f.id)} onBlur={() => setFocus(null)} onValue={(v) => setTyped({ ...typed, [f.id]: v })} /></Field>)}
+      {ours.filter((f) => f.fills !== "upfront.amount").map((f) => <Field key={f.id} label={f.label}><Input id={`fill-${f.id}`} value={values[f.id] ?? ""} onFocus={() => find(f.id)} onBlur={() => setFocus(null)} onValue={(v) => setTyped({ ...typed, [f.id]: v })} /></Field>)}
       <div class="fill-go">
-        <Action look="primary" size="lg" run={async () => { if (blank[0]) { find(blank[0].id); return } await send() }}>{blank.length > 0 ? `${blank.length} still blank` : <>Send to {midSentence(hub.project.client_name)}<ArrowRight /></>}</Action>
+        <Action look="primary" size="lg" run={async () => { if (blank[0]) { document.getElementById(`fill-${blank[0].id}`)?.focus(); return } await send() }}>{blank.length > 0 ? `Fill in ${plural(blank.length, "more blank")}` : <>Send to {midSentence(hub.project.client_name)}<ArrowRight /></>}</Action>
         <SignedElsewhere hub={hub} o={o} settle={settle} />
       </div>
     </form>

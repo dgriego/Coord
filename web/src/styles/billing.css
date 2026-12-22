@@ -1,5 +1,5 @@
 /* ---------- Links to share ---------- */
-.share-text { min-height: 168px; margin-top: 14px; line-height: 1.55; }
+.share-text { field-sizing: content; min-height: 190px; max-height: 45vh; flex-shrink: 0; margin-top: 14px; line-height: 1.55; }
 .share-foot .grow { flex: 1; }
 
 /* ---------- Payments ---------- */
