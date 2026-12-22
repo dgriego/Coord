@@ -73,7 +73,7 @@ fn part(r: &Row) -> rusqlite::Result<(Id, Part)> {
         id: r.get("id")?, name: r.get("name")?, vendor_id: r.get("vendor_id")?, vendor_name: r.get("vendor_name")?,
         qty: Milli(r.get("qty")?), unit: r.get("unit")?, unit_cost: None, com: r.get("com")?, ship_to: r.get("ship_to")?,
         po_id: r.get("po_id")?, po_code: r.get("po_code")?, column_id: r.get("column_id")?, stage: maybe_word(r, "stage")?,
-        eta: r.get("eta")?, cfa: word(r, "cfa")?, cfa_lot: r.get("cfa_lot")?, memo_file: r.get("memo_file")?, cutting_file: r.get("cutting_file")?,
+        eta: r.get("eta")?, cfa: word(r, "cfa")?, cfa_lot: r.get("cfa_lot")?, memo_file: r.get("memo_file")?, cutting_file: r.get("cutting_file")?, receive_photo: r.get("receive_photo")?,
         locked: po_status.is_some_and(|s| s != PoStatus::Draft),
     };
     Ok((r.get("item_id")?, Part { c, cost: Cents(r.get("unit_cost")?), damaged: r.get("damaged")? }))

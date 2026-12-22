@@ -176,6 +176,10 @@ column_id: string | null, stage: OrderStage | null, eta: string | null, cfa: Cfa
  */
 memo_file: string | null, cutting_file: string | null, 
 /**
+ * Taken when it arrived, usually of damage.
+ */
+receive_photo: string | null, 
+/**
  * True when it's on a PO that has been sent: name, vendor, quantity and cost are fixed.
  */
 locked: boolean, };

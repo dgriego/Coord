@@ -38,6 +38,8 @@ wire! {
         pub cfa: CfaStatus, pub cfa_lot: String,
         /// The studio's memo sample, and the cutting the vendor sent.
         pub memo_file: Option<Id>, pub cutting_file: Option<Id>,
+        /// Taken when it arrived, usually of damage.
+        pub receive_photo: Option<Id>,
         /// True when it's on a PO that has been sent: name, vendor, quantity and cost are fixed.
         pub locked: bool,
     }
