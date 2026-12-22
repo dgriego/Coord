@@ -27,13 +27,12 @@
   }
 }
 #v(20pt)
-#totals(d.sums, ("Total", d.total))
-#v(28pt)
-#block(breakable: false, {
-  if d.signed_by != "" {
+#totals(d.sums, ("Total", d.total), aside: if d.freight { small[Freight is estimated; actual freight will be billed.] })
+#if d.signed_by != "" {
+  v(28pt)
+  block(breakable: false, {
     text(font: "Coord Signature", size: 22pt, d.signed_by)
     v(6pt, weak: true); line(length: 2.6in, stroke: 0.5pt + line-color); v(6pt, weak: true)
     small[Approved and signed by #d.signed_by on #d.signed_day]
-  }
-  if d.freight { v(12pt, weak: true); small[Freight is estimated; actual freight will be billed.] }
-})
+  })
+}

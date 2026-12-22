@@ -48,15 +48,18 @@
 
 // Quiet label over value, side by side.
 #let facts(pairs) = {
+  // An address needs more room than a date does.
+  let room(p) = if p.at(1).contains("\n") { 1.5fr } else { 1fr }
   let shown = pairs.filter(p => p.at(1) != "")
   grid(
-    columns: (1fr,) * calc.max(shown.len(), 1), column-gutter: 20pt,
+    columns: if shown.len() == 0 { 1 } else { shown.map(room) }, column-gutter: 20pt,
     ..shown.map(p => stack(spacing: 6pt, label(p.at(0)), { set par(leading: 0.55em); lines(p.at(1)) })),
   )
 }
 
-// Rows of a label and an amount; the last one speaks up.
-#let totals(rows, total) = align(right, block(width: 2.6in, breakable: false, {
+// Rows of a label and an amount; the last one speaks up. An aside sits in the empty space
+// beside them, so it never ends up alone on a page.
+#let totals(rows, total, aside: none) = block(breakable: false, grid(columns: (1fr, 2.6in), column-gutter: 24pt, aside, {
   for r in rows {
     grid(columns: (1fr, auto), align: (left, right), text(fill: soft, r.at(0)), num(r.at(1)))
     v(8pt, weak: true)
