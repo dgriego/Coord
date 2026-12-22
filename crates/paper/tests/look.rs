@@ -17,7 +17,7 @@ fn keep(name: &str, pdf: Vec<u8>) -> String {
 
 #[test]
 fn a_purchase_order() {
-    let line = |name: &str, qty, unit: &str, cost, amount, cfa| VendorPoLine { id: "l".into(), name: name.into(), qty: Milli(qty), unit: unit.into(), unit_cost: Cents(cost), amount: Cents(amount), cfa, cfa_note: String::new(), cutting_file: None };
+    let line = |name: &str, qty, unit: &str, cost, amount, cfa| VendorPoLine { id: "l".into(), name: name.into(), qty: Milli(qty), unit: unit.into(), unit_cost: Cents(cost), amount: Cents(amount), cfa, cfa_note: String::new(), cutting_file: None, damaged: false };
     let po = VendorPo {
         studio: "Rivera & Park".into(), code: "HILL-02".into(), status: PoStatus::Sent, ship_to: "Northside Upholstery\n220 Mill Road\nPortland, OR 97210".into(), notes: "Sidemark: Hillside / living room.\n#let x = *not markup*".into(),
         lines: vec![line("Wren linen, Moss", 14_000, "yd", 18_500, 259_000, CfaStatus::Waiting), line("Harbor sheer, Mist", 22_500, "yd", 6_445, 145_013, CfaStatus::Waiting), line("Memo samples", 2_000, "ea", 0, 0, CfaStatus::Off)],
@@ -39,7 +39,7 @@ fn offer(signed: bool) -> PortalProposal {
             line("Primary bedroom", "Pinch-pleat drapery, pair", "Harbor sheer in Mist, blackout lining", 1, "#9fb0c4", 355_075, 12_000),
         ],
         subtotal: Cents(1_461_675), freight: Cents(92_000), tax: Cents(128_178), total: Cents(1_681_853), received: Cents(0),
-        signed: signed.then_some(At(1)), signed_by: if signed { "Dana Hollis".into() } else { String::new() },
+        signed: signed.then_some(At(1)), signed_by: if signed { "Dana Hollis".into() } else { String::new() }, stamp: String::new(),
     }
 }
 

@@ -26,6 +26,7 @@ const STARTER_COLUMNS: &[(&str, &str, OrderStage)] = &[
 pub fn routes(api: Api) -> Api {
     api.post("/api/signup", Who::Anyone, signup)
         .post("/api/login", Who::Anyone, login)
+        .post("/api/password", Who::Member, change_password)
         .post("/api/logout", Who::Anyone, logout)
         .post("/api/invite/look", Who::Anyone, look)
         .post("/api/join", Who::Anyone, join)
@@ -101,12 +102,40 @@ async fn login(State(ctx): State<Ctx>, Body(b): Body<LoginIn>) -> Res<SignedIn> 
     // Always verify against something, so timing doesn't say whether the email exists.
     const NOBODY: &str = "$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHRzb21lc2FsdA$8NbCSYx+J6fBHbFJd4s0RCPzFMSZlx0NvEfrhS+3kMg";
     let hash = user.as_ref().map_or(NOBODY.to_owned(), |u| u.2.clone());
-    let turn = ctx.passwords.acquire().await;
-    let ok = tokio::task::spawn_blocking(move || PasswordHash::new(&hash).is_ok_and(|h| Argon2::default().verify_password(b.password.as_bytes(), &h).is_ok())).await.unwrap_or(false);
-    drop(turn);
+    let ok = matches(&ctx, b.password, hash).await;
     let (id, studio, _) = user.filter(|_| ok).ok_or_else(wrong)?;
     ctx.control.write(move |c| Ok(c.execute("DELETE FROM attempts WHERE key = ?", [mine])?)).await?;
     start_session(&ctx, id, studio).await
+}
+
+/// Needs the current password, so an unlocked laptop isn't enough. Everywhere else is signed out.
+async fn change_password(State(ctx): State<Ctx>, actor: Actor, headers: HeaderMap, Body(b): Body<PasswordIn>) -> Res<StatusCode> {
+    let (id, key) = (actor.id.clone(), hash_token(&actor.id));
+    let hash: String = ctx.control.write(move |c| {
+        c.execute("DELETE FROM attempts WHERE at < ?", [now().0 - 900])?;
+        let tries: u32 = c.query_row("SELECT COUNT(*) FROM attempts WHERE key = ?", [&key], |r| r.get(0))?;
+        if tries >= 10 {
+            return Err(Fail::new(StatusCode::TOO_MANY_REQUESTS, "slow_down", "Too many tries. Wait 15 minutes, then try again."));
+        }
+        c.execute("INSERT INTO attempts (key, at) VALUES (?, ?)", (&key, now().0))?;
+        Ok(c.query_row("SELECT password_hash FROM users WHERE id = ?", [id], |r| r.get(0))?)
+    }).await?;
+    if !matches(&ctx, b.current, hash).await {
+        return Err(Fail::field("current", "That isn't your current password."));
+    }
+    let new = hash_password(&ctx, b.password).await?;
+    let here = cookie(&headers, SESSION_COOKIE).map(hash_token).unwrap_or_default();
+    ctx.control.write(move |c| {
+        c.execute("UPDATE users SET password_hash = ? WHERE id = ?", (new, &actor.id))?;
+        c.execute("DELETE FROM attempts WHERE key = ?", [hash_token(&actor.id)])?;
+        Ok(c.execute("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?", (&actor.id, here))?)
+    }).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn matches(ctx: &Ctx, password: String, hash: String) -> bool {
+    let _turn = ctx.passwords.acquire().await;
+    crate::work::off(move || PasswordHash::new(&hash).is_ok_and(|h| Argon2::default().verify_password(password.as_bytes(), &h).is_ok())).await.unwrap_or(false)
 }
 
 async fn start_session(ctx: &Ctx, user: Id, studio: Id) -> Res<SignedIn> {
@@ -295,7 +324,7 @@ async fn hash_password(ctx: &Ctx, password: String) -> Res<String> {
         return Err(Fail::field("password", "Keep this under 200 characters."));
     }
     let _turn = ctx.passwords.acquire().await;
-    tokio::task::spawn_blocking(move || password_hash(&password)).await.unwrap_or_else(|_| Err(Fail::internal("password", "panicked")))
+    crate::work::off(move || password_hash(&password)).await.unwrap_or_else(|_| Err(Fail::internal("password", "panicked")))
 }
 
 pub fn password_hash(password: &str) -> Res<String> {

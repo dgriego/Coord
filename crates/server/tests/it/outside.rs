@@ -174,3 +174,34 @@ async fn a_large_cutting_photo_fits() {
     vendor.get(&format!("/files/{}", po.lines[0].cutting_file.as_ref().unwrap())).await.is(200);
     vendor.upload(&path, b"not a picture").await.is(422);
 }
+
+/// A signature is only for the words and prices that were on the client's screen.
+#[tokio::test]
+async fn nobody_signs_what_changed_while_they_were_reading() {
+    let s = Studio::new().await;
+    let (rug, lamp) = (s.item("Rug", 100_000, 0, &[]), s.item("Lamp", 50_000, 0, &[]));
+    s.proposed(&[&rug, &lamp]).await;
+    let client = s.client().await;
+    let p = client.home().await.proposals.remove(0);
+    client.say(&p.lines[0].id, "approved", "").await;
+    let read = client.say(&p.lines[1].id, "declined", "").await.proposals.remove(0);
+    // In another tab they say yes to the lamp as well.
+    client.say(&p.lines[1].id, "approved", "").await;
+    let sign = |seen: &str| json!({"name": "Dana Hollis", "seen": seen});
+    client.post(&format!("/proposals/{}/sign", p.id), sign(&read.stamp)).await.is(409);
+    let now = client.home().await.proposals.remove(0);
+    assert!(now.signed.is_none());
+    client.post(&format!("/proposals/{}/sign", p.id), sign(&now.stamp)).await.is(200);
+}
+
+#[tokio::test]
+async fn a_contract_that_changed_is_not_signed() {
+    let s = Studio::new().await;
+    s.run("UPDATE projects SET status = 'pending', upfront = 450000, contract_status = 'sent', contract_snapshot = '{\"file\":\"f1\",\"fields\":[],\"values\":{\"a\":\"Dana\"}}'");
+    let client = s.client().await;
+    let read = client.home().await.contract.unwrap().stamp;
+    s.run("UPDATE projects SET upfront = 900000");
+    client.post("/contract/sign", json!({"name": "Dana", "seen": read})).await.is(409);
+    let now = client.home().await.contract.unwrap().stamp;
+    client.post("/contract/sign", json!({"name": "Dana", "seen": now})).await.is(200);
+}

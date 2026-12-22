@@ -73,7 +73,7 @@ async fn public(State(ctx): State<Ctx>, guest: Guest, Path((_, id)): Path<(Id, I
 
 async fn contract(ctx: &Ctx, guest: &Guest) -> Res<Response> {
     let file = signed::file(ctx, &guest.db, &guest.studio_id, &guest.target_id).await?.ok_or_else(Fail::not_found)?;
-    let bytes = tokio::fs::read(ctx.file_path(&guest.studio_id, &file)).await.map_err(|e| Fail::internal("file read", e.kind()))?;
+    let bytes = crate::work::read_file(ctx.file_path(&guest.studio_id, &file)).await.map_err(|e| Fail::internal("file read", e.kind()))?;
     Ok(files::respond("Signed contract.pdf", "application/pdf", bytes))
 }
 
@@ -82,7 +82,7 @@ async fn print(ctx: &Ctx, db: &Db, studio: &Id, gather: impl FnOnce(&Connection)
     let paths: Vec<_> = sheet.pictures.iter().map(|id| (id.clone(), ctx.file_path(studio, id))).collect();
     let print = sheet.print;
     let _turn = ctx.printing.acquire().await;
-    let pdf = tokio::task::spawn_blocking(move || {
+    let pdf = crate::work::off(move || {
         let pictures = paths.into_iter().filter_map(|(id, path)| Some((id, small(&std::fs::read(path).ok()?)?))).collect();
         print(pictures)
     }).await.map_err(|_| Fail::internal("pdf", "panicked"))?.map_err(|e| Fail::internal("pdf", e))?;
@@ -118,7 +118,7 @@ fn order_sheet(c: &Connection, id: &Id) -> Res<Sheet> {
     let lines = q.query_map([id], |r| {
         let (qty, unit_cost) = (Milli(r.get("qty")?), Cents(r.get("unit_cost")?));
         let cfa = if r.get("com")? { CfaStatus::Waiting } else { word(r, "cfa")? };
-        Ok(VendorPoLine { id: r.get("id")?, name: r.get("name")?, qty, unit: r.get("unit")?, unit_cost, amount: times(unit_cost, qty), cfa, cfa_note: String::new(), cutting_file: None })
+        Ok(VendorPoLine { id: r.get("id")?, name: r.get("name")?, qty, unit: r.get("unit")?, unit_cost, amount: times(unit_cost, qty), cfa, cfa_note: String::new(), cutting_file: None, damaged: false })
     })?.collect::<Result<Vec<_>, _>>()?;
     let Studio { head, .. } = studio(c)?;
     let (po, vendor, sent) = c.prepare_cached("SELECT p.*, v.name AS vendor FROM pos p JOIN vendors v ON v.id = p.vendor_id WHERE p.id = ?")?.query_row([id], |r| {
@@ -143,7 +143,7 @@ fn proposal_sheet(c: &Connection, p: Proposal) -> Res<Sheet> {
         id: l.id, room: l.room, name: l.name, detail: l.detail, qty: l.qty, color: l.color, image: l.image, price: l.price, freight: l.freight, decision: l.decision, comment: String::new(),
     }).collect();
     let pictures = lines.iter().filter_map(|l| l.image.clone()).collect();
-    let p = PortalProposal { id: p.id, version: p.version, status: p.status, note: p.note, lines, subtotal: p.subtotal, freight: p.freight, tax: p.tax, total: p.total, received: p.received, signed: p.signed, signed_by: p.signed_by };
+    let p = PortalProposal { id: p.id, version: p.version, status: p.status, note: p.note, lines, subtotal: p.subtotal, freight: p.freight, tax: p.tax, total: p.total, received: p.received, signed: p.signed, signed_by: p.signed_by, stamp: String::new() };
     Ok(Sheet { name, pictures, print: Box::new(move |pictures| coord_paper::proposal(&head, &to, &day, &signed_day, &p, pictures)) })
 }
 

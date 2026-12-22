@@ -69,6 +69,9 @@ pub fn replace(c: &Transaction, item: &Id, wanted: Vec<Wanted>) -> Res<()> {
         return Err(Fail::conflict(format!("{} was already sent with one of these parts on it, so it can't be removed. Cancel that order first.", gone.1.po_code)));
     }
     let drop: Vec<Id> = before.keys().filter(|id| !kept.contains(id)).cloned().collect();
+    if !drop.is_empty() {
+        super::trash::keep(c, None, &drop)?;
+    }
     c.prepare_cached("DELETE FROM components WHERE id IN rarray(?)")?.execute([list(&drop)])?;
     // Anything new on an item that's already cleared is ready to order too.
     let cleared: bool = c.prepare_cached("SELECT cleared IS NOT NULL FROM items WHERE id = ?")?.query_row([item], |r| r.get(0))?;
@@ -120,7 +123,9 @@ fn drop_empty_drafts(c: &Transaction, before: &HashMap<Id, Saved>) -> Res<()> {
 
 /// Removes every component, for an item about to be deleted.
 pub fn clear_out(c: &Transaction, item: &Id) -> Res<()> {
-    replace(c, item, vec![])
+    let before = saved(c, item)?;
+    c.prepare_cached("DELETE FROM components WHERE item_id = ?")?.execute([item])?;
+    drop_empty_drafts(c, &before)
 }
 
 /// The same parts on another item, as if just picked: nothing ordered, nothing received.

@@ -43,7 +43,7 @@ fn bring_on_board(s: &Seed, shop: &Shop, hill: &Id) -> Res<()> {
     c.execute("UPDATE projects SET contract_template = ?, contract_values = ?, contract_status = 'draft' WHERE id = ?", (&shop.contract, typed, hill))?;
     onboarding::send(c, hill, s.by(SAM))?;
     s.happened(63)?;
-    portal::sign_contract(c, hill, "Dana Hollis")?;
+    portal::sign_contract(c, hill, "Dana Hollis", None)?;
     c.execute("UPDATE projects SET contract_sent = ?, contract_signed = ? WHERE id = ?", (Seed::ago(63), Seed::ago(61), hill))?;
     s.first_payment(hill, 60)?;
     c.execute("UPDATE projects SET rate = 17500, budget = 216000 WHERE id = ?", [hill])?;

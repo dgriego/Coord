@@ -32,6 +32,12 @@ pub fn record(c: &Transaction, project: &Id, kind: &str, target: &Id, due: Cents
         Some(day) => day,
         None => today(c)?,
     };
+    // A second click, or a try again after the connection dropped, must not count the money twice.
+    let again: bool = c.prepare_cached("SELECT EXISTS (SELECT 1 FROM payments WHERE target_id = ? AND amount = ? AND note = ? AND day = ?)")?
+        .query_row((target, amount.0, &note, &day), |r| r.get(0))?;
+    if again {
+        return Err(Fail::conflict("This payment is already recorded. If a second one came in, add a note to tell them apart."));
+    }
     c.prepare_cached("INSERT INTO payments (id, project_id, kind, target_id, amount, note, day) VALUES (?, ?, ?, ?, ?, ?, ?)")?
         .execute((new_id(), project, kind, target, amount.0, note, day))?;
     Ok(after)

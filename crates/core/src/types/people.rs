@@ -67,6 +67,7 @@ wire! {
     pub struct SignupIn { pub studio_name: String, pub name: String, pub email: String, pub password: String, pub tz: String }
     #[ts(optional_fields)]
     pub struct LoginIn { pub email: String, pub password: String }
+    pub struct PasswordIn { pub current: String, pub password: String }
     #[ts(optional_fields)]
     pub struct InviteIn { pub name: String, pub title: String, pub owner: bool, pub sees_costs: bool }
     /// `url` is shown once, to copy and send.

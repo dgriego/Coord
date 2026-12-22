@@ -84,7 +84,7 @@ impl World {
     pub fn nobody(&self) -> As {
         As { app: self.app.clone(), cookies: String::new() }
     }
-    fn with(&self, cookie: Option<String>) -> As {
+    pub fn with(&self, cookie: Option<String>) -> As {
         As { app: self.app.clone(), cookies: cookie.expect("a cookie") }
     }
 

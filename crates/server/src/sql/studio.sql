@@ -251,6 +251,11 @@ CREATE TABLE proposal_lines (
 CREATE INDEX proposal_lines_proposal ON proposal_lines(proposal_id, position);
 CREATE INDEX proposal_lines_item ON proposal_lines(item_id);
 
+-- What Undo brings back, exactly as it was, costs included. Emptied an hour later.
+CREATE TABLE trash (id TEXT PRIMARY KEY, removed INTEGER NOT NULL) STRICT;
+CREATE TABLE trash_items AS SELECT * FROM items WHERE 0;
+CREATE TABLE trash_components AS SELECT * FROM components WHERE 0;
+
 CREATE TABLE tasks (
   id TEXT PRIMARY KEY,
   project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,

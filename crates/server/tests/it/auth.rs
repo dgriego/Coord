@@ -77,3 +77,24 @@ async fn studios_cannot_see_each_other_and_deleting_one_removes_everything() {
     b.get("/api/me").await.is(200);
     w.nobody().post("/api/login", json!({"email": "a@example.com", "password": "a long password"})).await.is(422);
 }
+
+#[tokio::test]
+async fn a_new_password_needs_the_old_one_and_signs_out_everywhere_else() {
+    let w = World::new();
+    let here = w.owner("sam@example.com").await;
+    let login = |password: &'static str| { let w = &w; async move { w.nobody().post("/api/login", json!({"email": "sam@example.com", "password": password})).await } };
+    let elsewhere = w.with(login("a long password").await.is(204).cookie);
+    elsewhere.get("/api/me").await.is(200);
+
+    let change = |current: &str, password: &str| json!({"current": current, "password": password});
+    w.nobody().post("/api/password", change("a long password", "another long one")).await.is(401);
+    here.post("/api/password", change("not the password", "another long one")).await.is(422);
+    here.post("/api/password", change("a long password", "short")).await.is(422);
+    elsewhere.get("/api/me").await.is(200);
+    here.post("/api/password", change("a long password", "another long one")).await.is(204);
+
+    here.get("/api/me").await.is(200);
+    elsewhere.get("/api/me").await.is(401);
+    login("a long password").await.is(422);
+    login("another long one").await.is(204);
+}

@@ -32,9 +32,9 @@ pub async fn file(ctx: &Ctx, db: &Db, studio: &Id, project: &Id) -> Res<Option<I
         Ok(ready) => return Ok(ready),
         Err(wanted) => *wanted,
     };
-    let original = tokio::fs::read(ctx.file_path(studio, &wanted.snapshot.file)).await.map_err(|e| Fail::internal("file read", e.kind()))?;
+    let original = crate::work::read_file(ctx.file_path(studio, &wanted.snapshot.file)).await.map_err(|e| Fail::internal("file read", e.kind()))?;
     let Wanted { snapshot, signing, name } = wanted;
-    let pdf = tokio::task::spawn_blocking(move || coord_paper::signed_contract(&original, &snapshot.fields, &snapshot.values, &signing)).await
+    let pdf = crate::work::off(move || coord_paper::signed_contract(&original, &snapshot.fields, &snapshot.values, &signing)).await
         .map_err(|_| Fail::internal("contract", "panicked"))?.map_err(|e| Fail::internal("contract", e))?;
     let made = files::store(ctx, db, studio, &name, pdf.into(), false).await?.id;
     let project = project.clone();

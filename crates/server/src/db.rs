@@ -48,13 +48,13 @@ impl Db {
     /// Runs queries off the async threads. They take microseconds, so one connection is plenty.
     pub async fn read<T: Send + 'static>(&self, f: impl FnOnce(&Connection) -> Res<T> + Send + 'static) -> Res<T> {
         let db = self.clone();
-        join(tokio::task::spawn_blocking(move || f(&db.lock())).await)
+        join(crate::work::off(move || f(&db.lock())).await)
     }
 
     /// All or nothing: an `Err` undoes everything.
     pub async fn write<T: Send + 'static>(&self, f: impl FnOnce(&Transaction) -> Res<T> + Send + 'static) -> Res<T> {
         let db = self.clone();
-        join(tokio::task::spawn_blocking(move || db.write_now(f)).await)
+        join(crate::work::off(move || db.write_now(f)).await)
     }
 
     /// `write` for code that isn't async, such as the demo seed.
@@ -67,7 +67,7 @@ impl Db {
     }
 }
 
-fn join<T>(r: Result<Res<T>, tokio::task::JoinError>) -> Res<T> {
+fn join<T>(r: Result<Res<T>, crate::work::Panicked>) -> Res<T> {
     r.unwrap_or_else(|_| Err(Fail::internal("task", "panicked")))
 }
 

@@ -85,7 +85,7 @@ impl<'a> Seed<'a> {
         for line in proposals::load(self.c, proposal)?.lines {
             signing::decide(self.c, project, &line.id, LineDecisionIn { decision: Decision::Approved, comment: None })?;
         }
-        signing::sign(self.c, project, proposal, &SignIn { name: name.into() })?;
+        signing::sign(self.c, project, proposal, &SignIn { name: name.into(), seen: None })?;
         self.c.execute("UPDATE proposals SET opened = ?1, signed = ?1 WHERE id = ?2", (Self::ago(days), proposal))?;
         self.happened(days)
     }

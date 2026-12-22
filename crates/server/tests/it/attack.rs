@@ -186,6 +186,13 @@ async fn doing_it_twice_at_once_happens_once() {
     assert_eq!(both(a, b), [200, 409]);
     assert_eq!((s.count("SELECT SUM(amount) FROM payments"), s.count("SELECT COUNT(*) FROM payments")), (10_825, 1));
 
+    // A typed amount too. A real second payment of the same size gets a note.
+    let extra = |note: &str| json!({"note": note, "amount": 500});
+    let (a, b) = tokio::join!(s.owner.post(&path, extra("Check 7")), s.owner.post(&path, extra("Check 7")));
+    assert_eq!(both(a, b), [200, 409]);
+    s.owner.post(&path, extra("Check 8")).await.is(200);
+    assert_eq!(s.count("SELECT SUM(amount) FROM payments"), 11_825);
+
     let path = format!("/api/links/trade/{}", s.project);
     let (a, b) = tokio::join!(s.owner.post(&path, json!({})), s.owner.post(&path, json!({})));
     assert_eq!(a.ok::<ShareLink>().url, b.ok::<ShareLink>().url);

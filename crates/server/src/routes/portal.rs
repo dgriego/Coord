@@ -1,5 +1,6 @@
 //! The client's one page: what to sign, what to decide, what they owe and how things are coming along.
 //! Nothing here has a cost, a markup or a vendor's name.
+use crate::app::hash_token;
 use crate::db::now;
 use crate::error::{Fail, Res};
 use crate::model::{Pick, View, items, word};
@@ -38,6 +39,7 @@ fn contract(c: &Connection, project: &Id) -> Res<Option<PortalContract>> {
          FROM projects p JOIN studio s WHERE p.id = ? AND p.contract_status IN ('sent', 'signed')",
     )?.query_row([project], |r| {
         let sent: Option<String> = r.get("contract_snapshot")?;
+        let words = sent.clone().unwrap_or_default();
         // Signed on paper: only the signed copy to show.
         let shown = match sent {
             Some(_) => Some(json::<Snapshot>(r, "contract_snapshot")?),
@@ -45,9 +47,10 @@ fn contract(c: &Connection, project: &Id) -> Res<Option<PortalContract>> {
         };
         let none: bool = r.get("none")?;
         let upfront = if none { Cents(0) } else { Cents(r.get("upfront")?) };
+        let stamp = hash_token(&format!("{} {words}", upfront.0));
         let paid = r.get::<_, Option<i64>>("upfront_paid")?.is_some() || upfront == Cents(0);
         let (signed, signed_by, upfront_name) = (r.get::<_, Option<i64>>("contract_signed")?.map(At), r.get("contract_signed_by")?, r.get("upfront_name")?);
-        Ok(shown.map(|s| PortalContract { file: s.file, fields: s.fields, values: s.values, signed, signed_by, upfront_name, upfront, upfront_paid: paid }))
+        Ok(shown.map(|s| PortalContract { file: s.file, fields: s.fields, values: s.values, signed, signed_by, upfront_name, upfront, upfront_paid: paid, stamp }))
     }).optional()?;
     Ok(found.flatten())
 }
@@ -56,11 +59,25 @@ fn proposals(c: &Connection, project: &Id) -> Res<Vec<PortalProposal>> {
     let ids = c.prepare_cached("SELECT id FROM proposals WHERE project_id = ? AND status IN ('sent', 'signed', 'paid')")?.query_map([project], |r| r.get(0))?.collect::<Result<Vec<Id>, _>>()?;
     Ok(load_rated(c, &ids)?.into_iter().map(|(p, rate)| {
         let sum = totals(p.lines.iter().filter(|l| l.decision == Decision::Approved), rate);
+        let stamp = stamp(&p, sum.total);
         let lines = p.lines.into_iter().map(|l| PortalProposalLine {
             id: l.id, room: l.room, name: l.name, detail: l.detail, qty: l.qty, color: l.color, image: l.image, price: l.price, freight: l.freight, decision: l.decision, comment: l.comment,
         }).collect();
-        PortalProposal { id: p.id, version: p.version, status: p.status, note: p.note, lines, subtotal: sum.subtotal, freight: sum.freight, tax: sum.tax, total: sum.total, received: p.received, signed: p.signed, signed_by: p.signed_by }
+        PortalProposal { id: p.id, version: p.version, status: p.status, note: p.note, lines, subtotal: sum.subtotal, freight: sum.freight, tax: sum.tax, total: sum.total, received: p.received, signed: p.signed, signed_by: p.signed_by, stamp }
     }).collect())
+}
+
+/// The answers and the total, as one word to compare.
+fn stamp(p: &Proposal, total: Cents) -> String {
+    hash_token(&p.lines.iter().map(|l| format!("{} {};", l.id, l.decision.as_str())).chain([total.0.to_string()]).collect::<String>())
+}
+
+/// Two people can hold the same link, and the studio can send again while a page is open.
+pub fn still(seen: Option<&str>, now: &str) -> Res<()> {
+    if seen.is_none_or(|s| s == now) { Ok(()) } else { Err(Fail::conflict("This changed while you had it open. Have another look, then sign.")) }
+}
+pub fn proposal_stamp(p: &Proposal, rate: Ppm) -> String {
+    stamp(p, totals(p.lines.iter().filter(|l| l.decision == Decision::Approved), rate).total)
 }
 
 /// Only what the client has been asked about, or has paid for.
@@ -68,7 +85,8 @@ fn progress(c: &Connection, project: &Id) -> Res<Vec<PortalItem>> {
     let mut q = c.prepare_cached("SELECT id, name FROM rooms WHERE project_id = ?")?;
     let rooms = q.query_map([project], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<HashMap<Id, String>, _>>()?;
     Ok(items(c, Pick::Project(project), View::NoCosts)?.into_iter().filter_map(|i| {
-        let step = step(i.journey, i.client)?;
+        // A broken one is on its way back to being ordered, not waiting for install day.
+        let step = if i.flag.as_deref() == Some("Damaged") { PortalStep::Ordered } else { step(i.journey, i.client)? };
         let coming = matches!(step, PortalStep::Ordered | PortalStep::Making | PortalStep::OnItsWay);
         let eta = i.components.iter().filter(|k| k.stage < Some(OrderStage::Received)).filter_map(|k| k.eta.clone()).max().filter(|_| coming);
         Some(PortalItem { room: rooms.get(&i.room_id).cloned().unwrap_or_default(), name: i.name, qty: i.qty, color: i.color, image: i.image, step, eta })
@@ -109,7 +127,10 @@ fn invoices(c: &Connection, project: &Id) -> Res<Vec<PortalInvoice>> {
 }
 
 /// Marks the contract signed. What that starts is the onboarding's business.
-pub fn sign_contract(c: &Connection, project: &Id, name: &str) -> Res<()> {
+pub fn sign_contract(c: &Connection, project: &Id, name: &str, seen: Option<&str>) -> Res<()> {
+    if let Some(k) = contract(c, project)? {
+        still(seen, &k.stamp)?;
+    }
     let n = c.execute("UPDATE projects SET contract_status = 'signed', contract_signed = ?, contract_signed_by = ? WHERE id = ? AND contract_status = 'sent'", (now().0, name, project))?;
     if n == 0 { Err(Fail::conflict("There's no contract waiting to be signed.")) } else { Ok(()) }
 }

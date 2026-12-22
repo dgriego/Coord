@@ -388,13 +388,25 @@ export type PortalStudio = { name: string, pay_instructions: string, };
 export type PortalHome = { studio: PortalStudio, project_name: string, client_name: string, color: string, contract: PortalContract | null, proposals: Array<PortalProposal>, items: Array<PortalItem>, invoices: Array<PortalInvoice>, install_date: string | null, };
 export type PortalItem = { name: string, room: string, qty: number, color: string, image: string | null, step: PortalStep, eta: string | null, };
 export type PortalStep = "choosing" | "approved" | "ordered" | "making" | "on_its_way" | "arrived" | "installed";
-export type PortalContract = { file: string, fields: Array<ContractField>, values: Record<string, string>, signed: At | null, signed_by: string, upfront_name: string, upfront: Cents, upfront_paid: boolean, };
-export type PortalProposal = { id: string, version: number, status: ProposalStatus, note: string, lines: Array<PortalProposalLine>, subtotal: Cents, freight: Cents, tax: Cents, total: Cents, received: Cents, signed: At | null, signed_by: string, };
+export type PortalContract = { file: string, fields: Array<ContractField>, values: Record<string, string>, signed: At | null, signed_by: string, upfront_name: string, upfront: Cents, upfront_paid: boolean, 
+/**
+ * Changes whenever anything they'd be signing does.
+ */
+stamp: string, };
+export type PortalProposal = { id: string, version: number, status: ProposalStatus, note: string, lines: Array<PortalProposalLine>, subtotal: Cents, freight: Cents, tax: Cents, total: Cents, received: Cents, signed: At | null, signed_by: string, 
+/**
+ * Changes whenever anything they'd be signing does.
+ */
+stamp: string, };
 export type PortalProposalLine = { id: string, room: string, name: string, detail: string, qty: number, color: string, image: string | null, price: Cents, freight: Cents, decision: Decision, comment: string, };
 export type PortalInvoice = { id: string, number: number, status: InvoiceStatus, lines: Array<InvoiceLine>, total: Cents, received: Cents, sent: At | null, };
 export type LineDecisionIn = { decision: Decision, comment?: string, };
-export type SignIn = { name: string, };
+export type SignIn = { name: string, 
+/**
+ * The `stamp` of the page they were looking at. If it changed since, they look again first.
+ */
+seen?: string, };
 export type VendorPo = { studio: string, code: string, status: PoStatus, ship_to: string, notes: string, lines: Array<VendorPoLine>, total: Cents, vendor_ref: string, eta: string | null, shipments: Array<Shipment>, };
-export type VendorPoLine = { id: string, name: string, qty: Milli, unit: string, unit_cost: Cents, amount: Cents, cfa: CfaStatus, cfa_note: string, cutting_file: string | null, };
+export type VendorPoLine = { id: string, name: string, qty: Milli, unit: string, unit_cost: Cents, amount: Cents, cfa: CfaStatus, cfa_note: string, cutting_file: string | null, damaged: boolean, };
 export type TradeHome = { studio: string, project_name: string, schedules: Array<TradeSchedule>, };
 export type TradeSchedule = { id: string, name: string, revision: Revision, rows: Array<ScheduleRow>, };

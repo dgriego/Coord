@@ -4,7 +4,8 @@ use crate::db::{list, now};
 use crate::error::{Fail, Res};
 use crate::model::{By, clear_to_order, log};
 use crate::routes::payments::record;
-use crate::routes::proposals::{create, load};
+use crate::routes::proposals::{create, load, load_rated};
+use crate::routes::portal;
 use coord_core::types::*;
 use rusqlite::{Connection, OptionalExtension, Transaction};
 
@@ -106,11 +107,12 @@ pub fn client_name(c: &Connection, project: &Id) -> Res<String> {
 /// Typing a name is the signature. It fixes the answers and the total.
 pub fn sign(c: &Transaction, project: &Id, id: &Id, b: &SignIn) -> Res<()> {
     let name = check::name("name", &b.name)?;
-    let p = load(c, id)?;
+    let (p, rate) = load_rated(c, std::slice::from_ref(id))?.pop().ok_or_else(Fail::not_found)?;
     if p.project_id != *project || p.status == ProposalStatus::Draft {
         return Err(Fail::not_found());
     }
     open(p.status.as_str())?;
+    portal::still(b.seen.as_deref(), &portal::proposal_stamp(&p, rate))?;
     if p.lines.iter().any(|l| l.decision == Decision::Pending) {
         return Err(Fail::conflict("Say yes or no to every item first, then sign."));
     }

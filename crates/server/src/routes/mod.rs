@@ -9,6 +9,10 @@ pub mod columns;
 pub mod components;
 pub mod contracts;
 pub mod daybook;
+#[cfg(not(target_family = "wasm"))]
+pub mod fetch;
+#[cfg(target_family = "wasm")]
+#[path = "fetch_none.rs"]
 pub mod fetch;
 pub mod files;
 pub mod flags;
@@ -40,6 +44,7 @@ pub mod signed;
 pub mod signing;
 pub mod tasks;
 pub mod time;
+pub mod trash;
 pub mod types;
 pub mod vendors;
 
@@ -56,6 +61,7 @@ pub fn all(api: Api) -> Api {
         vendors::routes,
         tasks::routes,
         time::routes,
+        trash::routes,
         proposals::routes,
         pos::routes,
         board::routes,

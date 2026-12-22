@@ -55,8 +55,8 @@ async fn add(State(ctx): State<Ctx>, actor: Actor, Body(b): Body<TemplateIn>) ->
 
 /// Opening it now means the signed copy can be made later.
 async fn pages(ctx: &Ctx, studio: &Id, file: &Id) -> Res<u32> {
-    let bytes = tokio::fs::read(ctx.file_path(studio, file)).await.map_err(|e| Fail::internal("file read", e.kind()))?;
-    let count = tokio::task::spawn_blocking(move || coord_paper::page_count(&bytes)).await.map_err(|_| Fail::internal("contract", "panicked"))?;
+    let bytes = crate::work::read_file(ctx.file_path(studio, file)).await.map_err(|e| Fail::internal("file read", e.kind()))?;
+    let count = crate::work::off(move || coord_paper::page_count(&bytes)).await.map_err(|_| Fail::internal("contract", "panicked"))?;
     count.map_err(|_| Fail::field("file", "Coord can't open that PDF. If it has a password, save a copy without one and try again."))
 }
 

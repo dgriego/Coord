@@ -201,6 +201,7 @@ async fn remove(actor: Actor, Path(id): Path<Id>) -> Res<StatusCode> {
         if let Some(code) = components::sent_order(c, &id)? {
             return Err(Fail::conflict(format!("This is on {code}, which was already sent. Cancel that order first.")));
         }
+        super::trash::keep(c, Some(&id), &[])?;
         components::clear_out(c, &id)?;
         // A draft follows its items. Anything already sent to the client keeps its line.
         c.prepare_cached("DELETE FROM proposal_lines WHERE item_id = ? AND proposal_id IN (SELECT id FROM proposals WHERE project_id = ? AND status = 'draft')")?.execute((&id, &project))?;

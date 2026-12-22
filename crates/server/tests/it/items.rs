@@ -267,3 +267,33 @@ async fn new_freight_needs_a_new_decision_and_invoiced_freight_is_settled() {
     sam.patch(&at(&i), json!({"freight_decision": "absorb"})).await.is(409);
     sam.patch(&at(&i), json!({"freight_actual": 90_000, "notes": "ok"})).await.is(200);
 }
+
+#[tokio::test]
+async fn undoing_a_delete_brings_back_costs_the_person_cannot_see() {
+    let w = World::new();
+    let sam = w.owner("sam@example.com").await;
+    let lee = w.teammate(&sam, "lee@example.com", false).await;
+    let h = project(&sam, "Oak").await;
+    let before: Item = sam.post(&format!("/api/projects/{}/items", h.project.id), item_in(&h.rooms[0].id, "Chair", 98_765)).await.ok();
+    let restore = |id: &Id| format!("/api/trash/{id}/restore");
+
+    lee.delete(&at(&before)).await.is(204);
+    sam.get(&at(&before)).await.is(404);
+    let next_door = w.owner("kim@example.com").await;
+    next_door.post(&restore(&before.id), json!({})).await.is(409);
+    w.nobody().post(&restore(&before.id), json!({})).await.is(401);
+    hides_costs(&lee.post(&restore(&before.id), json!({})).await.is(200).json(), "98765");
+    assert_eq!(json!(sam.get(&at(&before)).await.ok::<Item>()), json!(before));
+    lee.post(&restore(&before.id), json!({})).await.is(409);
+
+    let part = &before.components[0].id;
+    lee.patch(&at(&before), json!({"components": []})).await.is(200);
+    assert!(sam.get(&at(&before)).await.ok::<Item>().components.is_empty());
+    lee.post(&restore(part), json!({})).await.is(200);
+    assert_eq!(json!(sam.get(&at(&before)).await.ok::<Item>()), json!(before));
+
+    // A part can't come back to an item that's gone.
+    lee.patch(&at(&before), json!({"components": []})).await.is(200);
+    lee.delete(&at(&before)).await.is(204);
+    lee.post(&restore(part), json!({})).await.is(409);
+}

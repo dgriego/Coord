@@ -62,7 +62,7 @@ async fn then_home(guest: Guest, f: impl FnOnce(&Transaction, &Id) -> Res<()> + 
 async fn sign_contract(guest: Guest, Body(b): Body<SignIn>) -> Res<Json<PortalHome>> {
     let name = check::name("name", &b.name)?;
     then_home(guest, move |c, project| {
-        portal::sign_contract(c, project, &name)?;
+        portal::sign_contract(c, project, &name, b.seen.as_deref())?;
         log(c, Some(project), By::Outside(&signing::client_name(c, project)?), "signed the contract", None, true)?;
         onboarding::after_signing(c, project)
     }).await
@@ -85,7 +85,7 @@ fn vendor_po(c: &Connection, id: &Id) -> Res<VendorPo> {
     let mut q = c.prepare_cached("SELECT * FROM components WHERE po_id = ? ORDER BY item_id, position")?;
     let lines = q.query_map([id], |r| {
         let (qty, unit_cost) = (Milli(r.get("qty")?), Cents(r.get("unit_cost")?));
-        Ok(VendorPoLine { id: r.get("id")?, name: r.get("name")?, qty, unit: r.get("unit")?, unit_cost, amount: times(unit_cost, qty), cfa: word(r, "cfa")?, cfa_note: r.get("cfa_note")?, cutting_file: r.get("cutting_file")? })
+        Ok(VendorPoLine { id: r.get("id")?, name: r.get("name")?, qty, unit: r.get("unit")?, unit_cost, amount: times(unit_cost, qty), cfa: word(r, "cfa")?, cfa_note: r.get("cfa_note")?, cutting_file: r.get("cutting_file")?, damaged: r.get("damaged")? })
     })?.collect::<Result<Vec<_>, _>>()?;
     let shipments = pos::shipments(c, id)?;
     Ok(c.prepare_cached("SELECT p.*, s.name AS studio FROM pos p JOIN studio s WHERE p.id = ? AND p.status <> 'draft'")?.query_row([id], |r| {
