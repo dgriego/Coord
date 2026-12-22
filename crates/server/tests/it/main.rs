@@ -3,7 +3,10 @@
 mod access;
 mod auth;
 mod billing;
+mod board;
 mod daybook;
+mod desk;
+mod fixture;
 mod items;
 mod onboarding;
 mod orders;
