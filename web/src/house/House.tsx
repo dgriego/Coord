@@ -5,7 +5,7 @@ import { useData } from "../api/data.ts"
 import type { Hub, Item } from "../api/types.ts"
 import { signedIn } from "../me.ts"
 import { cents } from "../money/index.ts"
-import { go, query } from "../router.tsx"
+import { go, match, query } from "../router.tsx"
 import { addRoom, hubPath, saveProject } from "../screens/project/save.ts"
 import { daysUntil } from "../screens/project/words.ts"
 import { Action, Button, cx, EditText, money, niceDay, plural } from "../ui/index.tsx"
@@ -35,11 +35,13 @@ export function House({ params }: { params: Record<string, string> }) {
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       if (e.key !== "Escape" || e.defaultPrevented || (e.target as Element).closest?.("input, textarea, select, dialog")) return
-      go(item ? `/h/${id}/${room}` : room ? `/h/${id}` : "/", false, Boolean(room))
+      // Asked at the keypress, so two quick presses go two doorways.
+      const at = match("/h/:id/:room?/:item?")
+      if (at) go(at.item ? `/h/${at.id}/${at.room}` : at.room ? `/h/${at.id}` : "/", false, Boolean(at.room))
     }
     addEventListener("keydown", key)
     return () => removeEventListener("keydown", key)
-  }, [id, room, item])
+  }, [])
   if (!hub) return error ? <World steps={[{ to: "/", label: "The street" }]} title="This house isn't here" picture={null} say={null}><p>It may have been deleted. {error.message}</p></World> : <World steps={[{ to: "/", label: "The street" }]} title=" " picture={null} say={null}>{null}</World>
 
   const p = hub.project, { today } = signedIn.value
