@@ -69,7 +69,7 @@ function Tabs({ hub, tab }: { hub: Hub; tab: string }) {
   const { project: p } = hub, live = p.status !== "pending", costs = signedIn.value.person.sees_costs
   const tabs: [string, string, boolean, number?][] = [
     ["", "Overview", true], ["proposals", "Proposals", true, hub.proposals], ["orders", "Orders", live || hub.orders > 0, hub.orders], ["schedules", "Schedules", true, hub.schedules],
-    ["time", "Time", true], ["billing", "Billing", costs && (live || hub.invoices > 0)], ["install", "Install", live],
+    ["time", "Time", true], ["billing", "Billing", costs && (live || hub.invoices > 0)], ["install", "Install", live || p.install_date !== null],
   ]
   const bar = useRef<HTMLElement>(null)
   // On a phone the tabs run off the side, so bring the open one into view.

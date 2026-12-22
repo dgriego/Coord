@@ -4,7 +4,7 @@ import { useState } from "preact/hooks"
 import { useData } from "../../api/data.ts"
 import type { Hub, Secs, TimeEntry, TimeSummary } from "../../api/types.ts"
 import { me, personById, signedIn } from "../../me.ts"
-import { parseDuration, seconds } from "../../money/index.ts"
+import { formatDuration, parseDuration, seconds } from "../../money/index.ts"
 import { clock, elapsed, minutes, startTimer, stopTimer, useTick } from "../../shell/state.ts"
 import { Avatar, Button, cx, EditText, Field, Ghost, Popover, relativeDay, Switch, TimeField, toast } from "../../ui/index.tsx"
 import { addTime, editTime, type ProjectTime, removeTime, timePath } from "./time.ts"
@@ -59,7 +59,7 @@ function Manual({ project }: { project: string }) {
 
 function Budget({ summary: s, free }: { summary: TimeSummary; free: Secs }) {
   const prepaid = prepaidWords(s), { budget, total } = s, over = budget !== null && total > budget, unbilled = free > 0 ? `, ${hours(free)} not billed` : ""
-  if (budget === null && !prepaid) return total > 0 ? <p class="muted">{hours(total)} hours so far{unbilled}.</p> : null
+  if (budget === null && !prepaid) return total > 0 ? <p class="time-budget muted num">{formatDuration(total)} so far{unbilled}</p> : null
   return <div class="time-budget">
     {budget !== null && budget > 0 && <><div class="bar"><i style={{ width: `${Math.min(100, (total / budget) * 100)}%`, "--c": over ? "var(--warn)" : "var(--ink)" }} /></div>
       <p class={cx("num", over && "soon")}><b>{hours(total)}</b> of {hours(budget)} hours{over ? ", past the budget" : ""}{unbilled}</p></>}

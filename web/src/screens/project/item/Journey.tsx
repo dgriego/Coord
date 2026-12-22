@@ -19,7 +19,7 @@ export function Journey({ item: i, activity, active }: { item: Item; activity: A
     <ol class="journey">
       {happened.toReversed().map((a) => <li key={a.at} class="past"><i><Check /></i><span>{a.who} {a.text}<span class="faint"> {ago(a.at)}</span></span></li>)}
       <li class={cx("now", i.flag && "stuck")}><i /><div><b>{stepLabel(i.journey)}</b>{i.flag && <span class="muted">, {i.flag.toLowerCase()}</span>}
-        {moving.map((c) => <p key={c.id} class="small muted">{moving.length > 1 ? `${c.name}: ` : ""}{PART[c.stage!]}{c.eta && !["received", "installed"].includes(c.stage!) && `, due ${niceDay(c.eta)}`}{c.po_id && <> <Link to={`/po/${c.po_id}`} class="po-link">{c.po_code || "Draft order"}</Link></>}</p>)}
+        {moving.map((c) => <p key={c.id} class="small muted">{moving.length > 1 && `${c.name}: `}{PART[c.stage!] !== stepLabel(i.journey).toLowerCase() && PART[c.stage!]}{c.eta && !["received", "installed"].includes(c.stage!) && `, due ${niceDay(c.eta)}`}{c.po_id && <> <Link to={`/po/${c.po_id}`} class="po-link">{c.po_code || "Draft order"}</Link></>}</p>)}
       </div></li>
       {next.length > 0 && <li class="ahead"><i /><span>Then {next.slice(0, 3).join(", ")}{next.length > 3 ? " and on to installed" : ""}</span></li>}
     </ol>
