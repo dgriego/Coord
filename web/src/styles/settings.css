@@ -1,0 +1,39 @@
+.settings { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 44px; align-items: start; }
+.set-nav { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 2px; }
+.set-nav a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 11px; border-radius: 9px; font-weight: 520; color: var(--ink-2); transition: background var(--dur); }
+.set-nav a:hover { background: var(--tint); } .set-nav svg.lucide { color: var(--muted); }
+.set-nav .here { background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink); font-weight: 600; } .set-nav .here svg.lucide { color: var(--ink); }
+.set-body { max-width: 680px; } .set-body.wide { max-width: 1000px; }
+.set-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; margin-bottom: 18px; } .set-head h2 { font-size: 24px; } .set-head p { flex-basis: 100%; color: var(--muted); max-width: 60ch; }
+.set-sub { margin: 28px 2px 9px; }
+.set-form { display: flex; flex-direction: column; gap: 16px; }
+.set-line { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 34px; } .set-line > span { display: flex; flex-direction: column; } .set-line select.input { width: 120px; } .set-line b { font-weight: 570; }
+.set-end { margin-top: 34px; } .set-end .btn { color: var(--bad); margin-left: -12px; }
+.settings button.doc-row { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; } .settings button.doc-row:hover { background: var(--surface-2); }
+.settings .doc-list > * + * { border-top: 1px solid var(--line); }
+.settings .doc-list .doc-row { min-height: 58px; }
+.invite-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px dashed var(--line-strong); color: var(--muted); }
+.find-small { position: relative; width: 160px; } .find-small > svg.lucide { position: absolute; left: 9px; top: 50%; translate: 0 -50%; width: 14px; color: var(--faint); } .find-small .input { height: 32px; padding-left: 29px; }
+
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.way { position: relative; display: flex; flex-direction: column; gap: 5px; padding: 18px 46px 18px 18px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-1); text-align: left; cursor: pointer; transition: box-shadow var(--dur), translate 0.2s var(--ease); }
+.way:hover { box-shadow: var(--shadow-2); translate: 0 -1px; } .way b { font-size: 15.5px; font-weight: 620; letter-spacing: -0.01em; } .way > span:last-child { color: var(--muted); font-size: 13.5px; }
+.way.on { box-shadow: 0 0 0 2px var(--ink), var(--shadow-2); }
+.way-check { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-strong); color: transparent; } .way-check svg.lucide { width: 13px; stroke-width: 3; } .way.on .way-check { background: var(--ink); color: var(--paper); box-shadow: none; }
+.name-chip { height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--tint); font-size: 13px; font-weight: 550; cursor: pointer; } .name-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); } .name-own { width: 150px; }
+
+.types { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; align-items: start; }
+.types nav { display: flex; flex-direction: column; gap: 6px; } .types nav > .btn { align-self: flex-start; }
+.types nav div > button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 34px; padding: 0 11px; border: 0; border-radius: 9px; background: none; font-weight: 550; text-align: left; cursor: pointer; } .types nav button.sub { padding-left: 25px; font-weight: 450; color: var(--ink-2); }
+.types nav div > button:hover { background: var(--tint); } .types nav [aria-current="true"] { background: var(--surface) !important; box-shadow: var(--shadow-1); } .types nav .num { font-size: 12px; color: var(--faint); }
+.types .card { display: flex; flex-direction: column; gap: 10px; } .types h3 { font-size: 13px; font-weight: 550; color: var(--muted); }
+.input.type-name { flex: 1; margin-left: -4px; font-size: 19px; font-weight: 620; }
+.field-chip { display: inline-flex; align-items: center; gap: 3px; height: 32px; padding: 0 5px 0 12px; border-radius: 9px; box-shadow: var(--shadow-1); font-weight: 520; font-size: 13px; } .field-chip.from { padding-right: 12px; background: var(--tint); box-shadow: none; color: var(--muted); }
+.field-chip button { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--faint); cursor: pointer; } .field-chip button:hover { background: var(--tint); color: var(--ink); } .field-chip svg.lucide { width: 13px; }
+.input.adder { width: 170px; height: 32px; } .type-more { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+@media (max-width: 860px) {
+  .settings { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .set-nav { position: static; flex-direction: row; overflow-x: auto; margin: -8px -16px 0; padding: 2px 16px; scrollbar-width: none; } .set-nav a { white-space: nowrap; } .set-nav a svg.lucide { display: none; }
+  .ways, .types { grid-template-columns: minmax(0, 1fr); }
+}
