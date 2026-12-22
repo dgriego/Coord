@@ -139,12 +139,23 @@ pub fn revise(c: &Transaction, id: &Id, by: By) -> Res<Id> {
         ProposalStatus::Paid => return Err(Fail::conflict("The client has paid for this. Make a new proposal for what's different.")),
         ProposalStatus::Replaced => return Err(Fail::conflict("There's already a newer version of this.")),
     }
-    let item_ids = p.lines.into_iter().filter_map(|l| l.item_id).collect();
+    let item_ids = theirs(c, &p)?;
     create(c, &p.project_id, ProposalIn { item_ids, note: Some(p.note) })
 }
 
+/// The items this proposal still speaks for. One the client turned down here may be on a later
+/// proposal by now, sent or agreed, and that one keeps it.
+fn theirs(c: &Connection, p: &Proposal) -> Res<Vec<Id>> {
+    let all: Vec<Id> = p.lines.iter().filter_map(|l| l.item_id.clone()).collect();
+    let elsewhere = c.prepare_cached(
+        "SELECT l.item_id FROM proposal_lines l JOIN proposals p ON p.id = l.proposal_id WHERE l.item_id IN rarray(?) AND p.id <> ?
+         AND (p.status = 'sent' OR p.status IN ('signed', 'paid') AND l.decision = 'approved')",
+    )?.query_map((list(&all), &p.id), |r| r.get(0))?.collect::<Result<Vec<Id>, _>>()?;
+    Ok(all.into_iter().filter(|id| !elsewhere.contains(id)).collect())
+}
+
 fn withdraw(c: &Transaction, p: &Proposal, by: By) -> Res<()> {
-    let items: Vec<Id> = p.lines.iter().filter_map(|l| l.item_id.clone()).collect();
+    let items = theirs(c, p)?;
     let cleared: Option<String> = c.query_row("SELECT name FROM items WHERE cleared IS NOT NULL AND id IN rarray(?) LIMIT 1", [list(&items)], |r| r.get(0)).optional()?;
     if let Some(name) = cleared {
         return Err(Fail::conflict(format!("{name} is already cleared to order, so this has to stand. Make a new proposal for what's different.")));

@@ -257,3 +257,26 @@ async fn a_signed_proposal_can_be_taken_back_until_money_moves() {
     s.owner.patch(&format!("/api/items/{rug}"), json!({"freight": 5_000})).await.is(200);
     s.owner.post(&pay, json!({"note": ""})).await.is(409);
 }
+
+#[tokio::test]
+async fn taking_one_proposal_back_leaves_what_another_agreed_to_alone() {
+    let s = Studio::new().await;
+    let v = s.vendor("Alder");
+    let (sofa, lamp) = (s.item("Sofa", 900_000, 0, &[part("Sofa", &v, 1000, 500_000)]), s.item("Lamp", 48_000, 0, &[part("Lamp", &v, 1000, 10_000)]));
+    let first = s.proposed(&[&sofa, &lamp]).await;
+    let client = s.client().await;
+    let lines = client.home().await.proposals[0].lines.iter().map(|l| l.id.clone()).collect::<Vec<_>>();
+    client.say(&lines[0], "approved", "").await;
+    client.say(&lines[1], "declined", "Too tall").await;
+    client.post(&format!("/proposals/{}/sign", first.id), json!({"name": "Dana Hollis"})).await.is(200);
+
+    // A shorter lamp, offered again and signed for. Then the sofa turns out to need changes.
+    let second = s.proposed(&[&lamp]).await;
+    client.agree().await;
+    let again: Proposal = s.owner.post(&format!("/api/proposals/{}/revise", first.id), json!({})).await.ok();
+    assert_eq!(again.lines.iter().map(|l| l.name.as_str()).collect::<Vec<_>>(), ["Sofa"]);
+    let lamp: Item = s.owner.get(&format!("/api/items/{lamp}")).await.ok();
+    assert_eq!((lamp.client, lamp.agreed, lamp.price), (ClientState::Approved, true, Cents(48_000)));
+    let paid: Proposal = s.owner.post(&format!("/api/proposals/{}/payments", second.id), json!({"note": ""})).await.ok();
+    assert_eq!(paid.status, ProposalStatus::Paid);
+}
