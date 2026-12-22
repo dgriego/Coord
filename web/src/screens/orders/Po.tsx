@@ -53,7 +53,7 @@ function Details({ d }: { d: PoDetail }) {
   const save = (p: PoPatch): void => { patchData<PoDetail>(`/pos/${d.po.id}`, (x) => ({ ...x, notes: p.notes ?? x.notes, po: { ...x.po, ship_to: p.ship_to ?? x.po.ship_to } })); void attempt(() => api.patch(`/pos/${d.po.id}`, p)).then(refresh) }
   if (!can && !d.notes && !d.po.ship_to) return null
   return <section class="card pad po-details">
-    <div><h3>Ships to</h3>{can ? <EditText multiline aria-label="Ships to" value={d.po.ship_to} onSave={(ship_to) => save({ ship_to })} /> : <p>{d.po.ship_to}</p>}</div>
+    <div><h3>Ships to</h3>{can ? <EditText multiline aria-label="Ships to" placeholder="Where should they send it?" value={d.po.ship_to} onSave={(ship_to) => save({ ship_to })} /> : <p>{d.po.ship_to}</p>}</div>
     {(can || d.notes) && <div><h3>Note to the vendor</h3>{can ? <EditText multiline aria-label="Note to the vendor" placeholder="Anything they should know" value={d.notes} onSave={(notes) => save({ notes })} /> : <p>{d.notes}</p>}</div>}
   </section>
 }

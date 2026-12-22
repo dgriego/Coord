@@ -14,7 +14,7 @@ export function Confirmation({ d }: { d: PoDetail }) {
     await refresh()
   }
   const drop = <FileDrop onFile={async (f) => { const { id } = await api.upload(f, true); await save({ file: id }, "Saved with the order"); setOpen(true) }}><Upload /><b class="small">{waiting ? "Drop what they sent back" : "Add their paperwork"}</b><span class="xs">PDF or photo</span></FileDrop>
-  if (!open) return <section class="card pad po-ack"><div class="section-head"><h3>Did they confirm it?</h3><Button size="sm" onClick={() => setOpen(true)}>Fill it in</Button></div>{drop}</section>
+  if (!open && waiting) return <section class="card pad po-ack"><div class="section-head"><h3>Did they confirm it?</h3><Button size="sm" onClick={() => setOpen(true)}>Fill it in</Button></div>{drop}</section>
   return <section class="card pad po-ack"><h3>Their confirmation</h3>
     <div class="grid-2">
       <Field label="Their order number"><EditText aria-label="Their order number" value={d.po.vendor_ref} onSave={(vendor_ref) => void save({ vendor_ref })} /></Field>
