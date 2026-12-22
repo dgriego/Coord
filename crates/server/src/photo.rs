@@ -150,6 +150,15 @@ mod tests {
         assert!(open(&drawn(3000, 2000, ImageFormat::Png)).is_some());
     }
 
+    #[test]
+    fn a_sideways_photo_is_turned() {
+        let mut held = b"\xFF\xD8\xFF\xE1\x00\x22Exif\0\0MM\0\x2A\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0".to_vec();
+        held.extend_from_slice(&drawn(40, 20, ImageFormat::Jpeg)[2..]);
+        let up = |b: &[u8]| open(b).map(|p| (p.width(), p.height()));
+        assert_eq!(up(&held), Some((20, 40)));
+        assert_eq!(up(&without_details("image/jpeg", held.into())), Some((20, 40)));
+    }
+
     /// However a file is cut or bent, cleaning it never fails and never makes it longer than a note.
     #[test]
     fn broken_files_do_no_harm() {

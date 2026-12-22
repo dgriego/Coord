@@ -26,7 +26,9 @@ pub fn day(field: &'static str, s: &str) -> Res<Option<Day>> {
     if s.is_empty() {
         return Ok(None);
     }
-    s.parse::<jiff::civil::Date>().map(|d| Some(d.to_string())).map_err(|_| Fail::field(field, "That date doesn't look right."))
+    // A year like 0206 is a slip of the finger, and everything measured against it would be wrong.
+    let day = s.parse::<jiff::civil::Date>().ok().filter(|d| (1900..=2200).contains(&d.year()));
+    day.map(|d| Some(d.to_string())).ok_or_else(|| Fail::field(field, "That date doesn't look right."))
 }
 
 /// `""` clears the link.

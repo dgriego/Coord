@@ -137,7 +137,7 @@ async fn the_data_folder_is_closed_to_others() {
 
 /// Every amount stays within a billion dollars. A larger one is refused, not wrapped around.
 #[tokio::test]
-async fn amounts_past_the_limit_are_refused() {
+async fn impossible_amounts_and_dates_are_refused() {
     let s = Studio::new().await;
     let most = 100_000_000_000_i64;
     let part = json!({"name": "Marble", "qty": 1_000_000_000, "unit": "ea", "unit_cost": most, "com": false, "ship_to": ""});
@@ -150,6 +150,9 @@ async fn amounts_past_the_limit_are_refused() {
 
     for (field, bad) in [("freight", json!(-1)), ("freight", json!(most + 1)), ("freight", json!(0.5)), ("qty", json!(0)), ("qty", json!(-1)), ("freight", json!("12"))] {
         s.owner.post(&at, json!({"room_id": s.room, "name": "Rug", "components": [], field: bad})).await.is(422);
+    }
+    for bad in ["0206-01-14", "9999-12-31", "-009999-01-01", "2026-02-30", "soon"] {
+        s.owner.patch(&format!("/api/projects/{}", s.project), json!({"install_date": bad})).await.is(422);
     }
     let rug = s.item("Rug", 10_000, 0, &[]);
     let p = s.proposed(&[&rug]).await;
@@ -365,6 +368,6 @@ async fn the_program_stays_on_this_computer_until_it_has_an_address() {
             break;
         }
     }
-    let _ = home.kill();
+    let _ = home.kill().and_then(|()| home.wait());
     assert_eq!(listening.unwrap(), format!("0100007F:{port:04X}"));
 }
