@@ -53,7 +53,7 @@ const MOVES: Record<Card["kind"], (c: Card, me: Me) => Move[]> = {
   ],
   late: (c, me) => [...vendorMoves(c, me, (code) => `Checking on ${code}. When should we expect it?`, "Ask where it is"), ...newDate(c)],
   no_ack: (c, me) => {
-    const confirm: Move = { label: "They confirmed it", run: say(() => api.post<PoDetail>(`/pos/${c.po_id}/ack`), "Marked as confirmed") }
+    const confirm: Move = { label: "They confirmed it", run: say(() => api.post<PoDetail>(`/pos/${c.po_id}/ack`, {}), "Marked as confirmed") }
     const [first, ...rest] = vendorMoves(c, me, (code) => `Just making sure ${code} reached you. Could you confirm it, with a date?`, "Copy a nudge")
     return me.person.sees_costs ? [first!, confirm, ...rest] : [confirm, first!]
   },
@@ -79,8 +79,9 @@ const MOVES: Record<Card["kind"], (c: Card, me: Me) => Move[]> = {
   onboarding: (c) => [{ label: "Pick up where you left off", to: `/p/${c.project_id}` }],
   freight: (c) => {
     const decide = (freight_decision: "bill" | "absorb") => () => api.patch(`/items/${c.item_id}`, { freight_decision })
-    const more = c.was !== null && c.now !== null ? formatMoney(c.now - c.was) : "the difference"
-    return [{ label: `Bill ${more}`, run: say(decide("bill"), "It goes on the next invoice") }, { label: "Absorb it", run: say(decide("absorb"), "The studio has it covered") }]
+    const more = c.now! - c.was!
+    if (more < 0) return [{ label: `Give back ${formatMoney(-more)}`, run: say(decide("bill"), "It comes off the next invoice") }, { label: "Leave it", run: say(decide("absorb"), "Left as it was") }]
+    return [{ label: `Bill ${formatMoney(more)}`, run: say(decide("bill"), "It goes on the next invoice") }, { label: "Absorb it", run: say(decide("absorb"), "The studio has it covered") }]
   },
   hours_low: (c) => [{ label: "See the hours", to: `/p/${c.project_id}/time` }],
   over_budget: (c) => [{ label: "See the room", to: `/p/${c.project_id}` }],

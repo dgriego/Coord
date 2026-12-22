@@ -25,7 +25,7 @@ export default function DaybookScreen(_: { params: Record<string, string> }) {
     </header>
     {data && data.good_news.length > 0 && <GoodNews rows={data.good_news} />}
     {!data ? error ? <Empty title="The Daybook didn't open"><p>{error.message}</p></Empty> : <Ghost height={420} />
-      : projects?.length === 0 && data.cards.length === 0 ? <FirstDay /> : <Deck day={data} />}
+      : projects?.length === 0 && data.cards.length === 0 ? <div class="desk is-clear"><FirstDay /></div> : <Deck day={data} />}
   </div>
 }
 
