@@ -13,7 +13,7 @@ function Row({ r, change, photo }: { r: ScheduleRow; change: RowChange | undefin
     <div>
       {change && <p class="tag-change">{change.what}{change.reason && <span>{change.reason}</span>}</p>}
       <h3>{r.name}</h3>
-      <p class="tag-where"><b class="num">{r.qty}<span class="sr"> of them</span></b>{r.location}</p>
+      <p class="tag-where"><b class="num">Qty {r.qty}</b>{r.location}</p>
       {r.finish && <p>{r.finish}</p>}
       {r.spec && <p>{r.spec}</p>}
       {r.notes && <p class="tag-note">{r.notes}</p>}
