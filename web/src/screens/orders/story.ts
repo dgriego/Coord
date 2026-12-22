@@ -11,7 +11,7 @@ export function poStory(d: PoDetail, today: string): string {
     case "sent": return `Sent ${when(po.sent!, today)}. They haven't confirmed it yet.`
     case "acknowledged": return `They have it.${late ? on(po.eta, "It was due") : on(po.eta, "Expected")}`
     case "shipped": return `${d.shipments.length > 1 ? `Coming in ${plural(d.shipments.length, "shipment")}.` : "On its way."}${late ? on(po.eta, "It was due") : on(po.eta, "Due")}`
-    case "received": return "Everything is here."
+    case "received": return po.flag === "Damaged" ? "It's all here, but not all in one piece. Ask them for a replacement." : "Everything is here."
     case "cancelled": return "Cancelled. Its pieces are back in “To order”."
   }
 }

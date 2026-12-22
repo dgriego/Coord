@@ -61,7 +61,7 @@ export default function ProjectTab({ hub }: { hub: Hub }) {
   if (!data) return <Ghost height={220} />
   const nothing = data.length === 0 && groups(hub.items).length === 0
   if (nothing) return <Empty title="Nothing to order yet"><p>Once the client has paid for a proposal, its pieces show up here, already sorted by vendor.</p></Empty>
-  const drafts = data.filter((p) => p.status === "draft"), done = data.filter((p) => p.status === "received" || p.status === "cancelled"), open = data.filter((p) => !drafts.includes(p) && !done.includes(p))
+  const drafts = data.filter((p) => p.status === "draft"), done = data.filter((p) => (p.status === "received" && !p.flag) || p.status === "cancelled"), open = data.filter((p) => !drafts.includes(p) && !done.includes(p))
   const list = (title: string, rows: Po[]) => rows.length > 0 && <section class="doc-group"><h3>{title}</h3><div class="card doc-list">{rows.map((p) => <OrderRow key={p.id} po={p} />)}</div></section>
   return <div class="doc-stack">
     <ReadyToOrder hub={hub} />

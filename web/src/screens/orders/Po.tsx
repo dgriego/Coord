@@ -12,7 +12,8 @@ import { ShareDialog } from "../billing/ShareDialog.tsx"
 import { Confirmation } from "./Confirmation.tsx"
 import { Cuttings } from "./Cutting.tsx"
 import { Lines } from "./Lines.tsx"
-import { ReceiveDialog } from "./Receive.tsx"
+import { Damages } from "./Damage.tsx"
+import { missing, ReceiveDialog } from "./Receive.tsx"
 import { Tracking } from "./Tracking.tsx"
 import { poSteps, poStory } from "./story.ts"
 import "../../styles/docs.css"
@@ -82,6 +83,7 @@ export default function PoPage({ params }: { params: Record<string, string> }) {
     {d.po.status !== "cancelled" && !draft && <ol class="po-steps" aria-label="Progress">{poSteps(d.po).map((s) => <li key={s.label} class={s.state} aria-current={s.state === "now" ? "step" : undefined}>{s.label}</li>)}</ol>}
     <div class={costs ? "po-grid" : "po-grid alone"}>
       <div class="po-main">
+        {hub && <Damages d={d} items={hub.items} />}
         {hub && <Cuttings d={d} items={hub.items} />}
         <Lines d={d} items={hub?.items ?? []} />
         {!draft && d.po.status !== "cancelled" && <Confirmation d={d} />}
@@ -91,6 +93,6 @@ export default function PoPage({ params }: { params: Record<string, string> }) {
       {costs && <aside class="po-paper"><PdfPages url={`/api/pos/${d.po.id}/pdf?${paper}`} label={`${d.po.code}, as the vendor sees it`} /></aside>}
     </div>
     {open === "share" && share && <ShareDialog title={`${d.po.code} is ready for ${d.po.vendor_name}`} url={share.url} subject={`${d.po.code} from ${me.studio.name}`} message={message(d, me.person.name)} onClose={() => { setOpen(null); setLink(null) }} />}
-    {open === "receive" && <ReceiveDialog d={d} items={hub?.items ?? []} onClose={() => setOpen(null)} />}
+    {open === "receive" && <ReceiveDialog parts={missing(d)} items={hub?.items ?? []} onClose={() => setOpen(null)} />}
   </div>
 }
