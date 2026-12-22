@@ -103,7 +103,7 @@ contracts must be added here before they are built.
 > These rules are new on this branch and **need Daniel's approval**. Where they differ from the
 > section above, that section describes the earlier decision.
 
-The billing style is one studio-wide setting. The first payment has whatever name the studio gives
+The billing style is one studio-wide setting (confirmed by Daniel 2026-12-22). The first payment has whatever name the studio gives
 it, can be waived per client, and is typed in when the client is brought on. The rate and budgeted
 hours are set later, once the project is active, so the payment is no longer calculated from them.
 

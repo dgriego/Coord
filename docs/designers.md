@@ -97,6 +97,7 @@ Daniel's decision, not ours to build quietly.
    *Change:* keep the studio setting as the default and let the owner pick another style before a
    project's first invoice. *Next to it:* let a prepaid project take a second payment, "top up",
    that adds hours. A flat fee and hourly time in one project can wait.
+   *Decided by Daniel, 2026-12-22:* billing stays one studio-wide setting.
 2. **Show the deadlines nobody warns you about. (Strong)** Held fabric and damage claims expire
    quietly, and both cost real money. This is the best shoulder-tap we could offer.
    *Change:* add "held until" to a cutting (suggest ten working days, let the studio edit it) and
