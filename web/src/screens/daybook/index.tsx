@@ -1,5 +1,5 @@
 import "../../styles/daybook.css"
-import { useEffect, useState } from "preact/hooks"
+import { useLayoutEffect, useState } from "preact/hooks"
 import { useData } from "../../api/data.ts"
 import type { Daybook, ProjectCard } from "../../api/types.ts"
 import { signedIn, team } from "../../me.ts"
@@ -61,7 +61,8 @@ const Ticks = ({ done, left }: { done: number; left: number }) => <div class="ti
 
 const press = (): void => document.querySelector<HTMLElement>(".focus-moves .primary")?.click()
 function useKeys({ step, snooze }: { step: (n: number) => void; snooze: () => void }): void {
-  useEffect(() => {
+  // In step with what's drawn, so a held key never works from the card before.
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.metaKey || e.ctrlKey || e.altKey || !(e.target instanceof Element) || e.target.closest("input, textarea, select, dialog, [popover]")) return
       const act = { j: () => step(1), ArrowDown: () => step(1), k: () => step(-1), ArrowUp: () => step(-1), s: snooze, Enter: press }[e.key]
