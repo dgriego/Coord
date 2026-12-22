@@ -1,9 +1,11 @@
 //! Photos and documents. Checked by content, not by name, and kept inside the studio's folder.
+//! A photo loses where and when it was taken before it's stored.
 use crate::access::{Actor, Api, Guest, Who};
 use crate::app::Ctx;
 use crate::check;
 use crate::db::{Db, new_id, now};
 use crate::error::{Fail, Res};
+use crate::photo;
 use axum::Json;
 use axum::body::{Body, Bytes};
 use axum::extract::{Path, Query, State};
@@ -30,6 +32,7 @@ async fn upload(State(ctx): State<Ctx>, actor: Actor, Query(q): Query<Named>, bo
 
 pub async fn store(ctx: &Ctx, db: &Db, studio: &Id, name: &str, body: Bytes, private: bool) -> Res<FileInfo> {
     let mime = kind(&body).ok_or_else(|| Fail::field("file", "Coord takes photos (JPEG, PNG, WebP, GIF) and PDFs."))?;
+    let body = photo::without_details(mime, body);
     let info = FileInfo { id: new_id(), name: check::text("name", name, 200)?, mime: mime.into(), size: i64::try_from(body.len()).unwrap_or(i64::MAX) };
     tokio::fs::write(ctx.file_path(studio, &info.id), body).await.map_err(|e| Fail::internal("file write", e.kind()))?;
     let row = info.clone();

@@ -7,6 +7,7 @@ use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use tokio::sync::Semaphore;
 
 pub type Ctx = Arc<App>;
 
@@ -17,17 +18,23 @@ pub struct App {
     secret: String,
     /// Where people reach Coord. Used in links to copy.
     pub public_url: String,
+    /// Checking a password takes 19 MB on purpose, and a PDF can take more. Without a queue, a few
+    /// hundred strangers signing in at once would use up the machine.
+    pub passwords: Semaphore,
+    pub printing: Semaphore,
 }
 
 impl App {
     pub fn open(dir: PathBuf, public_url: String, secret: Option<String>) -> Res<Ctx> {
-        std::fs::create_dir_all(dir.join("studios")).map_err(|e| Fail::internal("data folder", e.kind()))?;
+        std::fs::create_dir_all(dir.join("studios")).and_then(|()| only_ours(&dir)).map_err(|e| Fail::internal("data folder", e.kind()))?;
         let secret = match secret {
             Some(s) => s,
             None => local_secret(&dir)?,
         };
         let control = Db::control(&dir.join("control.db"))?;
-        Ok(Arc::new(Self { control, studios: Mutex::default(), dir, secret, public_url: public_url.trim_end_matches('/').to_owned() }))
+        Ok(Arc::new(Self {
+            control, studios: Mutex::default(), dir, secret, public_url: public_url.trim_end_matches('/').to_owned(), passwords: Semaphore::new(4), printing: Semaphore::new(2),
+        }))
     }
 
     pub fn secure(&self) -> bool {
@@ -68,6 +75,12 @@ impl App {
         mac.update(link_id.as_bytes());
         hex(&mac.finalize().into_bytes())
     }
+}
+
+/// Nobody else with an account on this machine can look inside.
+fn only_ours(dir: &std::path::Path) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))
 }
 
 /// On a laptop the secret is a file only its owner can read. In production set COORD_SECRET.

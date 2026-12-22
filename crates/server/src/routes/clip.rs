@@ -3,14 +3,14 @@
 use crate::access::{Actor, Api, Body, Who};
 use crate::app::Ctx;
 use crate::error::{Fail, Res};
+use crate::photo::open;
 use crate::routes::fetch::{self, Refused};
 use crate::routes::files;
 use crate::routes::product::{self, Product};
 use axum::Json;
 use axum::extract::State;
 use coord_core::types::*;
-use image::{DynamicImage, ImageReader, Limits};
-use std::io::Cursor;
+use image::DynamicImage;
 use url::Url;
 
 pub fn routes(api: Api) -> Api {
@@ -61,17 +61,6 @@ async fn picture(at: Url) -> Result<(Vec<u8>, String), Refused> {
     }).await.map_err(|_| Refused)?
 }
 
-/// A small file can claim to be a huge picture, so size and memory are capped before it's opened.
-fn open(bytes: &[u8]) -> Option<DynamicImage> {
-    let mut limits = Limits::default();
-    limits.max_image_width = Some(10_000);
-    limits.max_image_height = Some(10_000);
-    limits.max_alloc = Some(128 * 1024 * 1024);
-    let mut reader = ImageReader::new(Cursor::new(bytes)).with_guessed_format().ok()?;
-    reader.limits(limits);
-    reader.decode().ok()
-}
-
 /// The most common color, leaving out the white and clear background product photos have.
 fn main_color(picture: &DynamicImage) -> String {
     let small = picture.thumbnail(48, 48).to_rgba8();
@@ -93,6 +82,7 @@ fn main_color(picture: &DynamicImage) -> String {
 mod tests {
     use super::*;
     use image::{ImageFormat, Rgb, RgbImage};
+    use std::io::Cursor;
 
     #[test]
     fn the_main_color_is_the_products_not_the_backgrounds() {

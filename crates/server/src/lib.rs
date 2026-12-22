@@ -7,6 +7,7 @@ pub mod demo;
 pub mod error;
 pub mod links;
 pub mod model;
+mod photo;
 pub mod routes;
 mod web;
 
@@ -26,8 +27,11 @@ pub fn api(ctx: &Ctx) -> Api {
 
 pub fn router(ctx: Ctx) -> Router {
     let api = api(&ctx).router.fallback(web::serve).layer(from_fn(log)).layer(CompressionLayer::new());
-    [("x-content-type-options", "nosniff"), ("referrer-policy", "no-referrer"), ("x-robots-tag", "noindex")]
-        .into_iter()
+    let secure = ctx.secure();
+    let headers = [("x-content-type-options", "nosniff"), ("referrer-policy", "no-referrer"), ("x-robots-tag", "noindex"), ("cache-control", "no-store")];
+    // Once a browser has seen the secure address it never tries the plain one.
+    let https = secure.then_some(("strict-transport-security", "max-age=31536000"));
+    headers.into_iter().chain(https)
         .fold(api, |r, (k, v)| r.layer(SetResponseHeaderLayer::if_not_present(HeaderName::from_static(k), HeaderValue::from_static(v))))
         .with_state(ctx)
 }

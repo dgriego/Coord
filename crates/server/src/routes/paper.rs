@@ -81,6 +81,7 @@ async fn print(ctx: &Ctx, db: &Db, studio: &Id, gather: impl FnOnce(&Connection)
     let sheet = db.read(gather).await?;
     let paths: Vec<_> = sheet.pictures.iter().map(|id| (id.clone(), ctx.file_path(studio, id))).collect();
     let print = sheet.print;
+    let _turn = ctx.printing.acquire().await;
     let pdf = tokio::task::spawn_blocking(move || {
         let pictures = paths.into_iter().filter_map(|(id, path)| Some((id, small(&std::fs::read(path).ok()?)?))).collect();
         print(pictures)
@@ -93,7 +94,7 @@ async fn print(ctx: &Ctx, db: &Db, studio: &Id, gather: impl FnOnce(&Connection)
 
 /// A picture that can't be read is left out, and the item's color stands in for it.
 fn small(bytes: &[u8]) -> Option<Vec<u8>> {
-    let picture = image::load_from_memory(bytes).ok()?.thumbnail(PICTURE, PICTURE).to_rgb8();
+    let picture = crate::photo::open(bytes)?.thumbnail(PICTURE, PICTURE).to_rgb8();
     let mut out = std::io::Cursor::new(vec![]);
     picture.write_to(&mut out, image::ImageFormat::Jpeg).ok()?;
     Some(out.into_inner())
