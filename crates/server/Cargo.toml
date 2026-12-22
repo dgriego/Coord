@@ -28,6 +28,7 @@ bytes = "1"
 
 [dev-dependencies]
 tempfile = "3"
+proptest = "1"
 http-body-util = "0.1"
 
 [lib]
