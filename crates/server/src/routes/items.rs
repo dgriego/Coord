@@ -51,6 +51,7 @@ impl Fields {
     }
 
     fn save(self, c: &Transaction, id: &Id) -> Res<()> {
+        self.refuse_agreed(c, id)?;
         if let Some(Some(kind)) = &self.type_id {
             c.prepare_cached("SELECT 1 FROM item_types WHERE id = ?")?.query_row([kind], |_| Ok(())).optional()?.ok_or_else(|| Fail::field("type_id", "Pick a type from the list."))?;
         }
@@ -66,6 +67,20 @@ impl Fields {
             ":image": self.image.flatten(), ":url": self.source_url, ":notes": self.notes, ":specs": self.specs, ":pricing_set": self.pricing.is_some(), ":markup": markup, ":fixed": fixed,
             ":freight": self.freight, ":id": id,
         })?;
+        Ok(())
+    }
+
+    /// The client signed for this many at this price. Costs can still move, and so does what the studio makes.
+    fn refuse_agreed(&self, c: &Transaction, id: &Id) -> Res<()> {
+        if self.pricing.is_none() && self.freight.is_none() && self.qty.is_none() {
+            return Ok(());
+        }
+        let (agreed, qty, freight, pricing): (bool, u32, i64, (Option<i64>, Option<i64>)) = c.prepare_cached("SELECT agreed_price IS NOT NULL, qty, freight, markup, fixed_price FROM items WHERE id = ?")?
+            .query_row([id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, (r.get(3)?, r.get(4)?))))?;
+        let same = self.qty.is_none_or(|v| v == qty) && self.freight.is_none_or(|v| v == freight) && self.pricing.is_none_or(|v| v == pricing);
+        if agreed && !same {
+            return Err(Fail::conflict("The client signed for this quantity, price and freight. To change them, open the proposal and choose Make changes."));
+        }
         Ok(())
     }
 }

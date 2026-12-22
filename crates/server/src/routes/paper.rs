@@ -44,16 +44,17 @@ async fn schedule(State(ctx): State<Ctx>, actor: Actor, Path(id): Path<Id>, Quer
     print(&ctx, &actor.db, &actor.studio_id, move |c| schedule_sheet(c, &id, q.rev)).await
 }
 
-/// Only documents that belong to the link, and only once they were sent.
+/// Only documents that belong to the link, and only once they were sent. A vendor's one order is `po`
+/// and a client's signed agreement is `contract`, since neither page needs to know their ids.
 async fn public(State(ctx): State<Ctx>, guest: Guest, Path((_, id)): Path<(Id, Id)>) -> Res<Response> {
     let (audience, target) = (guest.audience, guest.target_id.clone());
-    if audience == LinkAudience::Client && id == target {
+    if audience == LinkAudience::Client && id == "contract" {
         return contract(&ctx, &guest).await;
     }
     print(&ctx, &guest.db, &guest.studio_id, move |c| match audience {
         LinkAudience::Vendor => {
-            c.prepare_cached("SELECT 1 FROM pos WHERE id = ? AND id = ? AND status <> 'draft'")?.query_row((&id, &target), |_| Ok(()))?;
-            order_sheet(c, &id)
+            c.prepare_cached("SELECT 1 FROM pos WHERE id = ? AND status <> 'draft' AND ? = 'po'")?.query_row((&target, &id), |_| Ok(()))?;
+            order_sheet(c, &target)
         }
         LinkAudience::Trade => {
             c.prepare_cached("SELECT 1 FROM schedules s JOIN revisions v ON v.schedule_id = s.id WHERE s.id = ? AND s.project_id = ? LIMIT 1")?.query_row((&id, &target), |_| Ok(()))?;
@@ -70,7 +71,6 @@ async fn public(State(ctx): State<Ctx>, guest: Guest, Path((_, id)): Path<(Id, I
     }).await
 }
 
-/// The project's own id stands for its signed contract.
 async fn contract(ctx: &Ctx, guest: &Guest) -> Res<Response> {
     let file = signed::file(ctx, &guest.db, &guest.studio_id, &guest.target_id).await?.ok_or_else(Fail::not_found)?;
     let bytes = tokio::fs::read(ctx.file_path(&guest.studio_id, &file)).await.map_err(|e| Fail::internal("file read", e.kind()))?;
@@ -142,7 +142,7 @@ fn proposal_sheet(c: &Connection, p: Proposal) -> Res<Sheet> {
         id: l.id, room: l.room, name: l.name, detail: l.detail, qty: l.qty, color: l.color, image: l.image, price: l.price, freight: l.freight, decision: l.decision, comment: String::new(),
     }).collect();
     let pictures = lines.iter().filter_map(|l| l.image.clone()).collect();
-    let p = PortalProposal { id: p.id, version: p.version, status: p.status, note: p.note, lines, subtotal: p.subtotal, freight: p.freight, tax: p.tax, total: p.total, signed: p.signed, signed_by: p.signed_by };
+    let p = PortalProposal { id: p.id, version: p.version, status: p.status, note: p.note, lines, subtotal: p.subtotal, freight: p.freight, tax: p.tax, total: p.total, received: p.received, signed: p.signed, signed_by: p.signed_by };
     Ok(Sheet { name, pictures, print: Box::new(move |pictures| coord_paper::proposal(&head, &to, &day, &signed_day, &p, pictures)) })
 }
 

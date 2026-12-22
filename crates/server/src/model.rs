@@ -39,7 +39,7 @@ pub fn items(c: &Connection, pick: Pick, view: View) -> Res<Vec<Item>> {
     let params = named_params! { ":project": project, ":ids": ids };
     let mut parts: HashMap<Id, Vec<Part>> = HashMap::new();
     let mut q = c.prepare_cached(&format!(
-        "SELECT k.*, v.name AS vendor_name, p.code AS po_code, p.status AS po_status, b.stage,
+        "SELECT k.*, v.name AS vendor_name, CASE p.status WHEN 'draft' THEN 'Draft' ELSE p.code END AS po_code, p.status AS po_status, b.stage,
            COALESCE((SELECT MAX(s.eta) FROM shipments s WHERE s.po_id = k.po_id AND s.eta IS NOT NULL), p.eta) AS eta
          FROM components k JOIN items i ON i.id = k.item_id
          LEFT JOIN vendors v ON v.id = k.vendor_id LEFT JOIN pos p ON p.id = k.po_id
@@ -86,7 +86,9 @@ fn item(r: &Row, parts: Vec<Part>, view: View) -> rusqlite::Result<Item> {
         None => Pricing::Fixed { price: Cents(r.get("fixed_price")?) },
     };
     let cost: Cents = parts.iter().map(|p| times(p.cost, p.c.qty)).sum();
+    let agreed: Option<i64> = r.get("agreed_price")?;
     let price = match pricing {
+        _ if agreed.is_some() => Cents(agreed.unwrap_or_default()),
         Pricing::Markup { markup } => parts.iter().map(|p| times(mark_up(p.cost, markup), p.c.qty)).sum(),
         Pricing::Fixed { price } => price,
     };
@@ -101,7 +103,7 @@ fn item(r: &Row, parts: Vec<Part>, view: View) -> rusqlite::Result<Item> {
         id: r.get("id")?, project_id: r.get("project_id")?, room_id: r.get("room_id")?, name: r.get("name")?, type_id: r.get("type_id")?,
         qty: r.get("qty")?, color: r.get("color")?, image: r.get("image")?, source_url: r.get("source_url")?, notes: r.get("notes")?,
         specs: serde_json::from_str(&specs).unwrap_or_default(), components,
-        costs: show.then_some(CostView { cost, margin: price - cost, pricing }), price,
+        costs: show.then_some(CostView { cost, margin: price - cost, pricing }), price, agreed: agreed.is_some(),
         freight: Cents(r.get("freight")?), freight_actual: r.get::<_, Option<i64>>("freight_actual")?.map(Cents), freight_decision: maybe_word(r, "freight_decision")?,
         client, client_note: r.get("client_note")?, journey, flag, position: r.get("position")?,
     })

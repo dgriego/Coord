@@ -18,6 +18,7 @@ use std::collections::HashMap;
 pub fn routes(api: Api) -> Api {
     let api = api.get("/api/projects/{id}/invoices", Who::Costs, index)
         .post("/api/projects/{id}/invoices", Who::Costs, add)
+        .get("/api/invoices/{id}", Who::Costs, show)
         .delete("/api/invoices/{id}", Who::Costs, remove)
         .post("/api/invoices/{id}/send", Who::Costs, send_it)
         .post("/api/invoices/{id}/payments", Who::Costs, pay_it);
@@ -30,6 +31,10 @@ async fn index(actor: Actor, Path(project): Path<Id>) -> Res<Json<Vec<Invoice>>>
 
 async fn add(actor: Actor, Path(project): Path<Id>, Body(b): Body<InvoiceIn>) -> Res<Json<Invoice>> {
     Ok(Json(actor.db.write(move |c| load(c, &draft(c, &project, b.is_final)?)).await?))
+}
+
+async fn show(actor: Actor, Path(id): Path<Id>) -> Res<Json<Invoice>> {
+    Ok(Json(actor.db.read(move |c| load(c, &id)).await?))
 }
 
 async fn remove(actor: Actor, Path(id): Path<Id>) -> Res<StatusCode> {

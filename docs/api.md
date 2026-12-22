@@ -61,6 +61,7 @@ reply; no arrow means 204. M = any member, C = sees costs, O = owner.
 | GET POST | /projects/{id}/proposals | M → Proposal[] / Proposal |
 | GET PATCH DELETE | /proposals/{id} | M → Proposal. Change or delete drafts only |
 | POST | /proposals/{id}/send | M → `{proposal, link}`. Freezes the lines, items become proposed. Any other sent, unsigned proposal with the same items is replaced |
+| POST | /proposals/{id}/revise | M → Proposal (a new draft with the same items). Ends a signed agreement unless money came in or an item was cleared |
 | POST | /proposals/{id}/payments PaymentIn | C → Proposal. Fully paid clears its approved items to order |
 | DELETE | /payments/{id} | C. Refused for a proposal whose items are on a PO, and for the first payment once hours were invoiced |
 
@@ -85,7 +86,7 @@ reply; no arrow means 204. M = any member, C = sees costs, O = owner.
 | | | |
 |-|-|-|
 | GET POST | /projects/{id}/schedules | M → Schedule[] / Schedule |
-| PATCH DELETE | /schedules/{id} | M → Schedule |
+| GET PATCH DELETE | /schedules/{id} | M → Schedule |
 | POST | /schedules/{id}/rows ScheduleRowIn | M → Schedule. Suggests the next free tag |
 | PATCH DELETE | /schedule-rows/{id} | M → Schedule |
 | POST | /schedules/{id}/issue IssueIn | M → Schedule |
@@ -94,7 +95,7 @@ reply; no arrow means 204. M = any member, C = sees costs, O = owner.
 | | | |
 |-|-|-|
 | GET POST | /projects/{id}/invoices | C → Invoice[] / Invoice (draft) |
-| DELETE | /invoices/{id} | C. Drafts only; releases what it gathered |
+| GET DELETE | /invoices/{id} | C → Invoice. Deletes drafts only; releases what it gathered |
 | POST | /invoices/{id}/send | C → `{invoice, link}` |
 | POST | /invoices/{id}/payments PaymentIn | C → Invoice |
 | GET POST | /projects/{id}/milestones | C → Milestone[] |
@@ -129,4 +130,4 @@ reply; no arrow means 204. M = any member, C = sees costs, O = owner.
 | POST | /po/file?name= | vendor, body is the file → VendorPo. The acknowledgment |
 | POST | /po/cutting/{component}?name=&lot= | vendor, body is a photo → VendorPo. Goes to the Daybook |
 | GET | /schedules | trade → TradeHome |
-| GET | /pdf/{po \| proposal or invoice or schedule id} | the link's own documents |
+| GET | /pdf/{po, contract, or a proposal, invoice or schedule id} | the link's own documents |

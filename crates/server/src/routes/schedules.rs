@@ -18,6 +18,7 @@ pub use crate::routes::revisions::issue;
 pub fn routes(api: Api) -> Api {
     api.get("/api/projects/{id}/schedules", Who::Member, index)
         .post("/api/projects/{id}/schedules", Who::Member, add)
+        .get("/api/schedules/{id}", Who::Member, show)
         .patch("/api/schedules/{id}", Who::Member, edit)
         .delete("/api/schedules/{id}", Who::Member, delete)
         .post("/api/schedules/{id}/rows", Who::Member, row_add)
@@ -33,6 +34,10 @@ async fn index(actor: Actor, Path(project): Path<Id>) -> Res<Json<Vec<Schedule>>
         load_all(c, &ids)
     }).await?;
     Ok(Json(out))
+}
+
+async fn show(actor: Actor, Path(id): Path<Id>) -> Res<Json<Schedule>> {
+    Ok(Json(actor.db.read(move |c| load(c, &id)).await?))
 }
 
 async fn add(actor: Actor, Path(project): Path<Id>, Body(b): Body<ScheduleIn>) -> Res<Json<Schedule>> {

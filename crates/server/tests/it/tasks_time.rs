@@ -33,6 +33,8 @@ async fn time_rounds_up_per_entry_and_keeps_its_rounding() {
     assert_eq!(time(&sam, &id).await.0.billable, Secs(HOUR + 1800), "past hours never shift");
     let same: TimeEntry = sam.patch(&format!("/api/time/{}", first.id), json!({"task": "Plans", "time": 52 * 60})).await.ok();
     assert_eq!((same.task.as_str(), same.billed), ("Plans", Secs(HOUR)));
+    let longer: TimeEntry = sam.patch(&format!("/api/time/{}", first.id), json!({"time": 62 * 60})).await.ok();
+    assert_eq!(longer.billed, Secs(HOUR + 900), "a correction rounds by the increment it was logged with");
     assert_eq!(sam.post(&at, time_in(61, true)).await.ok::<TimeEntry>().billed, Secs(2 * HOUR));
 }
 

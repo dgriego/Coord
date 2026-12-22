@@ -59,7 +59,7 @@ fn proposals(c: &Connection, project: &Id) -> Res<Vec<PortalProposal>> {
         let lines = p.lines.into_iter().map(|l| PortalProposalLine {
             id: l.id, room: l.room, name: l.name, detail: l.detail, qty: l.qty, color: l.color, image: l.image, price: l.price, freight: l.freight, decision: l.decision, comment: l.comment,
         }).collect();
-        PortalProposal { id: p.id, version: p.version, status: p.status, note: p.note, lines, subtotal: sum.subtotal, freight: sum.freight, tax: sum.tax, total: sum.total, signed: p.signed, signed_by: p.signed_by }
+        PortalProposal { id: p.id, version: p.version, status: p.status, note: p.note, lines, subtotal: sum.subtotal, freight: sum.freight, tax: sum.tax, total: sum.total, received: p.received, signed: p.signed, signed_by: p.signed_by }
     }).collect())
 }
 
@@ -96,11 +96,14 @@ fn invoices(c: &Connection, project: &Id) -> Res<Vec<PortalInvoice>> {
         let (invoice, line) = found?;
         lines.entry(invoice).or_default().push(line);
     }
-    let mut q = c.prepare_cached("SELECT * FROM invoices WHERE project_id = ? AND status IN ('sent', 'paid') ORDER BY number DESC")?;
+    let mut q = c.prepare_cached(
+        "SELECT v.*, (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE target_id = v.id) AS received
+         FROM invoices v WHERE project_id = ? AND status IN ('sent', 'paid') ORDER BY number DESC",
+    )?;
     let rows = q.query_map([project], |r| {
         let id: Id = r.get("id")?;
         let lines = lines.remove(&id).unwrap_or_default();
-        Ok(PortalInvoice { id, number: r.get("number")?, status: word(r, "status")?, total: lines.iter().map(|l| l.amount).sum(), lines, sent: r.get::<_, Option<i64>>("sent")?.map(At) })
+        Ok(PortalInvoice { id, number: r.get("number")?, status: word(r, "status")?, total: lines.iter().map(|l| l.amount).sum(), received: Cents(r.get("received")?), lines, sent: r.get::<_, Option<i64>>("sent")?.map(At) })
     })?;
     Ok(rows.collect::<Result<_, _>>()?)
 }

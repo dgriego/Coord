@@ -19,7 +19,7 @@ const post = (project: Id, room_id: Id, name: string, more: Partial<Pick<Item, "
   api.post<Item>(`/projects/${project}/items`, { room_id, name, components, ...more })
 
 export async function addNamed(project: Id, room: Id, name: string): Promise<void> {
-  const shown: Item = { id: `new-${Date.now()}`, project_id: project, room_id: room, name, type_id: null, qty: 1, color: "#d9d3c7", image: null, source_url: "", notes: "", specs: {}, components: [], costs: null, price: 0, freight: 0, freight_actual: null, freight_decision: null, client: "none", client_note: "", journey: "specified", flag: null, position: 0 }
+  const shown: Item = { id: `new-${Date.now()}`, project_id: project, room_id: room, name, type_id: null, qty: 1, color: "#d9d3c7", image: null, source_url: "", notes: "", specs: {}, components: [], costs: null, price: 0, agreed: false, freight: 0, freight_actual: null, freight_decision: null, client: "none", client_note: "", journey: "specified", flag: null, position: 0 }
   patchHub(project, (h) => ({ ...h, items: [...h.items, shown] }))
   await save(() => post(project, room, name))
 }

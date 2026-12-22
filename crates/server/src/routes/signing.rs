@@ -4,7 +4,7 @@ use crate::db::{list, now};
 use crate::error::{Fail, Res};
 use crate::model::{By, clear_to_order, log};
 use crate::routes::payments::record;
-use crate::routes::proposals::load;
+use crate::routes::proposals::{create, load};
 use coord_core::types::*;
 use rusqlite::{Connection, OptionalExtension, Transaction};
 
@@ -119,11 +119,39 @@ pub fn sign(c: &Transaction, project: &Id, id: &Id, b: &SignIn) -> Res<()> {
     }
     c.execute("UPDATE proposals SET status = 'signed', signed = ?, signed_by = ? WHERE id = ?", (now().0, name, id))?;
     c.execute(
-        "UPDATE items SET client = l.decision, client_note = l.comment FROM proposal_lines l WHERE l.item_id = items.id AND l.proposal_id = ?",
+        "UPDATE items SET client = l.decision, client_note = l.comment, qty = l.qty, freight = l.freight,
+           agreed_price = CASE l.decision WHEN 'approved' THEN l.price END FROM proposal_lines l WHERE l.item_id = items.id AND l.proposal_id = ?",
         [id],
     )?;
     log(c, Some(project), By::Outside(&client_name(c, project)?), &format!("signed proposal {}", p.version), target(id), true)?;
     settle(c, id)
+}
+
+/// A new draft with the same items, for a proposal the client already has. If they signed, that agreement
+/// ends here and its prices can move again. Not once money came in or something was cleared to order.
+pub fn revise(c: &Transaction, id: &Id, by: By) -> Res<Id> {
+    let p = load(c, id)?;
+    match p.status {
+        ProposalStatus::Sent => {}
+        ProposalStatus::Signed if p.received > Cents(0) => return Err(Fail::conflict("The client has already paid part of this. Remove that payment first, or make a new proposal for what's different.")),
+        ProposalStatus::Signed => withdraw(c, &p, by)?,
+        ProposalStatus::Draft => return Err(Fail::conflict("This is still a draft, so you can change it as it is.")),
+        ProposalStatus::Paid => return Err(Fail::conflict("The client has paid for this. Make a new proposal for what's different.")),
+        ProposalStatus::Replaced => return Err(Fail::conflict("There's already a newer version of this.")),
+    }
+    let item_ids = p.lines.into_iter().filter_map(|l| l.item_id).collect();
+    create(c, &p.project_id, ProposalIn { item_ids, note: Some(p.note) })
+}
+
+fn withdraw(c: &Transaction, p: &Proposal, by: By) -> Res<()> {
+    let items: Vec<Id> = p.lines.iter().filter_map(|l| l.item_id.clone()).collect();
+    let cleared: Option<String> = c.query_row("SELECT name FROM items WHERE cleared IS NOT NULL AND id IN rarray(?) LIMIT 1", [list(&items)], |r| r.get(0)).optional()?;
+    if let Some(name) = cleared {
+        return Err(Fail::conflict(format!("{name} is already cleared to order, so this has to stand. Make a new proposal for what's different.")));
+    }
+    c.execute("UPDATE proposals SET status = 'replaced' WHERE id = ?", [&p.id])?;
+    c.execute("UPDATE items SET client = 'none', client_note = '', agreed_price = NULL WHERE id IN rarray(?)", [list(&items)])?;
+    log(c, Some(&p.project_id), by, &format!("took back proposal {} to change it", p.version), target(&p.id), false)
 }
 
 /// Records money for a signed proposal.

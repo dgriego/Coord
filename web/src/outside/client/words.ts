@@ -12,6 +12,7 @@ export function headline(h: PortalHome): string {
   const waiting = h.proposals.filter((p) => p.status === "sent").reduce((n, p) => n + p.lines.length, 0)
   if (waiting > 0) return `${countWord(waiting)} ${waiting === 1 ? "piece is" : "pieces are"} waiting for your yes.`
   if (h.proposals.some((p) => p.status === "signed" && p.total > 0)) return "Lovely choices. Here's how to get them on order."
+  if (h.invoices.some((v) => v.status === "sent")) return "There's an invoice to look at."
   if (h.items.length > 0 && h.items.every((i) => i.step === "installed")) return "Everything is home. Enjoy it."
   return h.install_date ? `Nothing needs you right now. Install day is ${longDay(h.install_date)}.` : "Nothing needs you right now."
 }

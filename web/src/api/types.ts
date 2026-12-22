@@ -200,7 +200,11 @@ specs: Record<string, string>, components: Array<Component>, costs: CostView | n
 /**
  * What the client pays before freight and tax.
  */
-price: Cents, freight: Cents, freight_actual: Cents | null, freight_decision: FreightDecision | null, client: ClientState, 
+price: Cents, 
+/**
+ * The client signed for this price and freight, so neither moves, whatever it ends up costing.
+ */
+agreed: boolean, freight: Cents, freight_actual: Cents | null, freight_decision: FreightDecision | null, client: ClientState, 
 /**
  * The client's own words when they approved or declined.
  */
@@ -385,9 +389,9 @@ export type PortalHome = { studio: PortalStudio, project_name: string, client_na
 export type PortalItem = { name: string, room: string, qty: number, color: string, image: string | null, step: PortalStep, eta: string | null, };
 export type PortalStep = "choosing" | "approved" | "ordered" | "making" | "on_its_way" | "arrived" | "installed";
 export type PortalContract = { file: string, fields: Array<ContractField>, values: Record<string, string>, signed: At | null, signed_by: string, upfront_name: string, upfront: Cents, upfront_paid: boolean, };
-export type PortalProposal = { id: string, version: number, status: ProposalStatus, note: string, lines: Array<PortalProposalLine>, subtotal: Cents, freight: Cents, tax: Cents, total: Cents, signed: At | null, signed_by: string, };
+export type PortalProposal = { id: string, version: number, status: ProposalStatus, note: string, lines: Array<PortalProposalLine>, subtotal: Cents, freight: Cents, tax: Cents, total: Cents, received: Cents, signed: At | null, signed_by: string, };
 export type PortalProposalLine = { id: string, room: string, name: string, detail: string, qty: number, color: string, image: string | null, price: Cents, freight: Cents, decision: Decision, comment: string, };
-export type PortalInvoice = { id: string, number: number, status: InvoiceStatus, lines: Array<InvoiceLine>, total: Cents, sent: At | null, };
+export type PortalInvoice = { id: string, number: number, status: InvoiceStatus, lines: Array<InvoiceLine>, total: Cents, received: Cents, sent: At | null, };
 export type LineDecisionIn = { decision: Decision, comment?: string, };
 export type SignIn = { name: string, };
 export type VendorPo = { studio: string, code: string, status: PoStatus, ship_to: string, notes: string, lines: Array<VendorPoLine>, total: Cents, vendor_ref: string, eta: string | null, shipments: Array<Shipment>, };

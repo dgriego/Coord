@@ -26,8 +26,8 @@ wire! {
         pub upfront_name: String, pub upfront: Cents, pub upfront_paid: bool }
     pub struct PortalProposalLine { pub id: Id, pub room: String, pub name: String, pub detail: String, pub qty: u32, pub color: String, pub image: Option<Id>, pub price: Cents, pub freight: Cents, pub decision: Decision, pub comment: String }
     /// Totals cover the approved lines, so they move as the client decides.
-    pub struct PortalProposal { pub id: Id, pub version: u32, pub status: ProposalStatus, pub note: String, pub lines: Vec<PortalProposalLine>, pub subtotal: Cents, pub freight: Cents, pub tax: Cents, pub total: Cents, pub signed: Option<At>, pub signed_by: String }
-    pub struct PortalInvoice { pub id: Id, pub number: u32, pub status: InvoiceStatus, pub lines: Vec<InvoiceLine>, pub total: Cents, pub sent: Option<At> }
+    pub struct PortalProposal { pub id: Id, pub version: u32, pub status: ProposalStatus, pub note: String, pub lines: Vec<PortalProposalLine>, pub subtotal: Cents, pub freight: Cents, pub tax: Cents, pub total: Cents, pub received: Cents, pub signed: Option<At>, pub signed_by: String }
+    pub struct PortalInvoice { pub id: Id, pub number: u32, pub status: InvoiceStatus, pub lines: Vec<InvoiceLine>, pub total: Cents, pub received: Cents, pub sent: Option<At> }
     #[ts(optional_fields)]
     pub struct LineDecisionIn { pub decision: Decision, pub comment: Option<String> }
     /// Typing a name is the signature.

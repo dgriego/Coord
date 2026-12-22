@@ -2,6 +2,7 @@
 import { api } from "../../api/client.ts"
 import { patchData, refresh, useData } from "../../api/data.ts"
 import type { PortalHome, PortalProposal } from "../../api/types.ts"
+import { cents } from "../../money/index.ts"
 import { attempt, toast } from "../../ui/index.tsx"
 import { Off } from "../Off.tsx"
 import { ContractStep } from "./ContractStep.tsx"
@@ -29,9 +30,9 @@ export default function ClientPage({ link }: { link: string }) {
     {unsigned && <ContractStep home={home} contract={contract} file={file} sign={async (name) => { show(await api.post<PortalHome>(`${base}/contract/sign`, { name })); toast("Signed. Thank you."); scrollTo({ top: 0, behavior: "smooth" }) }} />}
     {contract?.signed && !contract.upfront_paid && contract.upfront > 0 && <Pay title={`Your ${contract.upfront_name.toLowerCase()}`} amount={contract.upfront} how={studio.pay_instructions} after={`Once it arrives, ${studio.name} gets started.`} />}
     {!unsigned && review.map((p) => <ProposalSheet key={p.id} p={p} studio={studio.name} file={file} decide={answer(p)} sign={async (name) => { show(await api.post<PortalHome>(`${base}/proposals/${p.id}/sign`, { name })); toast("Signed. Thank you."); scrollTo({ top: 0, behavior: "smooth" }) }} />)}
-    {toPay.map((p) => p.total > 0 && <Pay key={p.id} title={p.lines.length === 1 ? p.lines[0]!.name : `The pieces you approved`} amount={p.total} how={studio.pay_instructions} after="We place the orders as soon as it arrives." pdf={`/api${base}/pdf/${p.id}`} />)}
+    {toPay.map((p) => p.total > 0 && <Pay key={p.id} title={p.lines.length === 1 ? p.lines[0]!.name : `The pieces you approved`} amount={cents(p.total - p.received)} received={p.received} how={studio.pay_instructions} after="We place the orders as soon as it arrives." pdf={`/api${base}/pdf/${p.id}`} />)}
     <Invoices home={home} pdf={(id) => `/api${base}/pdf/${id}`} />
     <Whereabouts home={home} file={file} />
-    <footer class="client-foot"><p>Something on your mind? Just reply to {studio.name}.</p>{contract?.signed && <p>You signed the agreement, {contract.signed_by}. <a href={`/api${base}/files/${contract.file}`} target="_blank" rel="noopener">Read it</a></p>}</footer>
+    <footer class="client-foot"><p>Something on your mind? Just reply to {studio.name}.</p>{contract?.signed && <p>You signed the agreement, {contract.signed_by}. <a href={`/api${base}/pdf/contract`} target="_blank" rel="noopener">Read it</a></p>}</footer>
   </main>
 }

@@ -16,7 +16,7 @@ use rusqlite::{Connection, Row, Transaction};
 use std::collections::{HashMap, HashSet};
 
 pub use crate::routes::payments::{payments_for, record};
-pub use crate::routes::signing::{decide, pay, send, sign};
+pub use crate::routes::signing::{decide, pay, revise, send, sign};
 
 pub fn routes(api: Api) -> Api {
     api.get("/api/projects/{id}/proposals", Who::Member, index)
@@ -25,6 +25,7 @@ pub fn routes(api: Api) -> Api {
         .patch("/api/proposals/{id}", Who::Member, edit)
         .delete("/api/proposals/{id}", Who::Member, delete)
         .post("/api/proposals/{id}/send", Who::Member, send_it)
+        .post("/api/proposals/{id}/revise", Who::Member, revise_it)
         .post("/api/proposals/{id}/payments", Who::Costs, pay_it)
         .delete("/api/payments/{id}", Who::Costs, payments::delete)
 }
@@ -78,6 +79,11 @@ async fn send_it(State(ctx): State<Ctx>, actor: Actor, Path(id): Path<Id>) -> Re
     }).await?;
     let link = links::ensure(&ctx, &actor.studio_id, LinkAudience::Client, &proposal.project_id).await?;
     Ok(Json(Sent { proposal, link }))
+}
+
+async fn revise_it(actor: Actor, Path(id): Path<Id>) -> Res<Json<Proposal>> {
+    let who = (actor.id, actor.name);
+    Ok(Json(actor.db.write(move |c| load(c, &revise(c, &id, By::Person(&who.0, &who.1))?)).await?))
 }
 
 async fn pay_it(actor: Actor, Path(id): Path<Id>, Body(b): Body<PaymentIn>) -> Res<Json<Proposal>> {

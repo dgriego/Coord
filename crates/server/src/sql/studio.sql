@@ -124,6 +124,8 @@ CREATE TABLE items (
   -- Exactly one of these prices the item.
   markup INTEGER,
   fixed_price INTEGER,
+  -- What the client signed for. It wins over both of the above.
+  agreed_price INTEGER,
   freight INTEGER NOT NULL DEFAULT 0,
   freight_actual INTEGER,
   freight_decision TEXT,
@@ -138,6 +140,7 @@ CREATE TABLE items (
 ) STRICT;
 CREATE INDEX items_project ON items(project_id, room_id, position);
 CREATE INDEX items_room ON items(room_id);
+CREATE INDEX items_type ON items(type_id);
 -- What the Daybook looks for.
 CREATE INDEX items_declined ON items(project_id) WHERE client = 'declined';
 CREATE INDEX items_freight ON items(project_id) WHERE freight_actual IS NOT NULL AND freight_decision IS NULL;
@@ -311,6 +314,8 @@ CREATE TABLE time_entries (
   day TEXT NOT NULL,
   time INTEGER NOT NULL,
   billed INTEGER NOT NULL,
+  -- The studio's increment when this was logged. A correction rounds the same way.
+  increment_min INTEGER NOT NULL DEFAULT 15,
   billable INTEGER NOT NULL DEFAULT 1,
   invoice_id TEXT REFERENCES invoices(id) ON DELETE SET NULL
 ) STRICT;

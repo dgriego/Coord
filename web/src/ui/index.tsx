@@ -205,7 +205,7 @@ export function Layers() {
   useEffect(() => { ref.current?.hidePopover(); if (toasts.value.length) ref.current?.showPopover() }, [toasts.value])
   return <>
     {q && <Dialog title={q.title} onClose={() => q.answer(false)}><p class="muted" style={{ marginTop: 6 }}>{q.detail}</p>
-      <div class="dialog-foot"><Button onClick={() => q.answer(false)}>Keep it</Button><Button look="danger" onClick={() => q.answer(true)}>{q.yes}</Button></div></Dialog>}
+      <div class="dialog-foot"><Button onClick={() => q.answer(false)}>Never mind</Button><Button look="danger" onClick={() => q.answer(true)}>{q.yes}</Button></div></Dialog>}
     <div ref={ref} class="toasts" popover="manual" role="status">{toasts.value.map((t) => <div key={t.id} class={cx("toast", t.bad && "bad")}><span class="t-icon">{t.bad ? <X /> : <Check />}</span>{t.text}{t.undo && <button type="button" onClick={() => { t.undo!(); hide(t.id) }}>Undo</button>}</div>)}</div>
   </>
 }
@@ -213,8 +213,9 @@ export function Layers() {
 // ---------- Words ----------
 export const money = formatMoney
 const asDate = (d: string): Date => new Date(`${d}T12:00:00`)
-/** "Dec 21", with the year when it isn't this one. */
-export const niceDay = (d: string): string => asDate(d).toLocaleDateString("en-US", { month: "short", day: "numeric", ...(d.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: "numeric" }) })
+const HALF_YEAR = 182 * 86_400_000
+/** "Dec 21". The year only shows when the day is far enough away to be mistaken. */
+export const niceDay = (d: string): string => asDate(d).toLocaleDateString("en-US", { month: "short", day: "numeric", ...(Math.abs(asDate(d).getTime() - Date.now()) < HALF_YEAR ? {} : { year: "numeric" }) })
 export const dayOf = (at: number): string => { const d = new Date(at * 1000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }
 /** "Today", "Tomorrow", "3 days ago", then a date. */
 export function relativeDay(d: string, today: string): string {

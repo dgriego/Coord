@@ -59,6 +59,8 @@ wire! {
         pub costs: Option<CostView>,
         /// What the client pays before freight and tax.
         pub price: Cents,
+        /// The client signed for this price and freight, so neither moves, whatever it ends up costing.
+        pub agreed: bool,
         pub freight: Cents, pub freight_actual: Option<Cents>, pub freight_decision: Option<FreightDecision>,
         pub client: ClientState,
         /// The client's own words when they approved or declined.

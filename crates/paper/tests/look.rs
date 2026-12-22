@@ -38,7 +38,7 @@ fn offer(signed: bool) -> PortalProposal {
             line("Living room", "Ceramic table lamp, oat glaze", "Linen drum shade", 2, "#d8cbb3", 106_600, 0),
             line("Primary bedroom", "Pinch-pleat drapery, pair", "Harbor sheer in Mist, blackout lining", 1, "#9fb0c4", 355_075, 12_000),
         ],
-        subtotal: Cents(1_461_675), freight: Cents(92_000), tax: Cents(128_178), total: Cents(1_681_853),
+        subtotal: Cents(1_461_675), freight: Cents(92_000), tax: Cents(128_178), total: Cents(1_681_853), received: Cents(0),
         signed: signed.then_some(At(1)), signed_by: if signed { "Dana Hollis".into() } else { String::new() },
     }
 }

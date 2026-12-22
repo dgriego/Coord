@@ -77,7 +77,7 @@ async fn a_client_signs_pays_in_two_parts_and_the_project_starts() {
     assert!(!words.contains("Someone else"));
     assert_eq!(get(&d).await.signed_file, Some(file.clone()), "made once");
     client.get(&format!("/api/public/{id}/files/{file}")).await.is(200);
-    client.get(&format!("/api/public/{id}/pdf/hill")).await.is(200);
+    client.get(&format!("/api/public/{id}/pdf/contract")).await.is(200);
 
     let part: Onboarding = d.sam.post("/api/projects/hill/first-payment", json!({"paid": {"amount": 200_000, "note": "Check 1"}})).await.ok();
     assert_eq!((part.upfront_paid.is_some(), part.upfront_received, status(&d).await.as_str()), (false, Cents(200_000), "pending"));

@@ -206,3 +206,54 @@ async fn an_invoice_is_owed_again_when_its_payment_is_removed() {
     s.owner.delete("/api/payments/a").await.is(204);
     assert_eq!(s.text("SELECT status FROM invoices"), "sent");
 }
+
+#[tokio::test]
+async fn what_the_client_signed_for_stays_put_while_costs_move() {
+    let s = Studio::new().await;
+    let v = s.vendor("Alder");
+    let sofa = s.item("Sofa", 0, 65_000, &[part("Frame", &v, 1000, 400_000)]);
+    s.run("UPDATE items SET fixed_price = NULL, markup = 350000");
+    s.proposed(&[&sofa]).await;
+    // Changed after sending, before the signature: the client signs what they were sent.
+    let at = format!("/api/items/{sofa}");
+    s.owner.patch(&at, json!({"freight": 99_000, "pricing": {"mode": "markup", "markup": 500_000}})).await.is(200);
+    s.client().await.agree().await;
+    let agreed: Item = s.owner.get(&at).await.ok();
+    assert_eq!((agreed.agreed, agreed.price, agreed.freight), (true, Cents(540_000), Cents(65_000)));
+
+    for change in [json!({"freight": 1}), json!({"qty": 2}), json!({"pricing": {"mode": "fixed", "price": 1}})] {
+        s.owner.patch(&at, change).await.is(409);
+    }
+    let frame = &agreed.components[0];
+    let dearer = json!({"qty": 1, "components": [{"id": frame.id, "name": "Frame", "vendor_id": v, "qty": 1000, "unit": "ea", "unit_cost": 450_000, "com": false, "ship_to": ""}]});
+    let now: Item = s.owner.patch(&at, dearer).await.ok();
+    assert_eq!((now.price, now.costs.unwrap().margin), (Cents(540_000), Cents(90_000)), "the studio makes less, the client pays the same");
+}
+
+#[tokio::test]
+async fn a_signed_proposal_can_be_taken_back_until_money_moves() {
+    let s = Studio::new().await;
+    let rug = s.item("Rug", 320_000, 0, &[part("Rug", &s.vendor("Loom"), 1000, 100_000)]);
+    let first = s.proposed(&[&rug]).await;
+    let revise = |id: &Id| format!("/api/proposals/{id}/revise");
+
+    // Still unsigned: the client keeps the one they have until the new one is sent.
+    let second: Proposal = s.owner.post(&revise(&first.id), json!({})).await.ok();
+    assert_eq!((second.status, second.version, second.lines.len(), s.count("SELECT COUNT(*) FROM proposals WHERE status = 'sent'")), (ProposalStatus::Draft, 2, 1, 1));
+    s.owner.post(&revise(&second.id), json!({})).await.is(409);
+
+    let client = s.client().await;
+    client.agree().await;
+    let pay = format!("/api/proposals/{}/payments", first.id);
+    let half: Proposal = s.owner.post(&pay, json!({"amount": 100, "note": ""})).await.ok();
+    assert_eq!(client.home().await.proposals[0].received, Cents(100), "the client sees what came in");
+    s.owner.post(&revise(&first.id), json!({})).await.is(409);
+    s.owner.delete(&format!("/api/payments/{}", half.payments[0].id)).await.is(204);
+
+    s.owner.post(&revise(&first.id), json!({})).await.is(200);
+    let item: Item = s.owner.get(&format!("/api/items/{rug}")).await.ok();
+    assert_eq!((item.client, item.agreed), (ClientState::None, false));
+    assert!(client.home().await.proposals.is_empty(), "the old agreement is gone from their page");
+    s.owner.patch(&format!("/api/items/{rug}"), json!({"freight": 5_000})).await.is(200);
+    s.owner.post(&pay, json!({"note": ""})).await.is(409);
+}

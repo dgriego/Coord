@@ -57,17 +57,13 @@ async fn list(actor: Actor, Path(id): Path<Id>) -> Res<Json<ProjectTime>> {
     Ok(Json(out))
 }
 
-/// Rounds up to today's increment and keeps the result, so a later change to the setting never moves it.
+/// Rounds up to today's increment and keeps both, so a later change to the setting never moves an old entry.
 fn save(c: &Transaction, e: TimeEntry) -> Res<TimeEntry> {
-    let e = TimeEntry { billed: round_up(c, e.time)?, ..e };
-    c.prepare_cached("INSERT INTO time_entries (id, project_id, person_id, task, day, time, billed, billable) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")?
-        .execute((&e.id, &e.project_id, &e.person, &e.task, &e.day, e.time.0, e.billed.0, e.billable))?;
+    let increment: u32 = c.prepare_cached("SELECT increment_min FROM studio")?.query_row([], |r| r.get(0))?;
+    let e = TimeEntry { billed: billable(e.time, increment), ..e };
+    c.prepare_cached("INSERT INTO time_entries (id, project_id, person_id, task, day, time, billed, increment_min, billable) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")?
+        .execute((&e.id, &e.project_id, &e.person, &e.task, &e.day, e.time.0, e.billed.0, increment, e.billable))?;
     Ok(e)
-}
-
-fn round_up(c: &Connection, time: Secs) -> Res<Secs> {
-    let increment = c.prepare_cached("SELECT increment_min FROM studio")?.query_row([], |r| r.get(0))?;
-    Ok(billable(time, increment))
 }
 
 fn some_time(time: Secs) -> Res<Secs> {
@@ -115,7 +111,7 @@ async fn edit(actor: Actor, Path(id): Path<Id>, Body(b): Body<TimePatch>) -> Res
     let out = actor.db.write(move |c| {
         let e = open_entry(c, &actor.id, actor.owner, &id)?;
         let billed = match time {
-            Some(t) if t != e.time => round_up(c, t)?,
+            Some(t) if t != e.time => billable(t, c.prepare_cached("SELECT increment_min FROM time_entries WHERE id = ?")?.query_row([&id], |r| r.get(0))?),
             _ => e.billed,
         };
         c.prepare_cached("UPDATE time_entries SET task = COALESCE(?, task), day = COALESCE(?, day), time = COALESCE(?, time), billed = ?, billable = COALESCE(?, billable) WHERE id = ?")?

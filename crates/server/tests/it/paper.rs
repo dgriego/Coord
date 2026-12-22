@@ -90,7 +90,7 @@ async fn a_link_prints_only_its_own_papers_and_only_once_they_are_sent() {
         let link: ShareLink = d.sam.post(&format!("/api/links/{audience}/{target}"), json!({})).await.ok();
         held.push(d.w.holding(&link).await);
     }
-    let papers = ["prop", inv.id.as_str(), "hill", "po", "po2", "light"];
+    let papers = ["prop", inv.id.as_str(), "contract", "hill", "po", "po2", "light"];
     let mut opened = vec![];
     for (who, id) in &held {
         let mut mine = vec![];

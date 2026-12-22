@@ -1,12 +1,12 @@
 // One proposal: write it, send it, then read what the client said.
-import { Download, Link2, MoreHorizontal, Send, Trash2 } from "lucide-preact"
+import { Download, Link2, MoreHorizontal, PencilLine, Send, Trash2 } from "lucide-preact"
 import { useState } from "preact/hooks"
 import { api } from "../../api/client.ts"
 import { refresh, useData } from "../../api/data.ts"
 import type { Hub, Proposal, ShareLink } from "../../api/types.ts"
 import { signedIn } from "../../me.ts"
-import { back, Link } from "../../router.tsx"
-import { Action, attempt, Dot, Empty, Ghost, Menu, Segmented, toast } from "../../ui/index.tsx"
+import { back, go, Link } from "../../router.tsx"
+import { Action, attempt, confirm, Dot, Empty, Ghost, Menu, Segmented, toast } from "../../ui/index.tsx"
 import { Payments } from "../billing/Payments.tsx"
 import { ShareDialog } from "../billing/ShareDialog.tsx"
 import { Answers } from "./Answers.tsx"
@@ -29,7 +29,11 @@ export default function ProposalPage({ params }: { params: Record<string, string
   const send = async (): Promise<void> => { setLink((await api.post<{ link: ShareLink }>(`${path}/send`)).link); await refresh() }
   const share = async (): Promise<void> => setLink(await api.post<ShareLink>(`/links/client/${p.project_id}`))
   const remove = async (): Promise<void> => { if (await attempt(() => api.delete(path))) { toast("Draft deleted"); back(); await refresh() } }
-  const menu = [{ label: "Download PDF", icon: <Download />, run: () => { window.open(`/api${path}/pdf`, "_blank", "noopener") } }, draft ? { label: "Delete draft", icon: <Trash2 />, danger: true, run: () => void remove() } : null].filter((i) => i !== null)
+  const revise = async (): Promise<void> => {
+    if (p.signed && !await confirm("Take back what they signed?", `Proposal ${p.version} leaves the client's page. You get a new draft with the same pieces to change and send again.`, "Take it back")) return
+    await attempt(async () => { const next = await api.post<Proposal>(`${path}/revise`); await refresh(); go(`/proposal/${next.id}`) })
+  }
+  const menu = [{ label: "Download PDF", icon: <Download />, run: () => { window.open(`/api${path}/pdf`, "_blank", "noopener") } }, (p.status === "sent" || (p.status === "signed" && p.received === 0)) ? { label: "Make changes", icon: <PencilLine />, run: () => void revise() } : null, draft ? { label: "Delete draft", icon: <Trash2 />, danger: true, run: () => void remove() } : null].filter((i) => i !== null)
   return <div class="page">
     <header class="doc-head">
       <div class="grow">

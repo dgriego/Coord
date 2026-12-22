@@ -18,7 +18,7 @@ pub fn routes(api: Api) -> Api {
 }
 
 /// Every task is read with this, so the linked item or PO always comes with its name.
-const TASK: &str = "SELECT t.*, i.name AS item_name, p.code AS po_code FROM tasks t LEFT JOIN items i ON i.id = t.item_id LEFT JOIN pos p ON p.id = t.po_id";
+const TASK: &str = "SELECT t.*, i.name AS item_name, CASE p.status WHEN 'draft' THEN 'Draft order' ELSE p.code END AS po_code FROM tasks t LEFT JOIN items i ON i.id = t.item_id LEFT JOIN pos p ON p.id = t.po_id";
 
 fn task(r: &Row) -> rusqlite::Result<Task> {
     let (item, po): (Option<Id>, Option<Id>) = (r.get("item_id")?, r.get("po_id")?);
