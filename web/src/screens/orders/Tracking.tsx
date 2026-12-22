@@ -5,8 +5,7 @@ import { refresh } from "../../api/data.ts"
 import type { PoDetail, Shipment } from "../../api/types.ts"
 import { Action, attempt, Button, copy, Field, Input, Select, toast } from "../../ui/index.tsx"
 import { shortDay } from "../proposals/words.ts"
-
-export const CARRIERS = ["UPS", "FedEx", "FedEx Freight", "USPS", "DHL", "Estes", "XPO", "Old Dominion", "Other"]
+import { CARRIERS } from "./carriers.ts"
 
 function Row({ s }: { s: Shipment }) {
   const remove = async (): Promise<void> => { if (await attempt(() => api.delete(`/shipments/${s.id}`))) toast("Shipment removed"); await refresh() }

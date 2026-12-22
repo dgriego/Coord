@@ -1,3 +1,39 @@
+// What clients, vendors and contractors open. One private link each, no account.
+import { lazy, Suspense } from "preact/compat"
+import { useEffect, useState } from "preact/hooks"
+import { api, Refused } from "../api/client.ts"
+import type { Opened } from "../api/types.ts"
+import { Off } from "./Off.tsx"
+import "./fonts.css"
+import "../styles/outside.css"
+
+const pages = { client: lazy(() => import("./client/index.tsx")), vendor: lazy(() => import("./vendor/index.tsx")), trade: lazy(() => import("./trade/index.tsx")) }
+
+const dark = matchMedia("(prefers-color-scheme: dark)")
+const followDevice = (): void => { document.documentElement.dataset.theme = dark.matches ? "dark" : "light" }
+
+const KEY = "link"
+/** The token leaves the address at once, so it can't be read over a shoulder or sent on by mistake. */
+async function openLink(): Promise<Opened | null> {
+  const token = location.hash.slice(1)
+  if (!token) { const kept = sessionStorage.getItem(KEY); return kept ? JSON.parse(kept) as Opened : null }
+  const opened = await api.post<Opened>("/public/open", { token })
+  sessionStorage.setItem(KEY, JSON.stringify(opened))
+  history.replaceState(null, "", location.pathname)
+  return opened
+}
+
 export default function Outside() {
-  return null
+  const [link, setLink] = useState<Opened | null | undefined>(undefined)
+  const [offline, setOffline] = useState(false)
+  useEffect(() => {
+    followDevice()
+    dark.addEventListener("change", followDevice)
+    openLink().then(setLink, (e: unknown) => { setOffline(e instanceof Refused && e.status === 0); setLink(null) })
+    return () => dark.removeEventListener("change", followDevice)
+  }, [])
+  if (link === undefined) return <div class="outside" aria-busy="true" />
+  if (link === null) return <Off offline={offline} />
+  const Page = pages[link.audience]
+  return <div class="outside"><Suspense fallback={null}><Page link={link.link_id} /></Suspense></div>
 }
