@@ -210,3 +210,20 @@ async fn a_busy_studio_is_still_quick() {
     assert_eq!(cards, 601);
     assert!(took.as_millis() < 250, "{took:?}");
 }
+
+#[tokio::test]
+async fn a_claim_and_a_held_bolt_say_when_time_runs_out() {
+    let d = Desk::new().await;
+    let detail = async |kind| find(&d, kind).await.unwrap().detail;
+    d.sql("UPDATE components SET damaged = 1, received = unixepoch() WHERE id = 'frame'").await;
+    let soon = detail(CardKind::Damaged).await;
+    assert!(soon.contains("only take claims for 2 working days, so ask Northside Upholstery for a replacement by "), "{soon}");
+    d.sql("UPDATE components SET received = unixepoch() - 8 * 86400 WHERE id = 'frame'").await;
+    assert!(detail(CardKind::Damaged).await.contains("those are over. Ask Northside Upholstery today"));
+
+    d.sql("INSERT INTO files (id, name, mime, size, created) VALUES ('cut', 'cut.png', 'image/png', 1, unixepoch());
+           UPDATE components SET cfa = 'review', cutting_file = 'cut' WHERE id = 'fabric'").await;
+    assert!(detail(CardKind::Cutting).await.contains("Most mills hold the bolt 10 working days, so answer by "));
+    d.sql("UPDATE files SET created = unixepoch() - 20 * 86400 WHERE id = 'cut'").await;
+    assert!(detail(CardKind::Cutting).await.contains("ask if they still have it"));
+}

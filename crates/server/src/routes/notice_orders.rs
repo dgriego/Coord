@@ -104,17 +104,18 @@ fn arriving(look: &Look, coming: &[Coming]) -> Arrivals {
     }).collect()
 }
 
-struct Mark { id: Id, project: Id, name: String, item: Id, item_name: String, color: String, vendor: String, po: Option<Id>, qty: Milli, unit: String, lot: String, damaged: bool, note: String, memo: Option<Id>, cutting: Option<Id> }
+struct Mark { id: Id, project: Id, name: String, item: Id, item_name: String, color: String, vendor: String, po: Option<Id>, qty: Milli, unit: String, lot: String, damaged: bool, note: String, memo: Option<Id>, cutting: Option<Id>, received: Option<At>, cut: Option<At> }
 
 fn cuttings_and_damage(look: &Look) -> Res<Vec<Card>> {
     let marks = look.each(
-        "SELECT k.*, i.project_id, i.name AS item_name, i.color, COALESCE(v.name, 'the vendor') AS vendor FROM components k JOIN items i ON i.id = k.item_id LEFT JOIN vendors v ON v.id = k.vendor_id
+        "SELECT k.*, i.project_id, i.name AS item_name, i.color, COALESCE(v.name, 'the vendor') AS vendor, f.created AS cut FROM components k JOIN items i ON i.id = k.item_id LEFT JOIN vendors v ON v.id = k.vendor_id LEFT JOIN files f ON f.id = k.cutting_file
          WHERE k.id IN (SELECT id FROM components WHERE cfa <> 'off' AND cfa = 'review' UNION ALL SELECT id FROM components WHERE damaged = 1)",
         "i.project_id", "ORDER BY k.rowid",
         |r| {
             Ok(Mark {
                 id: r.get("id")?, project: r.get("project_id")?, name: r.get("name")?, item: r.get("item_id")?, item_name: r.get("item_name")?, color: r.get("color")?, vendor: r.get("vendor")?, po: r.get("po_id")?,
                 qty: Milli(r.get("qty")?), unit: r.get("unit")?, lot: r.get("cfa_lot")?, damaged: r.get("damaged")?, note: r.get("receive_note")?, memo: r.get("memo_file")?, cutting: r.get("cutting_file")?,
+                received: r.get::<_, Option<i64>>("received")?.map(At), cut: r.get::<_, Option<i64>>("cut")?.map(At),
             })
         },
     )?;
@@ -126,8 +127,35 @@ fn cuttings_and_damage(look: &Look) -> Res<Vec<Card>> {
 
 fn damaged(look: &Look, m: &Mark) -> Option<Card> {
     let noted = if m.note.is_empty() { String::new() } else { format!("The note says “{}”. ", m.note.trim_end_matches('.')) };
-    let detail = format!("{noted}Ask {} for a replacement today, while there's still time to claim.", m.vendor);
+    let by = m.received.map(|at| work_days_after(look.today - days_span(look.days_since(at)), CLAIM_DAYS));
+    let detail = match by {
+        Some(by) if by >= look.today => format!("{noted}Many vendors only take claims for {CLAIM_DAYS} working days, so ask {} for a replacement by {}.", m.vendor, look.when(by)),
+        Some(_) => format!("{noted}Many vendors only take claims for {CLAIM_DAYS} working days, and those are over. Ask {} today and send the photo.", m.vendor),
+        None => format!("{noted}Ask {} for a replacement today, while there's still time to claim.", m.vendor),
+    };
     look.card(CardKind::Damaged, &m.id, &m.project, rank(11, 0), format!("{} arrived damaged", short(&m.item_name)), detail)
+}
+
+/// How long the trade usually waits. Each vendor's own terms win, so the words say "many" and "most".
+/// Two working days to report damage: David Francis, Receiving Policy, May 2024.
+const CLAIM_DAYS: u32 = 2;
+/// Ten working days on a reserve while you check its cutting: HBF Textiles and Fabricut, terms of sale, read December 2026.
+const HOLD_DAYS: u32 = 10;
+
+fn days_span(n: i64) -> jiff::Span {
+    jiff::Span::new().days(n)
+}
+/// Weekends don't count. Holidays do, so the real last day is this one or later.
+fn work_days_after(from: Date, n: u32) -> Date {
+    let mut day = from;
+    let mut left = n;
+    while left > 0 {
+        day = day + days_span(1);
+        if day.weekday().to_monday_zero_offset() < 5 {
+            left -= 1;
+        }
+    }
+    day
 }
 
 fn cutting(look: &Look, m: &Mark) -> Option<Card> {
@@ -136,8 +164,11 @@ fn cutting(look: &Look, m: &Mark) -> Option<Card> {
         lot if lot.to_lowercase().starts_with("lot") => format!(" from {lot}"),
         lot => format!(" from lot {lot}"),
     };
-    let detail = format!("{} sent it{lot}. Hold it next to your memo before they cut {} {} for {}.", m.vendor, qty(m.qty), m.unit, short(&m.item_name));
-    let card = look.card(CardKind::Cutting, &m.id, &m.project, rank(12, 0), format!("Check the cutting for {}", short(&m.name)), detail)?;
+    let held = m.cut.map(|at| work_days_after(look.today - days_span(look.days_since(at)), HOLD_DAYS));
+    let detail = format!("{} sent it{lot}. Hold it next to your memo before they cut {} {} for {}.{}", m.vendor, qty(m.qty), m.unit, short(&m.item_name), held.map_or(String::new(), |by| {
+        if by >= look.today { format!(" Most mills hold the bolt {HOLD_DAYS} working days, so answer by {}.", look.when(by)) } else { " Most mills have let the bolt go by now, so ask if they still have it.".into() }
+    }));
+    let card = look.card(CardKind::Cutting, &m.id, &m.project, if held.is_some_and(|by| look.days_until(by) <= 2) { rank(10, 0) } else { rank(12, 0) }, format!("Check the cutting for {}", short(&m.name)), detail)?;
     Some(Card { memo_file: m.memo.clone(), cutting_file: m.cutting.clone(), ..card })
 }
 
@@ -177,4 +208,18 @@ fn ready_card(look: &Look, lines: &[Waiting]) -> Option<Card> {
     let title = if open.len() == 1 { format!("{} is ready to order", short(&open[0].name)) } else { format!("{} things are ready to order", open.len()) };
     let detail = if open.len() == 1 { detail.replace("They're cleared", "It's cleared").replace(" Coord writes one order for each vendor.", "") } else { detail };
     look.card(CardKind::ReadyToOrder, project, project, rank(17, 0), title, detail)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{days_span, work_days_after};
+    use jiff::civil::date;
+
+    #[test]
+    fn weekends_dont_use_up_a_claim() {
+        let friday = date(2026, 12, 18);
+        assert_eq!(work_days_after(friday, 2), date(2026, 12, 22));
+        assert_eq!(work_days_after(friday + days_span(1), 2), date(2026, 12, 22), "arrived on a Saturday");
+        assert_eq!(work_days_after(date(2026, 12, 21), 10), date(2027, 1, 4), "a hold runs over two weekends");
+    }
 }
