@@ -14,7 +14,7 @@ import { Studio } from "./Studio.tsx"
 
 /** Links people already have, from the first version. */
 function Moved() {
-  useEffect(() => { const [, kind, id] = path.value.split(/[/?]/); if (id && kind === "p") go(`/h/${id}`, true); else if (id && kind === "item") openTarget(`${kind}:${id}`).catch(() => go("/", true)); else go("/", true) }, [path.value])
+  useEffect(() => { const [, kind, id, tab] = path.value.split(/[/?]/); if (id && kind === "p") go(`/h/${id}${tab === "schedules" ? "?see=schedules" : ""}`, true); else if (id && kind === "item") openTarget(`${kind}:${id}`).catch(() => go("/", true)); else go("/", true) }, [path.value])
   return null
 }
 function Place() {

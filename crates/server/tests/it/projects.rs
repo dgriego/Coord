@@ -266,6 +266,10 @@ async fn jumping_finds_things_by_name_and_takes_symbols_literally() {
     item(&sam, &h, "100% wool rug", 100).await;
     let jump = async |q: &str| sam.get(&format!("/api/jump?q={q}")).await.ok::<Vec<JumpHit>>().into_iter().map(|h| h.label).collect::<Vec<_>>();
     assert_eq!(jump("oak").await, ["Oak House", "Oak table", "Red Oak Mill"]);
+    let elm = sam.get("/api/jump?q=elm").await.ok::<Vec<JumpHit>>().remove(0).target.replace("project:", "");
+    for name in ["Lighting", "Door schedule"] { sam.post(&format!("/api/projects/{elm}/schedules"), json!({ "name": name, "prefix": "L" })).await.ok::<Schedule>(); }
+    assert_eq!(jump("light").await, ["Lighting schedule"]);
+    assert_eq!(jump("schedule").await, ["Door schedule", "Lighting schedule"], "asking for schedules finds every one");
     assert_eq!(jump("%25").await, ["100% wool rug"]);
     assert_eq!(jump("_").await, Vec::<String>::new());
     assert_eq!(jump("").await, ["Oak House", "Elm"], "the project touched last comes first");

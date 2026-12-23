@@ -22,7 +22,7 @@ export async function openTarget(target: string): Promise<void> {
     const d = await api.get<PoDetail>(`/pos/${id}`), item = d.item_ids[0] && await api.get<Item>(`/items/${d.item_ids[0]}`)
     return go(item ? `/h/${item.project_id}/${item.room_id}/${item.id}` : `/h/${d.po.project_id}`)
   }
-  go(`/studio?vendor=${id}`)
+  go(kind === "schedule" ? `/schedule/${id}` : `/studio?vendor=${id}`)
 }
 
 export function Say({ hub }: { hub?: Hub | undefined }) {

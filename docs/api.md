@@ -116,7 +116,7 @@ reply; no arrow means 204. M = any member, C = sees costs, O = owner.
 | GET | /daybook?mine=1 | M → Daybook |
 | POST | /daybook/snooze SnoozeIn | M |
 | DELETE | /daybook/snooze/{key} | M. Brings the card back now |
-| GET | /jump?q= | M → JumpHit[], at most 20. Empty `q`: recent projects |
+| GET | /jump?q= | M → JumpHit[], at most 20, schedules included. Empty `q`: recent projects |
 
 ## PDFs (`paper.rs`)
 `GET /pos/{id}/pdf` (C), `/proposals/{id}/pdf` (M), `/invoices/{id}/pdf` (C), `/schedules/{id}/pdf?rev=` (M).

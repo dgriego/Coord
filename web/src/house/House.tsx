@@ -1,4 +1,5 @@
 // One project. A small picture of the house up top, and under it every room with what's going in it.
+import { lazy, Suspense } from "preact/compat"
 import { useEffect, useMemo, useState } from "preact/hooks"
 import { fileUrl } from "../api/client.ts"
 import { useData } from "../api/data.ts"
@@ -27,8 +28,9 @@ import { StagePanel } from "./StagePanel.tsx"
 import { theClient, weeklyNote } from "./words.ts"
 import { World } from "./World.tsx"
 
+const Schedules = lazy(() => import("../screens/schedules/ProjectTab.tsx"))
 const CARDS = { to: itemPath, picture: (i: Item) => <Picture item={i} /> }
-type See = "rooms" | "needs" | Stage | "papers" | "note"
+type See = "rooms" | "needs" | Stage | "schedules" | "papers" | "note"
 const HOME = [{ to: "/", label: "The neighborhood" }]
 const toRoom = (id: string): void => document.getElementById(`room-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
 
@@ -37,8 +39,10 @@ export function House({ params }: { params: Record<string, string> }) {
   const { data: hub, error } = useData<Hub>(hubPath(id))
   const [hover, setHover] = useState<string | null>(null)
   const rooms = useMemo(() => (hub ? roomsOf(hub, fileUrl) : []), [hub])
-  const asked = query.value.get("see") as See | null, [at, setAt] = useState<See>(asked ?? "rooms")
-  useEffect(() => { if (asked) setAt(asked) }, [asked])
+  const asked = query.value.get("see") as See | null, [at, turnTo] = useState<See>(asked ?? "rooms")
+  useEffect(() => { if (asked) turnTo(asked) }, [asked])
+  // Kept in the address, so coming back from a schedule or an order lands where you left.
+  const setAt = (to: See): void => { turnTo(to); go(`/h/${id}${to === "rooms" ? "" : `?see=${to}`}`, true, true) }
   useEffect(() => { if (hub && room && !item) toRoom(room) }, [room, hub === undefined])
   useEffect(() => () => { picked.value = null }, [])
   // Escape goes back to the neighborhood, unless there's something closer to put down first.
@@ -57,7 +61,7 @@ export function House({ params }: { params: Record<string, string> }) {
   const piece = hub.items.find((i) => i.id === item), count = (s: Stage): number => hub.items.filter((i) => stageOf(i) === s).length
   const left = p.install_date ? daysUntil(p.install_date, today) : null
   const total = (k: "planned" | "paid") => cents(hub.rooms.reduce((n, r) => n + r.money[k], 0))
-  const only = at === "needs" ? "lit" : at === "rooms" || at === "papers" || at === "note" ? null : at
+  const only = at === "needs" ? "lit" : at === "rooms" || at === "schedules" || at === "papers" || at === "note" ? null : at
   const close = (): void => { if (canGoBack.value) back(); else go(`/h/${id}`, true, true) }
   const walkTo = (r: string): void => { setAt("rooms"); requestAnimationFrame(() => toRoom(r)) }
   const tab = (to: See, label: string, n?: number, mark?: Stage) => <button key={to} type="button" class={cx("tab", to === "needs" && "lamp")} aria-pressed={at === to} onClick={() => setAt(to)}>{mark && <span class={cx("mark", mark)} style={{ "--c": p.color }} aria-hidden />}{label}{n !== undefined && <b class="num">{n}</b>}</button>
@@ -70,12 +74,12 @@ export function House({ params }: { params: Record<string, string> }) {
     <div class="ribbon" role="group" aria-label="What to look at">
       {tab("rooms", "Rooms")}{cards.length > 0 && tab("needs", "Needs you", cards.length)}
       {STAGES.map((s) => count(s.id) > 0 && tab(s.id, s.word, count(s.id), s.id))}
-      <span class="ribbon-gap" />{p.status === "active" && tab("note", "Weekly note")}{tab("papers", "Papers")}
+      <span class="ribbon-gap" />{tab("schedules", "Schedules")}{p.status === "active" && tab("note", "Weekly note")}{tab("papers", "Papers")}
     </div>
-    {p.status === "pending" && at !== "papers" && <Sketch hub={hub} />}
+    {p.status === "pending" && at !== "papers" && at !== "schedules" && <Sketch hub={hub} />}
     {at === "rooms" ? <div class="overview"><Wall hub={hub} look={CARDS} />
         <div class="beside-rooms">{cards.length > 0 && <section class="lit-now" aria-label="Needs you"><NeedCard key={cards[0]!.key} card={cards[0]!} big />{cards.length > 1 && <button type="button" class="more" onClick={() => setAt("needs")}>And {plural(cards.length - 1, "more thing")}</button>}</section>}<Rail hub={hub} /></div></div>
-      : at === "needs" ? <Cards cards={cards} /> : at === "papers" ? <Papers hub={hub} /> : at === "note" ? <Note hub={hub} /> : <StagePanel key={at} hub={hub} stage={at} hover={hover} onHover={setHover} />}
+      : at === "needs" ? <Cards cards={cards} /> : at === "schedules" ? <Suspense fallback={null}><Schedules hub={hub} /></Suspense> : at === "papers" ? <Papers hub={hub} /> : at === "note" ? <Note hub={hub} /> : <StagePanel key={at} hub={hub} stage={at} hover={hover} onHover={setHover} />}
   </World>
     {picked.value && <PickBar hub={hub} chosen={hub.items.filter((i) => picked.value!.has(i.id))} />}
     {piece && <ItemSheet key={piece.id} item={piece} hub={hub} onClose={close} next={<NextMove hub={hub} item={piece} />} />}

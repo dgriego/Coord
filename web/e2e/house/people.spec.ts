@@ -158,3 +158,27 @@ test("one click starts a house's timer, and stopping it asks what it was", async
   await page.getByRole("link", { name: "All hours" }).click()
   await expect.poll(() => page.getByLabel("What you did", { exact: true }).evaluateAll((all) => all.map((x) => (x as HTMLInputElement).value).toSorted())).toEqual(["", "", "Drapery drawings", "Drapery drawings"])
 })
+
+test("a designer opens a house's schedules, fills one in, and finds it again", async ({ page }) => {
+  await studioWith(page)
+  await page.goto("/")
+  await build(page)
+  const tab = page.getByRole("button", { name: "Schedules" }), house = page.url()
+  await tab.click()
+  await page.getByRole("button", { name: "Lighting", exact: true }).click()
+  await expect(page).toHaveURL(/\/schedule\//)
+  await page.getByLabel("Add a line").fill("Hall pendant")
+  await page.keyboard.press("Enter")
+  await expect(page.getByLabel("What it is, L-1")).toHaveValue("Hall pendant")
+  await saved(page)
+  // Back is the list it came from, not the top of the house.
+  await page.getByRole("button", { name: "Back" }).click()
+  await expect(tab).toHaveAttribute("aria-pressed", "true")
+  await expect(page.getByRole("link", { name: /Lighting.*1 line/ })).toBeVisible()
+  // Typing its name finds it from the neighborhood, and the house's name on it leads back here.
+  await page.goto("/")
+  await page.getByRole("textbox", { name: "Say it" }).fill("schedule")
+  await page.getByRole("option", { name: /Lighting schedule.*Hollis House/ }).click()
+  await page.locator(".doc-from").click()
+  await expect(page).toHaveURL(`${house.split("?")[0]}?see=schedules`)
+})

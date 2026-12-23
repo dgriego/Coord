@@ -2,7 +2,7 @@
 import { useState } from "preact/hooks"
 import { api } from "../api/client.ts"
 import { useData } from "../api/data.ts"
-import type { Hub, Invoice, Onboarding, Po, Proposal, Schedule, TimeEntry } from "../api/types.ts"
+import type { Hub, Invoice, Onboarding, Po, Proposal, TimeEntry } from "../api/types.ts"
 import { go } from "../router.tsx"
 import { personById, signedIn } from "../me.ts"
 import { prepaidWords } from "../screens/project/words.ts"
@@ -27,7 +27,7 @@ export function OrderRows({ orders, studio }: { orders: Drafted[]; studio: strin
 export function Papers({ hub }: { hub: Hub }) {
   const { person, studio } = signedIn.value, id = hub.project.id, sees = person.sees_costs
   const proposals = useData<Proposal[]>(`/projects/${id}/proposals`).data ?? [], orders = useData<Po[]>(`/projects/${id}/pos`).data ?? []
-  const invoices = useData<Invoice[]>(sees ? `/projects/${id}/invoices` : null).data ?? [], schedules = useData<Schedule[]>(`/projects/${id}/schedules`).data ?? []
+  const invoices = useData<Invoice[]>(sees ? `/projects/${id}/invoices` : null).data ?? []
   const time = useData<{ entries: TimeEntry[] }>(`/projects/${id}/time`).data?.entries ?? []
   const o = useData<Onboarding>(`/projects/${id}/onboarding`).data
   const [draft, setDraft] = useState<Drafted | null>(null)
@@ -40,7 +40,6 @@ export function Papers({ hub }: { hub: Hub }) {
     <section><h3>Orders</h3>{orders.length === 0 && <p>None yet.</p>}
       <ul class="paper-rows">{orders.map((p) => <li key={p.id} class="paper-row"><b>{p.status === "draft" ? p.vendor_name : `${p.code}, ${p.vendor_name}`}</b><span>{p.flag ?? PO[p.status]}{p.eta && p.status !== "received" && `, due ${niceDay(p.eta)}`}</span>{p.total !== null && <span class="num">{money(p.total)}</span>}{p.status === "draft" && sees ? <Button onClick={() => setDraft({ po: p, names: [plural(p.lines, "piece")] })}>Look it over</Button> : <Open to={`/po/${p.id}`}>Open</Open>}</li>)}</ul>
       {draft && <OrderRows orders={[draft]} studio={studio.name} />}{orders.length > 0 && <Open to={`/orders?project=${id}`}>See them on the order board</Open>}</section>
-    <section><h3>For the contractor</h3><ul class="paper-rows">{schedules.map((s) => <li key={s.id} class="paper-row"><b>{s.name}</b><span>{s.changes.length ? `${plural(s.changes.length, "change")} not issued yet` : s.revisions.length ? "Up to date" : "Not issued yet"}</span><Open to={`/schedule/${s.id}`}>Open</Open></li>)}</ul><Open to={`/p/${id}/schedules`}>{schedules.length ? "All schedules" : "Start a schedule"}</Open></section>
     {sees && <section><h3>Invoices</h3><ul class="paper-rows">{invoices.map((v) => <li key={v.id} class="paper-row"><b>No. {v.number}</b><span>{v.status === "draft" ? "Not sent" : v.status === "paid" ? "Paid" : `${money(v.received)} in`}</span><span class="num">{money(v.total)}</span><Open to={`/invoice/${v.id}`}>Open</Open></li>)}</ul><Open to={`/p/${id}/billing`}>Bill this project</Open></section>}
   </div>
 }

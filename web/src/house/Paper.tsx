@@ -29,7 +29,6 @@ const TABS: Record<string, { title: string; Tab: OfHouse }> = {
   time: { title: "Hours", Tab: lazy(() => import("../screens/project/Time.tsx")) },
   install: { title: "Install day", Tab: lazy(() => import("../screens/project/Install.tsx")) },
   proposals: { title: "What they've been asked", Tab: lazy(() => import("../screens/proposals/ProjectTab.tsx")) },
-  schedules: { title: "For the contractor", Tab: lazy(() => import("../screens/schedules/ProjectTab.tsx")) },
   billing: { title: "Billing", Tab: lazy(() => import("../screens/billing/ProjectTab.tsx")) },
 }
 
