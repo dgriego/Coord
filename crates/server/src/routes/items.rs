@@ -30,7 +30,7 @@ async fn read(actor: Actor, Path(id): Path<Id>) -> Res<Json<Item>> {
 /// The plain fields of an item, checked. `Some(None)` clears.
 #[derive(Default)]
 struct Fields {
-    name: Option<String>, type_id: Option<Option<Id>>, qty: Option<u32>, color: Option<String>, image: Option<Option<Id>>, source_url: Option<String>, notes: Option<String>,
+    schedule: Option<ScheduleKind>, name: Option<String>, type_id: Option<Option<Id>>, qty: Option<u32>, color: Option<String>, image: Option<Option<Id>>, source_url: Option<String>, notes: Option<String>,
     specs: Option<String>, pricing: Option<(Option<i64>, Option<i64>)>, freight: Option<i64>,
 }
 
@@ -43,6 +43,7 @@ impl Fields {
             None => None,
         };
         Ok(Self {
+            schedule: p.schedule,
             name: p.name.as_deref().map(|s| check::name("name", s)).transpose()?, type_id: p.type_id.as_deref().map(check::id), qty: p.qty.map(|n| check::count("qty", n)).transpose()?,
             color: p.color.as_deref().map(|s| check::color("color", s)).transpose()?, image: p.image.as_deref().map(check::id),
             source_url: p.source_url.as_deref().map(|s| web_address("source_url", s)).transpose()?, notes: p.notes.as_deref().map(|s| check::text("notes", s, 5000)).transpose()?,
@@ -58,12 +59,12 @@ impl Fields {
         photo(c, "image", self.image.as_ref().and_then(Option::as_ref))?;
         let (markup, fixed) = self.pricing.unwrap_or_default();
         c.prepare_cached(
-            "UPDATE items SET name = COALESCE(:name, name), type_id = CASE WHEN :type_set THEN :type ELSE type_id END, qty = COALESCE(:qty, qty), color = COALESCE(:color, color),
+            "UPDATE items SET schedule = COALESCE(:schedule, schedule), name = COALESCE(:name, name), type_id = CASE WHEN :type_set THEN :type ELSE type_id END, qty = COALESCE(:qty, qty), color = COALESCE(:color, color),
              image = CASE WHEN :image_set THEN :image ELSE image END, source_url = COALESCE(:url, source_url), notes = COALESCE(:notes, notes), specs = COALESCE(:specs, specs),
              markup = CASE WHEN :pricing_set THEN :markup ELSE markup END, fixed_price = CASE WHEN :pricing_set THEN :fixed ELSE fixed_price END,
              freight = COALESCE(:freight, freight) WHERE id = :id",
         )?.execute(named_params! {
-            ":name": self.name, ":type_set": self.type_id.is_some(), ":type": self.type_id.flatten(), ":qty": self.qty, ":color": self.color, ":image_set": self.image.is_some(),
+            ":schedule": self.schedule.map(ScheduleKind::as_str), ":name": self.name, ":type_set": self.type_id.is_some(), ":type": self.type_id.flatten(), ":qty": self.qty, ":color": self.color, ":image_set": self.image.is_some(),
             ":image": self.image.flatten(), ":url": self.source_url, ":notes": self.notes, ":specs": self.specs, ":pricing_set": self.pricing.is_some(), ":markup": markup, ":fixed": fixed,
             ":freight": self.freight, ":id": id,
         })?;
@@ -120,7 +121,7 @@ async fn add(actor: Actor, Path(project): Path<Id>, Body(b): Body<ItemIn>) -> Re
     let name = check::name("name", &b.name)?;
     let parts = components::check_all(b.components, actor.sees_costs)?;
     let patch = ItemPatch {
-        room_id: None, name: None, type_id: b.type_id, qty: b.qty, color: b.color, image: b.image, source_url: b.source_url, notes: b.notes, specs: b.specs,
+        room_id: None, name: None, schedule: None, type_id: b.type_id, qty: b.qty, color: b.color, image: b.image, source_url: b.source_url, notes: b.notes, specs: b.specs,
         pricing: b.pricing, freight: b.freight, freight_actual: None, freight_decision: None, position: None, components: None,
     };
     let fields = Fields::check(&patch, actor.sees_costs)?;

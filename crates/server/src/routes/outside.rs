@@ -157,9 +157,12 @@ async fn schedules(guest: Guest) -> Res<Json<TradeHome>> {
 fn trade_home(c: &Connection, project: &Id) -> Res<TradeHome> {
     let (studio, project_name) = c.prepare_cached("SELECT s.name, p.name FROM projects p JOIN studio s WHERE p.id = ?")?.query_row([project], |r| Ok((r.get(0)?, r.get(1)?)))?;
     let mut q = c.prepare_cached(
-        "SELECT s.id, s.name, v.* FROM schedules s JOIN revisions v ON v.schedule_id = s.id AND v.number = (SELECT MAX(number) FROM revisions WHERE schedule_id = s.id)
+        "SELECT s.id, s.name, s.kind, v.* FROM schedules s JOIN revisions v ON v.schedule_id = s.id AND v.number = (SELECT MAX(number) FROM revisions WHERE schedule_id = s.id)
          WHERE s.project_id = ? ORDER BY s.rowid",
     )?;
-    let schedules = q.query_map([project], |r| Ok(TradeSchedule { id: r.get("id")?, name: r.get("name")?, revision: revision(r)?, rows: json(r, "rows")? }))?.collect::<Result<_, _>>()?;
+    let schedules = q.query_map([project], |r| {
+        let kind: ScheduleKind = word(r, "kind")?;
+        Ok(TradeSchedule { id: r.get("id")?, name: r.get("name")?, kind, columns: kind.columns(), revision: revision(r)?, rows: json(r, "rows")? })
+    })?.collect::<Result<_, _>>()?;
     Ok(TradeHome { studio, project_name, schedules })
 }

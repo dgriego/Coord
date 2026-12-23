@@ -99,7 +99,7 @@ mod export {
             CfaStatus, FreightDecision, OrderStage, BoardColumn, ColumnIn, ColumnPatch, OrderLine, Board, MoveIn, CfaIn, ReceiveIn, PoStatus, Po, PoDetail, PoPatch, GeneratePosIn, Shipment, ShipmentIn, AckIn,
             ProposalStatus, Decision, ProposalLine, Proposal, ProposalIn, ProposalPatch, Payment, PaymentIn, TimeEntry, TimeIn, TimePatch, Timer, TimerIn, TimerStopIn, TimeSummary, Milestone, MilestoneIn, MilestonePatch,
             InvoiceStatus, InvoiceLineKind, InvoiceLine, Invoice, InvoiceIn, ContractField, FieldKind, ContractTemplate, TemplateIn, TemplatePatch, ContractStatus, Onboarding, ContractValues, FirstPaymentIn,
-            Schedule, ScheduleIn, SchedulePatch, ScheduleRow, ScheduleRowIn, ScheduleRowPatch, RowChange, Revision, ChangeReason, IssueIn,
+            ScheduleKind, ScheduleColumn, Schedule, ScheduleIn, SchedulePatch, ScheduleRow, ScheduleRowIn, ScheduleRowPatch, RowChange, Revision, ChangeReason, IssueIn,
             CardKind, Card, DaybookRow, Daybook, SnoozeIn,
             LinkAudience, OpenIn, Opened, PortalStudio, PortalHome, PortalItem, PortalStep, PortalContract, PortalProposal, PortalProposalLine, PortalInvoice, LineDecisionIn, SignIn, VendorPo, VendorPoLine, TradeHome, TradeSchedule
         )

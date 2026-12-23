@@ -42,24 +42,27 @@ pub fn latest_rows(c: &Connection, schedule: &Id) -> Res<Vec<ScheduleRow>> {
 }
 
 /// What's different, row by row, in words.
-pub fn changes(before: &[ScheduleRow], after: &[ScheduleRow]) -> Vec<RowChange> {
+pub fn changes(kind: ScheduleKind, before: &[ScheduleRow], after: &[ScheduleRow]) -> Vec<RowChange> {
     let old: HashMap<&Id, &ScheduleRow> = before.iter().map(|r| (&r.id, r)).collect();
     let say = |r: &ScheduleRow, what: String| RowChange { row_id: r.id.clone(), tag: r.tag.clone(), name: r.name.clone(), what, reason: String::new(), day: None };
     let mut out: Vec<RowChange> = after.iter().filter_map(|r| match old.get(&r.id) {
         None => Some(say(r, "Added".into())),
-        Some(o) => Some(differences(o, r)).filter(|d| !d.is_empty()).map(|d| say(r, d.join(", "))),
+        Some(o) => Some(differences(kind, o, r)).filter(|d| !d.is_empty()).map(|d| say(r, d.join(", "))),
     }).collect();
     out.extend(before.iter().filter(|o| !after.iter().any(|r| r.id == o.id)).map(|o| say(o, "Removed".into())));
     out
 }
 
-fn differences(old: &ScheduleRow, new: &ScheduleRow) -> Vec<String> {
-    let (was, now) = (old.qty.to_string(), new.qty.to_string());
-    let fields = [
-        ("Tag", &old.tag, &new.tag), ("Name", &old.name, &new.name), ("Location", &old.location, &new.location), ("Quantity", &was, &now),
-        ("Finish", &old.finish, &new.finish), ("Spec", &old.spec, &new.spec), ("Notes", &old.notes, &new.notes),
-    ];
-    fields.into_iter().filter(|(_, a, b)| a != b).map(|(field, a, b)| in_words(field, a, b)).collect()
+fn differences(kind: ScheduleKind, old: &ScheduleRow, new: &ScheduleRow) -> Vec<String> {
+    let mut out: Vec<String> = kind.table().filter_map(|(key, label, _)| {
+        let (was, now) = (old.cell(key), new.cell(key));
+        let field = match key { "name" => "Name", "location" => "Location", "qty" => "Quantity", _ => label };
+        (was != now).then(|| in_words(field, &was, &now))
+    }).collect();
+    if old.image != new.image {
+        out.push(match (&old.image, &new.image) { (None, _) => "Photo added", (_, None) => "Photo removed", _ => "New photo" }.into());
+    }
+    out
 }
 
 /// "Quantity 10 → 12". Long text only says that it changed, because the row itself is right there.
@@ -105,6 +108,6 @@ fn explain(change: RowChange, reasons: &[ChangeReason]) -> Res<RowChange> {
     Ok(RowChange { reason, day, ..change })
 }
 
-fn to_json<T: serde::Serialize>(v: &[T]) -> Res<String> {
+pub fn to_json<T: serde::Serialize + ?Sized>(v: &T) -> Res<String> {
     serde_json::to_string(v).map_err(|e| Fail::internal("revision", e))
 }

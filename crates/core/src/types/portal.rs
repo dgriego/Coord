@@ -43,7 +43,7 @@ wire! {
     pub struct VendorPoLine { pub id: Id, pub name: String, pub qty: Milli, pub unit: String, pub unit_cost: Cents, pub amount: Cents, pub cfa: CfaStatus, pub cfa_note: String, pub cutting_file: Option<Id>, pub damaged: bool }
     pub struct VendorPo { pub studio: String, pub code: String, pub status: PoStatus, pub ship_to: String, pub notes: String, pub lines: Vec<VendorPoLine>, pub total: Cents, pub vendor_ref: String, pub eta: Option<Day>, pub shipments: Vec<Shipment> }
 
-    pub struct TradeSchedule { pub id: Id, pub name: String, pub revision: Revision, pub rows: Vec<ScheduleRow> }
+    pub struct TradeSchedule { pub id: Id, pub name: String, pub kind: ScheduleKind, pub columns: Vec<ScheduleColumn>, pub revision: Revision, pub rows: Vec<ScheduleRow> }
     /// Issued revisions only. Unissued edits never show.
     pub struct TradeHome { pub studio: String, pub project_name: String, pub schedules: Vec<TradeSchedule> }
 }

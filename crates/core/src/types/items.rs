@@ -50,6 +50,8 @@ wire! {
 
     pub struct Item {
         pub id: Id, pub project_id: Id, pub room_id: Id, pub name: String, pub type_id: Option<Id>, pub qty: u32,
+        /// The schedule it belongs on: the one the studio picked, or what its type and name say.
+        pub schedule: Option<ScheduleKind>,
         /// Usually the main material. Fills the card when there is no photo.
         pub color: String, pub image: Option<Id>, pub source_url: String, pub notes: String,
         /// Field name to value, for the fields its type asks for.
@@ -78,7 +80,7 @@ wire! {
     /// `components`, when present, is the whole list. Leaving out a locked one is refused.
     /// People without `sees_costs` can edit everything except `pricing` and `unit_cost`, which are ignored.
     #[ts(optional_fields)]
-    pub struct ItemPatch { pub room_id: Option<Id>, pub name: Option<String>, pub type_id: Option<Id>, pub qty: Option<u32>, pub color: Option<String>, pub image: Option<Id>, pub source_url: Option<String>, pub notes: Option<String>,
+    pub struct ItemPatch { pub room_id: Option<Id>, pub name: Option<String>, pub type_id: Option<Id>, pub schedule: Option<ScheduleKind>, pub qty: Option<u32>, pub color: Option<String>, pub image: Option<Id>, pub source_url: Option<String>, pub notes: Option<String>,
         #[ts(optional, type = "Record<string, string>")]
         pub specs: Option<serde_json::Map<String, serde_json::Value>>,
         pub pricing: Option<Pricing>, pub freight: Option<Cents>, pub freight_actual: Option<Cents>, pub freight_decision: Option<FreightDecision>, pub position: Option<u32>, pub components: Option<Vec<ComponentIn>> }
@@ -86,7 +88,7 @@ wire! {
     #[ts(optional_fields)]
     pub struct ClipIn { pub url: String }
     /// What Coord could read from a product page. Nothing is saved until the item is.
-    pub struct Clip { pub url: String, pub name: String, pub vendor_name: String, pub price: Option<Cents>, pub description: String, pub image: Option<Id>, pub color: Option<String> }
+    pub struct Clip { pub url: String, pub name: String, pub vendor_name: String, pub brand: String, pub model: String, pub price: Option<Cents>, pub description: String, pub image: Option<Id>, pub color: Option<String> }
 }
 
 words! {

@@ -85,6 +85,11 @@ reply; no arrow means 204. M = any member, C = sees costs, O = owner.
 | POST | /pos/{id}/cancel | C. Lines go back to "To order" |
 
 ## Schedules (`schedules.rs`)
+
+Each schedule has a `kind`, which sets its columns (`crates/core/src/kinds.rs`) and what may go on it. A piece goes on the
+kind its `schedule` says: the one the studio picked, or what its type and name say. Only `other` takes anything. A line fills
+from its piece once, brand and model included, and the contractor sees both. Clients never see either.
+
 | | | |
 |-|-|-|
 | GET POST | /projects/{id}/schedules | M → Schedule[] / Schedule |

@@ -26,8 +26,8 @@ test("the electrician has last month's drawing", async ({ page, browser }) => {
   await addPiece(page, "Kitchen", "Glass pendant", { parts: [{ name: "Pendant", from: "Bright Room Lighting", cost: "410" }] })
   await page.goto(`${project}/schedules`)
   await page.getByRole("button", { name: "Lighting" }).click()
-  await page.getByRole("button", { name: "Add from the rooms" }).click()
-  await page.getByRole("dialog").getByRole("button", { name: /Glass pendant/ }).or(page.getByRole("dialog").getByRole("checkbox", { name: /Glass pendant/ })).first().click()
+  await page.getByRole("button", { name: "Add lighting from the rooms, 1 piece" }).click()
+  await expect(page.getByRole("dialog")).toContainText("Glass pendant")
   await page.getByRole("dialog").getByRole("button", { name: "Add 1" }).click()
   await expect(cell(page, "What it is", "L-1")).toHaveValue("Glass pendant")
   await expect(cell(page, "Where", "L-1")).toHaveValue("Kitchen")
@@ -35,6 +35,8 @@ test("the electrician has last month's drawing", async ({ page, browser }) => {
   await write(page, "Qty", "L-2", "10")
   await line(page, "Wall sconce", "L-3")
   await write(page, "Finish", "L-3", "Polished nickel")
+  await write(page, "Brand", "L-3", "Orro")
+  await write(page, "Dimensions", "L-3", "5 × 11 in")
   await line(page, "Under-cabinet tape", "L-4")
   await line(page, "Picture light", "L-5")
 
@@ -45,7 +47,13 @@ test("the electrician has last month's drawing", async ({ page, browser }) => {
 
   const contractor = await outsider(browser, link, true)
   await expect(contractor.getByText("Revision 1", { exact: true })).toBeVisible()
-  await expect(contractor.getByRole("listitem").filter({ hasText: "L-3" })).toContainText("Polished nickel")
+  await expect(contractor.getByRole("listitem").filter({ hasText: "L-3" })).toContainText(/Brand\s*Orro.*Dimensions\s*5 × 11 in.*Polished nickel/)
+  // At a desk it's the whole sheet, without the columns nobody filled in.
+  await contractor.setViewportSize({ width: 1280, height: 800 })
+  await expect(contractor.getByRole("row", { name: /L-3 Wall sconce/ })).toContainText("5 × 11 in")
+  await expect(contractor.getByRole("columnheader", { name: "Brand" })).toBeVisible()
+  await expect(contractor.getByRole("columnheader", { name: "Watts" })).toHaveCount(0)
+  await contractor.setViewportSize({ width: 390, height: 800 })
   await expect(contractor.locator("main")).not.toContainText(/\$|410|Bright Room|Hollis/)
 
   // Three changes. The plan calls the new one L-7, so that is what it's called here.

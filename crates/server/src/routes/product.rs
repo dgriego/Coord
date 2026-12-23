@@ -6,18 +6,22 @@ use serde_json::Value;
 use url::Url;
 
 #[derive(Debug, Default, PartialEq, Eq)]
-pub struct Product { pub name: String, pub vendor_name: String, pub price: Option<Cents>, pub description: String, pub image: Option<Url> }
+pub struct Product { pub name: String, pub vendor_name: String, pub brand: String, pub model: String, pub price: Option<Cents>, pub description: String, pub image: Option<Url> }
 
 /// `base` is where the page was finally found, so short image addresses work.
 pub fn read(base: &Url, html: &str) -> Product {
     let page = Html::parse_document(html);
     let data = described(&page).unwrap_or(Value::Null);
     let brand = text_of(&data["brand"]).or_else(|| text_of(&data["manufacturer"]));
+    let brand = brand.or_else(|| meta(&page, &["product:brand", "og:brand"]));
+    let model = ["model", "mpn", "sku"].iter().find_map(|k| text_of(&data[*k]));
     let host = base.host_str().unwrap_or_default().trim_start_matches("www.").to_owned();
     let title = || first(&page, "title").map(|t| t.text().collect::<String>());
     Product {
         name: tidy(&text_of(&data["name"]).or_else(|| meta(&page, &["og:title", "twitter:title"])).or_else(title).unwrap_or_default(), 200),
-        vendor_name: tidy(&brand.or_else(|| meta(&page, &["product:brand", "og:brand", "og:site_name"])).unwrap_or(host), 200),
+        brand: tidy(brand.as_deref().unwrap_or_default(), 200),
+        model: tidy(&model.unwrap_or_default(), 200),
+        vendor_name: tidy(&brand.or_else(|| meta(&page, &["og:site_name"])).unwrap_or(host), 200),
         price: offered(&data["offers"]).or_else(|| shared_price(&page)),
         description: tidy(&text_of(&data["description"]).or_else(|| meta(&page, &["og:description", "description"])).unwrap_or_default(), 1000),
         image: picture_of(&data["image"]).or_else(|| meta(&page, &["og:image:secure_url", "og:image", "twitter:image"])).and_then(|at| base.join(at.trim()).ok()),
@@ -141,11 +145,11 @@ mod tests {
         let p = page(r#"<html><head><title>Arc | Lamps</title><meta property="og:title" content="Wrong name">
             <script type="application/ld+json">not json</script>
             <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","name":"Lighting"},
-              {"@type":["Product","Thing"],"name":"Arc floor lamp &amp; shade","brand":{"@type":"Brand","name":"Santa &amp; Cole"},
+              {"@type":["Product","Thing"],"name":"Arc floor lamp &amp; shade","sku":"ARC-90","brand":{"@type":"Brand","name":"Santa &amp; Cole"},
                "description":"<p>Brass   stem.</p><p>Linen shade.</p>","image":[{"@type":"ImageObject","url":"/img/arc.jpg"}],
                "offers":[{"@type":"Offer","price":"1,349.00","priceCurrency":"USD"},{"@type":"Offer","price":1299.5,"priceCurrency":"USD"}]}]}</script></head></html>"#);
         assert_eq!(p, Product {
-            name: "Arc floor lamp & shade".into(), vendor_name: "Santa & Cole".into(), price: Some(Cents(129_950)), description: "Brass stem. Linen shade.".into(),
+            name: "Arc floor lamp & shade".into(), vendor_name: "Santa & Cole".into(), brand: "Santa & Cole".into(), model: "ARC-90".into(), price: Some(Cents(129_950)), description: "Brass stem. Linen shade.".into(),
             image: Some(Url::parse("https://www.lamps.example/img/arc.jpg").unwrap()),
         });
     }
@@ -154,7 +158,7 @@ mod tests {
     fn falls_back_to_what_is_shared_then_to_the_title() {
         let p = page(r#"<head><title>Arc | Lamps</title><meta property="og:title" content="Arc lamp"><meta property="og:site_name" content="Lamps Inc">
             <meta property="og:image" content="//cdn.example/arc.png"><meta name="description" content="A lamp."><meta property="product:price:amount" content="$89.5"></head>"#);
-        assert_eq!((p.name.as_str(), p.vendor_name.as_str(), p.price, p.description.as_str()), ("Arc lamp", "Lamps Inc", Some(Cents(8950)), "A lamp."));
+        assert_eq!((p.name.as_str(), p.vendor_name.as_str(), p.brand.as_str(), p.price, p.description.as_str()), ("Arc lamp", "Lamps Inc", "", Some(Cents(8950)), "A lamp."));
         assert_eq!(p.image.unwrap().as_str(), "https://cdn.example/arc.png");
         let bare = page("<title> Arc\n lamp </title>");
         assert_eq!((bare.name.as_str(), bare.vendor_name.as_str(), bare.price, bare.image), ("Arc lamp", "lamps.example", None, None));

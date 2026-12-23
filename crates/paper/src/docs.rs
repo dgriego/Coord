@@ -88,9 +88,11 @@ pub fn invoice(head: &Head, to: &To, day: &str, upfront_name: &str, pay: &str, i
 }
 
 #[derive(Serialize)]
-struct Plan<'a> { #[serde(flatten)] top: Top, project: &'a str, note: &'a str, rows: Vec<PlanRow<'a>>, changes: Vec<PlanChange<'a>>, changes_title: String }
+struct Plan<'a> { #[serde(flatten)] top: Top, project: &'a str, note: &'a str, columns: Vec<PlanColumn>, rows: Vec<PlanRow>, changes: Vec<PlanChange<'a>>, changes_title: String }
 #[derive(Serialize)]
-struct PlanRow<'a> { tag: &'a str, name: &'a str, location: &'a str, qty: u32, finish: &'a str, spec: &'a str, notes: &'a str, changed: String, picture: Option<usize>, color: &'static str }
+struct PlanColumn { key: &'static str, label: &'static str, share: u8 }
+#[derive(Serialize)]
+struct PlanRow { cells: Vec<String>, changed: String, picture: Option<usize>, color: &'static str }
 #[derive(Serialize)]
 struct PlanChange<'a> { tag: &'a str, what: String, reason: &'a str, day: String }
 
@@ -98,15 +100,17 @@ pub fn schedule(head: &Head, project: &str, day: &str, s: &TradeSchedule, pictur
     let (names, files) = numbered(pictures);
     let first = s.revision.number <= 1;
     let changes: &[RowChange] = if first { &[] } else { &s.revision.changes };
+    // A column nobody filled in gives its room to the others.
+    let columns: Vec<_> = s.kind.table().filter(|(key, ..)| matches!(*key, "tag" | "name") || s.rows.iter().any(|r| !r.cell(key).is_empty())).map(|(key, label, share)| PlanColumn { key, label, share }).collect();
     let rows = s.rows.iter().map(|r| {
         let changed = changes.iter().filter(|c| c.row_id == r.id).map(|c| c.what.clone()).collect::<Vec<_>>().join(", ");
         let picture = find(&names, r.image.as_ref());
-        PlanRow { tag: &r.tag, name: &r.name, location: &r.location, qty: r.qty, finish: &r.finish, spec: &r.spec, notes: &r.notes, changed, picture, color: "#ffffff" }
+        PlanRow { cells: columns.iter().map(|c| r.cell(c.key)).collect(), changed, picture, color: "#ffffff" }
     }).collect();
     let kind = if s.name.to_lowercase().ends_with("schedule") { s.name.clone() } else { format!("{} schedule", s.name) };
     let number = if s.revision.number == 0 { "Draft, not issued".into() } else { format!("Revision {}", s.revision.number) };
     let plan = Plan {
-        top: Top::new(head, &kind, &number, day), project, note: &s.revision.note, rows,
+        top: Top::new(head, &kind, &number, day), project, note: &s.revision.note, rows, columns,
         changes: changes.iter().map(|c| PlanChange { tag: &c.tag, what: format!("{}: {}", c.name, c.what), reason: &c.reason, day: c.day.as_deref().map(long_day).unwrap_or_default() }).collect(),
         changes_title: format!("What changed since revision {}", s.revision.number.saturating_sub(1)),
     };

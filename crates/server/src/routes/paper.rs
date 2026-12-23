@@ -154,7 +154,7 @@ fn invoice_sheet(c: &Connection, inv: Invoice) -> Res<Sheet> {
 
 /// An issued revision, the newest unless one is named. Before the first, the rows as they are now.
 fn schedule_sheet(c: &Connection, id: &Id, number: Option<u32>) -> Res<Sheet> {
-    let (project, name): (Id, String) = c.prepare_cached("SELECT project_id, name FROM schedules WHERE id = ?")?.query_row([id], |r| Ok((r.get(0)?, r.get(1)?)))?;
+    let (project, name, kind): (Id, String, ScheduleKind) = c.prepare_cached("SELECT project_id, name, kind FROM schedules WHERE id = ?")?.query_row([id], |r| Ok((r.get(0)?, r.get(1)?, word(r, "kind")?)))?;
     let issued = c.prepare_cached("SELECT * FROM revisions WHERE schedule_id = ?1 AND (?2 IS NULL OR number = ?2) ORDER BY number DESC LIMIT 1")?
         .query_row((id, number), |r| Ok((revision(r)?, json(r, "rows")?))).optional()?;
     let (revision, rows) = match issued {
@@ -165,6 +165,6 @@ fn schedule_sheet(c: &Connection, id: &Id, number: Option<u32>) -> Res<Sheet> {
     let (Studio { head, .. }, To { project, .. }, day) = (studio(c)?, to(c, &project)?, dated(c, Some(revision.issued))?);
     let pictures = rows.iter().filter_map(|r: &ScheduleRow| r.image.clone()).collect();
     let file = if revision.number == 0 { format!("{name}, draft.pdf") } else { format!("{name}, revision {}.pdf", revision.number) };
-    let s = TradeSchedule { id: id.clone(), name, revision, rows };
+    let s = TradeSchedule { id: id.clone(), name, kind, columns: kind.columns(), revision, rows };
     Ok(Sheet { name: file, pictures, print: Box::new(move |pictures| coord_paper::schedule(&head, &project, &day, &s, pictures)) })
 }

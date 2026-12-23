@@ -1,25 +1,29 @@
 .sched-tag { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 10px; background: var(--tint); font-weight: 650; color: var(--ink-2); }
 .input.title-edit { height: 38px; margin-left: -6px; padding: 0 6px; font-size: 28px; font-weight: 650; letter-spacing: -0.02em; border-radius: 9px; }
 
+.page:has(.grid-card) { max-width: 1680px; }
 .grid-card { overflow: hidden; }
 /* Relative, so the words only a screen reader hears scroll with it instead of widening the page. */
 .grid-scroll { position: relative; overflow-x: auto; }
-.grid-table { width: 100%; min-width: 940px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
-.grid-table th { height: 36px; padding: 0 10px; text-align: left; font-size: 12px; font-weight: 560; color: var(--muted); background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.grid-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+.grid-table th { height: 36px; padding: 0 8px; text-align: left; font-size: 12px; font-weight: 560; color: var(--muted); background: var(--surface-2); border-bottom: 1px solid var(--line); }
 .grid-table td { position: relative; height: 44px; padding: 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .grid-table td + td:not(.grid-x) { border-left: 1px solid color-mix(in oklab, var(--line) 55%, transparent); }
-.grid-table .input { height: 43px; padding: 0 10px; border-radius: 0; box-shadow: none; background: transparent; font-size: 13.5px; text-overflow: ellipsis; }
+.grid-table .input { border-radius: 0; box-shadow: none; background: transparent; font-size: 13.5px; }
 .grid-table .input:hover { background: var(--surface-2); }
 .grid-table .input:focus { position: relative; z-index: 1; background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
-.grid-table [data-key="tag"] { width: 84px; } .grid-table [data-key="tag"] .input { font-weight: 650; font-variant-numeric: tabular-nums; }
-.grid-table [data-key="name"] { width: 21%; } .grid-table [data-key="name"] .input { font-weight: 560; }
-.grid-table [data-key="location"] { width: 15%; } .grid-table [data-key="finish"] { width: 13%; } .grid-table [data-key="spec"] { width: 21%; }
-.grid-table [data-key="qty"] { width: 62px; } .grid-table [data-key="qty"] .input { font-variant-numeric: tabular-nums; }
+.grid-table .input.wraps { min-height: 60px; height: 100%; padding: 9px 8px; line-height: 19px; }
+.grid-table [data-key="photo"] { width: 68px; } .grid-table [data-key="tag"] { width: 62px; } .grid-table [data-key="tag"] .input { font-weight: 650; font-variant-numeric: tabular-nums; }
+.grid-table [data-key="name"] { width: 165px; } .grid-table [data-key="name"] .input { font-weight: 560; } .grid-table .changed [data-key="name"] .input { min-height: 0; height: auto; }
+.grid-table [data-key="spec"], .grid-table [data-key="notes"] { width: 120px; }
+.grid-table [data-key="qty"] { width: 52px; } .grid-table [data-key="qty"] .input { font-variant-numeric: tabular-nums; }
+.grid-table .drop-zone { display: grid; place-items: center; width: 52px; height: 52px; min-height: 0; margin: 4px 7px; padding: 0; border-radius: 8px; overflow: hidden; }
+.grid-table .drop-zone img { width: 100%; height: 100%; object-fit: cover; }
 .grid-x { width: 40px; text-align: center; } .grid-x .btn { margin-top: 8px; opacity: 0; } tr:hover .grid-x .btn, .grid-x .btn:focus-visible { opacity: 1; }
 .grid-table .changed td { background: color-mix(in oklab, var(--warn-tint) 60%, transparent); }
 .grid-table .changed td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 .grid-change { display: block; font-size: 12px; font-weight: 560; color: var(--warn); }
-.grid-table .grid-change { padding: 0 10px 8px; margin-top: -7px; }
+.grid-table .grid-change { padding: 0 8px 8px; margin-top: -5px; }
 .grid-add { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; }
 .grid-new { display: flex; align-items: center; gap: 4px; flex: 1; max-width: 420px; color: var(--muted); }
 .grid-new .input { color: var(--ink); }

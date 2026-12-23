@@ -32,8 +32,8 @@ async fn clip(State(ctx): State<Ctx>, actor: Actor, Body(b): Body<ClipIn>) -> Re
         }
         None => (None, None),
     };
-    let Product { name, vendor_name, price, description, .. } = found;
-    Ok(Json(Clip { url: url.into(), name, vendor_name, price, description, image, color }))
+    let Product { name, vendor_name, brand, model, price, description, .. } = found;
+    Ok(Json(Clip { url: url.into(), name, vendor_name, brand, model, price, description, image, color }))
 }
 
 fn unread() -> Fail {

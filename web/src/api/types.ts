@@ -191,6 +191,10 @@ export type ComponentIn = {
 id?: string, name: string, vendor_id?: string, qty: Milli, unit: string, unit_cost?: Cents, com: boolean, ship_to: string, };
 export type Item = { id: string, project_id: string, room_id: string, name: string, type_id: string | null, qty: number, 
 /**
+ * The schedule it belongs on: the one the studio picked, or what its type and name say.
+ */
+schedule: ScheduleKind | null, 
+/**
  * Usually the main material. Fills the card when there is no photo.
  */
 color: string, image: string | null, source_url: string, notes: string, 
@@ -215,9 +219,9 @@ client_note: string, journey: Journey,
  */
 flag: string | null, position: number, };
 export type ItemIn = { room_id: string, name: string, type_id?: string, qty?: number, color?: string, image?: string, source_url?: string, notes?: string, specs?: Record<string, string>, pricing?: Pricing, freight?: Cents, components: Array<ComponentIn>, };
-export type ItemPatch = { room_id?: string, name?: string, type_id?: string, qty?: number, color?: string, image?: string, source_url?: string, notes?: string, specs?: Record<string, string>, pricing?: Pricing, freight?: Cents, freight_actual?: Cents, freight_decision?: FreightDecision, position?: number, components?: Array<ComponentIn>, };
+export type ItemPatch = { room_id?: string, name?: string, type_id?: string, schedule?: ScheduleKind, qty?: number, color?: string, image?: string, source_url?: string, notes?: string, specs?: Record<string, string>, pricing?: Pricing, freight?: Cents, freight_actual?: Cents, freight_decision?: FreightDecision, position?: number, components?: Array<ComponentIn>, };
 export type CostView = { cost: Cents, margin: Cents, pricing: Pricing, };
-export type Clip = { url: string, name: string, vendor_name: string, price: Cents | null, description: string, image: string | null, color: string | null, };
+export type Clip = { url: string, name: string, vendor_name: string, brand: string, model: string, price: Cents | null, description: string, image: string | null, color: string | null, };
 export type ClipIn = { url: string, };
 export type CfaStatus = "off" | "waiting" | "review" | "approved" | "rejected";
 export type FreightDecision = "bill" | "absorb";
@@ -315,7 +319,9 @@ export type FirstPaymentIn = { amount?: Cents, waived?: boolean,
  * Recording it needs no Stripe: "Check 1042". 
  */
 paid?: PaymentIn, };
-export type Schedule = { id: string, project_id: string, name: string, 
+export type ScheduleKind = "lighting" | "plumbing" | "finishes" | "hardware" | "windows" | "appliances" | "furniture" | "other";
+export type ScheduleColumn = { key: string, label: string, };
+export type Schedule = { id: string, project_id: string, name: string, kind: ScheduleKind, columns: Array<ScheduleColumn>, 
 /**
  * "L" suggests L-1, L-2. Every tag stays editable, to match the floor plan.
  */
@@ -324,11 +330,23 @@ prefix: string, rows: Array<ScheduleRow>, revisions: Array<Revision>,
  * What is different from the last issued revision.
  */
 changes: Array<RowChange>, };
-export type ScheduleIn = { name: string, prefix: string, };
+export type ScheduleIn = { name: string, prefix: string, 
+/**
+ * Left out, the name says.
+ */
+kind?: ScheduleKind, };
 export type SchedulePatch = { name?: string, prefix?: string, };
-export type ScheduleRow = { id: string, item_id: string | null, tag: string, name: string, location: string, qty: number, finish: string, spec: string, notes: string, image: string | null, };
-export type ScheduleRowIn = { item_id?: string, tag?: string, name?: string, location?: string, qty?: number, finish?: string, spec?: string, notes?: string, };
-export type ScheduleRowPatch = { tag?: string, name?: string, location?: string, qty?: number, finish?: string, spec?: string, notes?: string, };
+export type ScheduleRow = { id: string, item_id: string | null, tag: string, name: string, location: string, qty: number, finish: string, spec: string, notes: string, 
+/**
+ * What the kind's own columns say, by key. Revisions from before there were any have none.
+ */
+details: Record<string, string>, 
+/**
+ * The line's own photo, or its piece's.
+ */
+image: string | null, };
+export type ScheduleRowIn = { item_id?: string, tag?: string, name?: string, location?: string, qty?: number, finish?: string, spec?: string, notes?: string, image?: string, details?: Record<string, string>, };
+export type ScheduleRowPatch = { tag?: string, name?: string, location?: string, qty?: number, finish?: string, spec?: string, notes?: string, image?: string, details?: Record<string, string>, };
 export type RowChange = { row_id: string, tag: string, name: string, 
 /**
  * "Quantity 10 → 12", "Added", "Removed".
@@ -410,4 +428,4 @@ seen?: string, };
 export type VendorPo = { studio: string, code: string, status: PoStatus, ship_to: string, notes: string, lines: Array<VendorPoLine>, total: Cents, vendor_ref: string, eta: string | null, shipments: Array<Shipment>, };
 export type VendorPoLine = { id: string, name: string, qty: Milli, unit: string, unit_cost: Cents, amount: Cents, cfa: CfaStatus, cfa_note: string, cutting_file: string | null, damaged: boolean, };
 export type TradeHome = { studio: string, project_name: string, schedules: Array<TradeSchedule>, };
-export type TradeSchedule = { id: string, name: string, revision: Revision, rows: Array<ScheduleRow>, };
+export type TradeSchedule = { id: string, name: string, kind: ScheduleKind, columns: Array<ScheduleColumn>, revision: Revision, rows: Array<ScheduleRow>, };

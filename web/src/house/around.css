@@ -13,9 +13,9 @@
 @media (min-width: 900px) {
   .house-look .work:not(.trade) { max-width: 1080px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px 40px; align-items: start; } .house-look .work-head { grid-column: 1 / -1; }
   .house-look .work-do { display: grid; gap: 16px; } .house-look .work-do + .work-order { position: sticky; top: 24px; }
-  .house-look .tag-row > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; } .house-look .tag-row > div > :not(.tag-facts) { grid-column: 1; justify-self: start; } .house-look .tag-facts { grid-column: 2; grid-row: 1 / span 4; } .house-look .trade { max-width: 900px; }
 }
 .house-look .work-head { border-bottom: 3px solid var(--ink); padding: 0 0 16px; } .house-look .work-head h1 { font-size: 40px; }
+.house-look .trade .work-head > p:first-child { font-family: var(--serif); font-size: 20px; font-weight: 640; color: var(--ink); }
 .house-look .work-card { border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 20px; }
 .house-look .work-now { background: #ffedc2; padding: 22px 20px; border: 0; }
 @media (max-width: 860px) { .house-look .door-neighborhood { height: 170px; position: static; } .door-neighborhood .world { border-bottom-width: 18px; } .door-neighborhood svg { max-height: 120px; } .house-look .door-other { width: auto; } }

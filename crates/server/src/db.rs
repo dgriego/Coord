@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 /// Append a step to change the schema. Never edit one that has shipped.
 const CONTROL: &[&str] = &[include_str!("sql/control.sql")];
-const STUDIO: &[&str] = &[include_str!("sql/studio.sql"), include_str!("sql/studio-2-house.sql")];
+const STUDIO: &[&str] = &[include_str!("sql/studio.sql"), include_str!("sql/studio-2-house.sql"), include_str!("sql/studio-3-schedules.sql")];
 
 #[derive(Clone)]
 pub struct Db(Arc<Mutex<Connection>>);

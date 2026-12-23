@@ -51,7 +51,8 @@ pub fn items(c: &Connection, pick: Pick, view: View) -> Res<Vec<Item>> {
         parts.entry(item).or_default().push(part);
     }
     let mut q = c.prepare_cached(&format!(
-        "SELECT i.* FROM items i JOIN rooms r ON r.id = i.room_id WHERE {filter} ORDER BY r.position, i.position, i.created"
+        "SELECT i.*, t.name AS type_name, g.name AS type_group FROM items i JOIN rooms r ON r.id = i.room_id
+         LEFT JOIN item_types t ON t.id = i.type_id LEFT JOIN item_types g ON g.id = t.parent_id WHERE {filter} ORDER BY r.position, i.position, i.created"
     ))?;
     let rows = q.query_map(params, |r| {
         let id: Id = r.get("id")?;
@@ -107,14 +108,22 @@ fn item(r: &Row, parts: Vec<Part>, view: View) -> rusqlite::Result<Item> {
     let show = view == View::WithCosts;
     let components = parts.into_iter().map(|p| Component { unit_cost: show.then_some(p.cost), ..p.c }).collect();
     let specs: String = r.get("specs")?;
+    let name: String = r.get("name")?;
     Ok(Item {
-        id: r.get("id")?, project_id: r.get("project_id")?, room_id: r.get("room_id")?, name: r.get("name")?, type_id: r.get("type_id")?,
+        schedule: belongs_on(r, &name)?,
+        id: r.get("id")?, project_id: r.get("project_id")?, room_id: r.get("room_id")?, name, type_id: r.get("type_id")?,
         qty: r.get("qty")?, color: r.get("color")?, image: r.get("image")?, source_url: r.get("source_url")?, notes: r.get("notes")?,
         specs: serde_json::from_str(&specs).unwrap_or_default(), components,
         costs: show.then_some(CostView { cost, margin: price - cost, pricing }), price, agreed: agreed.is_some(),
         freight: Cents(r.get("freight")?), freight_actual: r.get::<_, Option<i64>>("freight_actual")?.map(Cents), freight_decision: maybe_word(r, "freight_decision")?,
         client, client_note: r.get("client_note")?, journey, flag, position: r.get("position")?,
     })
+}
+
+/// The studio's own pick, then what its type says, then its name.
+fn belongs_on(r: &Row, name: &str) -> rusqlite::Result<Option<ScheduleKind>> {
+    let (kind, group): (Option<String>, Option<String>) = (r.get("type_name")?, r.get("type_group")?);
+    Ok(maybe_word(r, "schedule")?.or_else(|| [kind.as_deref(), group.as_deref(), Some(name)].into_iter().flatten().find_map(ScheduleKind::of)))
 }
 
 fn flag(parts: &[Part]) -> Option<String> {

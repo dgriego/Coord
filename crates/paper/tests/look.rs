@@ -73,17 +73,24 @@ fn an_invoice() {
 
 #[test]
 fn a_schedule() {
-    let row = |id: &str, name: &str, location: &str, qty, finish: &str, spec: &str| ScheduleRow { id: id.into(), item_id: None, tag: id.into(), name: name.into(), location: location.into(), qty, finish: finish.into(), spec: spec.into(), notes: String::new(), image: None };
+    let row = |id: &str, name: &str, location: &str, qty, finish: &str, details: &[(&str, &str)]| ScheduleRow {
+        id: id.into(), item_id: None, tag: id.into(), name: name.into(), location: location.into(), qty, finish: finish.into(), spec: String::new(), notes: String::new(),
+        details: details.iter().map(|(k, v)| ((*k).into(), (*v).into())).collect(), image: None,
+    };
     let change = |id: &str, name: &str, what: &str, reason: &str| RowChange { row_id: id.into(), tag: id.into(), name: name.into(), what: what.into(), reason: reason.into(), day: Some("2026-12-11".into()) };
     let s = TradeSchedule {
-        id: "s".into(), name: "Lighting".into(),
+        id: "s".into(), name: "Lighting".into(), kind: ScheduleKind::Lighting, columns: ScheduleKind::Lighting.columns(),
         revision: Revision { number: 2, issued: At(0), by: "sam".into(), note: "Two more downlights, bath sconces added".into(), changes: vec![change("L-2", "Recessed downlight, 3 in trimless", "Quantity 10 → 12", "The island grew by two feet"), change("L-4", "Vanity sconce, aged brass", "Added", "Bath joined the scope")] },
-        rows: vec![row("L-1", "Blown-glass pendant, smoke", "Over island", 3, "Smoke glass, black canopy", "E26 LED 2700K"), row("L-2", "Recessed downlight, 3 in trimless", "Kitchen ceiling", 12, "Flush white", "Integrated LED 2700K"), row("L-3", "Under-cabinet LED tape", "Under uppers", 4, "Aluminum channel", "2700K, 24V"), row("L-4", "Vanity sconce, aged brass", "Either side of mirror", 2, "Aged brass", "G9 LED 3000K")],
+        rows: vec![
+            row("L-1", "Blown-glass pendant, smoke", "Over island", 3, "Smoke glass, black canopy", &[("brand", "Bright Room"), ("model", "BR-PND-14-SMK"), ("size", "14 in dia × 16 in H"), ("bulb", "E26 LED"), ("watts", "9 W"), ("temp", "2700K"), ("mount", "30 in above island"), ("dimming", "ELV")]),
+            row("L-2", "Recessed downlight, 3 in trimless", "Kitchen ceiling", 12, "Flush white", &[("temp", "2700K")]), row("L-3", "Under-cabinet LED tape", "Under uppers", 4, "Aluminum channel", &[]), row("L-4", "Vanity sconce, aged brass", "Either side of mirror", 2, "Aged brass", &[]),
+        ],
     };
     let text = keep("schedule.pdf", schedule(&head(), "Hillside Residence", "2026-12-12", &s, Pictures::new()).unwrap());
-    for wanted in ["Lighting schedule", "Revision 2", "Quantity 10 → 12", "The island grew by two feet", "L-4"] {
+    for wanted in ["Lighting schedule", "Revision 2", "Quantity 10 → 12", "The island grew by two feet", "L-4", "Bright Room", "2700K"] {
         assert!(text.contains(wanted), "{wanted} in {text}");
     }
+    assert!(!text.contains("Notes"), "an empty column is left out");
 }
 
 #[test]

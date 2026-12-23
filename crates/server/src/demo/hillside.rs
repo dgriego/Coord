@@ -12,6 +12,11 @@ use coord_core::types::*;
 const WORKROOM: &str = "Northside Upholstery\n220 Mill Road\nPortland, OR 97210";
 const SITE: &str = "Hillside Residence, job site\n12 Hill Road\nPortland, OR 97221";
 
+/// A small drawing of the thing, made for the sample, so no maker's photo is used.
+macro_rules! picture {
+    ($s:expr, $name:literal) => { $s.file(concat!($name, ".jpg"), "image/jpeg", include_bytes!(concat!("photos/", $name, ".jpg"))) };
+}
+
 pub fn build(s: &Seed, shop: &Shop) -> Res<()> {
     let hill = project(s, &Client {
         name: "Hillside Residence", code: "HILL", color: "#7b8b69", house: HouseStyle::Craftsman, client: "The Hollis family", address: "12 Hill Road, Portland, OR 97221", lead: SAM, team: &[SAM, JO, LEE],
@@ -23,7 +28,7 @@ pub fn build(s: &Seed, shop: &Shop) -> Res<()> {
     s.sign(&hill, &first, "Dana Hollis", 32)?;
     s.pay(&first, "Bank transfer", 30)?;
     orders(s, shop, &hill, &items)?;
-    lighting(s, &hill, &items)?;
+    schedules_for_the_builder(s, &hill, &items)?;
     let second = ["rug", "bed", "nightstands", "pendants"].map(|k| items[k].clone());
     let second = s.propose(&hill, &second, "Next up: the rug that ties the living room together, and everything for the bedroom.", 9)?;
     s.c.execute("UPDATE proposals SET opened = ? WHERE id = ?", (Seed::ago(3), second))?;
@@ -76,13 +81,14 @@ fn items(s: &Seed, shop: &Shop, hill: &Id) -> Res<Named> {
             specs: &[("Frame style", "Channel back"), ("Welt detail", "None"), ("Leg finish", "Hidden plinth")], parts: &one("Bed", &v["harbor"], 320_000, 1_000) }),
         ("nightstands", &bedroom, Thing { name: "Walnut nightstand", kind: Some(&t["Case goods"]), qty: 2, color: "#7a5a3f", image: grain("Black walnut, oiled.png", "#7a5a3f")?, markup: 280_000, freight: 0,
             specs: &[("Dimensions", "24 × 18 × 26 in"), ("Wood", "Black walnut"), ("Finish", "Oil")], parts: &one("Nightstand", &v["harbor"], 78_000, 2_000) }),
-        ("pendants", &kitchen, Thing { name: "Blown-glass pendant, smoke", kind: Some(&t["Pendant"]), qty: 3, color: "#6f6a66", image: None, markup: 300_000, freight: 9_000,
-            specs: &[("Lamping", "E26 LED 2700K"), ("Finish", "Smoke glass"), ("Dimmable", "Yes"), ("Mounting height", "30 in above island"), ("Canopy finish", "Black")], parts: &one("Pendant", &v["bright"], 36_500, 3_000) }),
+        ("pendants", &kitchen, Thing { name: "Blown-glass pendant, smoke", kind: Some(&t["Pendant"]), qty: 3, color: "#6f6a66", image: Some(picture!(s, "pendant")?), markup: 300_000, freight: 9_000,
+            specs: &[("Lamping", "E26 LED, included"), ("Finish", "Smoke glass, black canopy"), ("Brand", "Orro"), ("Model", "GL-14-SMK"), ("Dimensions", "14 in dia × 16 in high"), ("Wattage", "9 W"), ("Color temperature", "2700K"), ("Dimmable", "Yes"), ("Mounting height", "30 in above island"), ("Canopy finish", "Black")], parts: &one("Pendant", &v["bright"], 36_500, 3_000) }),
         ("stools", &kitchen, Thing { name: "Leather counter stool", kind: Some(&t["Upholstered seating"]), qty: 3, color: "#8b5e3c", image: None, markup: 250_000, freight: 0,
             specs: &[("Frame style", "Sling"), ("Seat height", "26 in"), ("Leg finish", "Blackened steel")], parts: &one("Counter stool", &v["harbor"], 64_000, 3_000) }),
-        ("sconces", &bath, Thing { name: "Vanity sconce, aged brass", kind: Some(&t["Sconce"]), qty: 2, color: "#b8955a", image: None, markup: 300_000, freight: 0,
-            specs: &[("Lamping", "G9 LED 3000K"), ("Finish", "Aged brass"), ("Dimmable", "Yes"), ("Center height", "66 in"), ("Backplate size", "5 in round")], parts: &one("Sconce", &v["bright"], 29_800, 2_000) }),
-        ("tile", &bath, Thing { name: "Zellige wall tile, chalk", kind: None, qty: 1, color: "#ece7dc", image: None, markup: 200_000, freight: 0, specs: &[],
+        ("sconces", &bath, Thing { name: "Vanity sconce, aged brass", kind: Some(&t["Sconce"]), qty: 2, color: "#b8955a", image: Some(picture!(s, "sconce")?), markup: 300_000, freight: 0,
+            specs: &[("Lamping", "G9 LED"), ("Finish", "Aged brass"), ("Brand", "Halden"), ("Model", "VS-5-AB"), ("Dimensions", "5 × 11 × 6 in"), ("Wattage", "4 W"), ("Color temperature", "3000K"), ("Dimmable", "Yes"), ("Center height", "66 in"), ("Backplate size", "5 in round")], parts: &one("Sconce", &v["bright"], 29_800, 2_000) }),
+        ("tile", &bath, Thing { name: "Zellige wall tile, chalk", kind: None, qty: 1, color: "#ece7dc", image: Some(picture!(s, "tile")?), markup: 200_000, freight: 0,
+            specs: &[("Brand", "Tessel Works"), ("Model", "ZL-CHALK-4"), ("Color", "Chalk"), ("Size", "4 × 4 in"), ("Finish", "Gloss"), ("Pattern", "Straight stack"), ("Grout", "Bone, 1/16 in")],
             parts: &[Part { name: "Tile, 4 × 4 in", vendor: &v["oakwell"], cost: 2_400, qty: 85_000, unit: "sq ft", com: false, ship_to: SITE }] }),
     ];
     things.into_iter().map(|(key, room, thing)| Ok((key, s.item(hill, room, &thing)?))).collect()
@@ -112,20 +118,49 @@ fn latest(s: &Seed, items: &Named) -> Res<()> {
     s.happened(1)
 }
 
-fn lighting(s: &Seed, hill: &Id, items: &Named) -> Res<()> {
-    let c = s.c;
-    let id = schedules::create(c, hill, &ScheduleIn { name: "Lighting".into(), prefix: "L".into() })?;
-    let row = |item: Option<&str>, name: Option<&str>, location: &str, qty, finish: &str, spec: &str| ScheduleRowIn {
-        item_id: item.map(|i| items[i].clone()), tag: None, name: name.map(Into::into), location: Some(location.into()), qty: Some(qty), finish: Some(finish.into()), spec: Some(spec.into()), notes: None,
-    };
-    schedules::add_row(c, &id, row(Some("pendants"), None, "Over island", 3, "Smoke glass, black canopy", "E26 LED 2700K"))?;
-    let downlights = schedules::add_row(c, &id, row(None, Some("Recessed downlight, 3 in trimless"), "Kitchen ceiling", 10, "Flush white", "Integrated LED 2700K"))?;
-    schedules::add_row(c, &id, row(None, Some("Under-cabinet LED tape"), "Under uppers", 4, "Aluminum channel", "2700K, 24V"))?;
-    revisions::issue(c, &id, &IssueIn { note: "First issue for electrical pricing".into(), reasons: vec![] }, &s.people[JO], s.by(JO))?;
-    c.execute("UPDATE revisions SET issued = ?", [Seed::ago(14)])?;
-    s.happened(14)?;
-    c.execute("UPDATE schedule_rows SET qty = 12 WHERE id = ?", [downlights])?;
-    schedules::add_row(c, &id, row(Some("sconces"), None, "Either side of mirror", 2, "Aged brass", "G9 LED 3000K")).map(|_| ())
+/// One line. A piece fills in what it already says, and the rest is typed.
+struct Line<'a> { item: Option<&'a str>, name: &'a str, photo: Option<Id>, location: &'a str, qty: u32, finish: &'a str, notes: &'a str, details: &'a [(&'a str, &'a str)] }
+
+fn line(s: &Seed, schedule: &Id, items: &Named, l: Line) -> Res<Id> {
+    schedules::add_row(s.c, schedule, ScheduleRowIn {
+        item_id: l.item.map(|i| items[i].clone()), tag: None, name: Some(l.name.into()), location: Some(l.location.into()), qty: Some(l.qty), finish: Some(l.finish.into()), spec: None, notes: Some(l.notes.into()),
+        image: l.photo, details: Some(l.details.iter().map(|(k, v)| ((*k).into(), (*v).into())).collect()),
+    })
+}
+fn schedule(s: &Seed, hill: &Id, name: &str, prefix: &str) -> Res<Id> {
+    schedules::create(s.c, hill, &ScheduleIn { name: name.into(), prefix: prefix.into(), kind: None })
+}
+fn first_issue(s: &Seed, id: &Id, note: &str, days: i64) -> Res<()> {
+    revisions::issue(s.c, id, &IssueIn { note: note.into(), reasons: vec![] }, &s.people[JO], s.by(JO))?;
+    s.c.execute("UPDATE revisions SET issued = ? WHERE schedule_id = ?", (Seed::ago(days), id))?;
+    s.happened(days)
+}
+
+/// Lighting went out once and has changed since. Plumbing is out, and finishes are still being written.
+fn schedules_for_the_builder(s: &Seed, hill: &Id, items: &Named) -> Res<()> {
+    let lights = schedule(s, hill, "Lighting", "L")?;
+    line(s, &lights, items, Line { item: Some("pendants"), name: "", photo: None, location: "Over island", qty: 3, finish: "", notes: "Center on the island, not the room", details: &[] })?;
+    let downlights = line(s, &lights, items, Line { item: None, name: "Recessed downlight, 3 in trimless", photo: Some(picture!(s, "downlight")?), location: "Kitchen ceiling", qty: 10, finish: "Flush white", notes: "",
+        details: &[("brand", "Lineal"), ("model", "R3-TL-27"), ("size", "3 in opening, 5 in deep"), ("bulb", "Integrated LED"), ("watts", "9 W"), ("temp", "2700K"), ("mount", "Recessed, IC rated"), ("dimming", "0-10 V")] })?;
+    line(s, &lights, items, Line { item: None, name: "Under-cabinet LED tape", photo: Some(picture!(s, "tape")?), location: "Under uppers", qty: 4, finish: "Aluminum channel", notes: "Driver goes in the pantry",
+        details: &[("brand", "Lineal"), ("model", "T24-27"), ("size", "8 ft run, cut on site"), ("bulb", "LED tape, 24 V"), ("watts", "4 W per ft"), ("temp", "2700K"), ("mount", "Front edge, facing back"), ("dimming", "ELV")] })?;
+    first_issue(s, &lights, "First issue for electrical pricing", 14)?;
+    s.c.execute("UPDATE schedule_rows SET qty = 12 WHERE id = ?", [downlights])?;
+    line(s, &lights, items, Line { item: Some("sconces"), name: "", photo: None, location: "Either side of mirror", qty: 2, finish: "", notes: "", details: &[] })?;
+
+    let water = schedule(s, hill, "Plumbing", "P")?;
+    line(s, &water, items, Line { item: None, name: "Widespread lavatory faucet", photo: Some(picture!(s, "faucet")?), location: "Primary bath, vanity", qty: 2, finish: "Unlacquered brass", notes: "",
+        details: &[("brand", "Rivermark"), ("model", "WS-410-UB"), ("size", "8 in spread, 6 in reach"), ("rough", "Three 1¼ in holes, 8 in on center"), ("valve", "Included"), ("mount", "Deck")] })?;
+    line(s, &water, items, Line { item: None, name: "Undermount sink", photo: Some(picture!(s, "sink")?), location: "Primary bath, vanity", qty: 2, finish: "White", notes: "Template is in the box",
+        details: &[("brand", "Halden"), ("model", "U-2114"), ("size", "21 × 14 × 6 in"), ("rough", "Drain 20 in above floor"), ("mount", "Under counter")] })?;
+    line(s, &water, items, Line { item: None, name: "Rain shower set", photo: Some(picture!(s, "shower")?), location: "Primary bath, shower", qty: 1, finish: "Unlacquered brass", notes: "Set the valve before tile",
+        details: &[("brand", "Rivermark"), ("model", "SH-90-UB"), ("size", "10 in head"), ("rough", "Valve 48 in, head 82 in above floor"), ("valve", "TV-2 thermostatic, order separately"), ("mount", "Wall")] })?;
+    first_issue(s, &water, "For rough-in", 7)?;
+
+    let surfaces = schedule(s, hill, "Finishes", "F")?;
+    line(s, &surfaces, items, Line { item: Some("tile"), name: "", photo: None, location: "Primary bath, shower walls", qty: 1, finish: "", notes: "Order 10% extra", details: &[] })?;
+    line(s, &surfaces, items, Line { item: None, name: "Wall paint", photo: Some(picture!(s, "paint")?), location: "Living room, walls", qty: 1, finish: "Matte", notes: "Two coats over tinted primer",
+        details: &[("amount", "3 gal"), ("brand", "Orro"), ("color", "Lichen"), ("model", "214"), ("surface", "Walls")] }).map(|_| ())
 }
 
 fn hours(s: &Seed, hill: &Id) -> Res<()> {

@@ -1,6 +1,6 @@
 // Finding your own settings, and who's on a project.
 import { expect, test } from "@playwright/test"
-import { outsider, saved, studioWith, takeLink } from "../bench.ts"
+import { clothPhoto, outsider, saved, studioWith, takeLink } from "../bench.ts"
 import { timerRan } from "../days.ts"
 import { newEmail, PASSWORD } from "../studio.ts"
 import { build } from "./house.ts"
@@ -171,6 +171,19 @@ test("a designer opens a house's schedules, fills one in, and finds it again", a
   await page.keyboard.press("Enter")
   await expect(page.getByLabel("What it is, L-1")).toHaveValue("Hall pendant")
   await saved(page)
+  // Only lighting goes on it, and a line can have a photo and say who makes it.
+  await page.getByLabel("Add a line").fill("Leather sofa")
+  await page.keyboard.press("Enter")
+  await expect(page.getByText("“Leather sofa” sounds like furniture, and this schedule is only for lighting.")).toBeVisible()
+  await expect(page.getByLabel("What it is, L-2")).toHaveCount(0)
+  await page.getByLabel("Brand, L-1").fill("Orro")
+  await page.keyboard.press("Enter")
+  await saved(page)
+  await page.getByLabel("Add a photo, L-1").setInputFiles(clothPhoto("pendant.png", [111, 106, 102]))
+  await expect(page.getByLabel("Change the photo, L-1")).toHaveCount(1)
+  await page.reload()
+  await expect(page.getByLabel("Brand, L-1")).toHaveValue("Orro")
+  await expect(page.locator(".grid-table img")).toHaveJSProperty("complete", true)
   // Back is the list it came from, not the top of the house.
   await page.getByRole("button", { name: "Back" }).click()
   await expect(tab).toHaveAttribute("aria-pressed", "true")

@@ -15,11 +15,11 @@ const LINK = /^(https?:\/\/|www\.)\S+$/i
 export const isLink = (text: string): boolean => LINK.test(text.trim())
 const hostOf = (link: string): string => URL.parse(link.startsWith("http") ? link : `https://${link}`)?.hostname.replace(/^www\./, "") ?? link
 
-const post = (project: Id, room_id: Id, name: string, more: Partial<Pick<Item, "color" | "source_url" | "notes">> & { image?: Id } = {}, components: ComponentIn[] = []): Promise<Item> =>
+const post = (project: Id, room_id: Id, name: string, more: Partial<Pick<Item, "color" | "source_url" | "notes" | "specs">> & { image?: Id } = {}, components: ComponentIn[] = []): Promise<Item> =>
   api.post<Item>(`/projects/${project}/items`, { room_id, name, components, ...more })
 
 export async function addNamed(project: Id, room: Id, name: string): Promise<void> {
-  const shown: Item = { id: `new-${Date.now()}`, project_id: project, room_id: room, name, type_id: null, qty: 1, color: "#d9d3c7", image: null, source_url: "", notes: "", specs: {}, components: [], costs: null, price: 0, agreed: false, freight: 0, freight_actual: null, freight_decision: null, client: "none", client_note: "", journey: "specified", flag: null, position: 0 }
+  const shown: Item = { id: `new-${Date.now()}`, project_id: project, room_id: room, name, type_id: null, schedule: null, qty: 1, color: "#d9d3c7", image: null, source_url: "", notes: "", specs: {}, components: [], costs: null, price: 0, agreed: false, freight: 0, freight_actual: null, freight_decision: null, client: "none", client_note: "", journey: "specified", flag: null, position: 0 }
   patchHub(project, (h) => ({ ...h, items: [...h.items, shown] }))
   await save(() => post(project, room, name))
 }
@@ -40,7 +40,7 @@ export async function addFromLink(project: Id, room: Id, link: string): Promise<
 async function fromClip(project: Id, room: Id, c: Clip): Promise<Item> {
   const vendor = await vendorNamed(c.vendor_name), name = c.name || `From ${hostOf(c.url)}`
   const part: ComponentIn = { name, qty: 1000, unit: "ea", com: false, ship_to: "", ...(vendor && { vendor_id: vendor.id }), ...(c.price !== null && { unit_cost: c.price }) }
-  return post(project, room, name, { source_url: c.url, notes: c.description, ...(c.image && { image: c.image }), ...(c.color && { color: c.color }) }, [part])
+  return post(project, room, name, { source_url: c.url, notes: c.description, specs: { ...(c.brand && { Brand: c.brand }), ...(c.model && { Model: c.model }) }, ...(c.image && { image: c.image }), ...(c.color && { color: c.color }) }, [part])
 }
 
 /** The vendor by this name, added if it's new. */

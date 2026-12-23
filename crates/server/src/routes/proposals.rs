@@ -11,6 +11,7 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use coord_core::money::portion;
+use coord_core::kinds::names_the_maker;
 use coord_core::types::*;
 use rusqlite::{Connection, Row, Transaction};
 use std::collections::{HashMap, HashSet};
@@ -214,9 +215,14 @@ fn follow(c: &Connection, ids: &[Id]) -> Res<HashMap<Id, ProposalLine>> {
     Ok(live.collect())
 }
 
-/// The item's filled-in fields that anyone may read. One that names the vendor stays in the studio.
-pub fn facts(item: &Item) -> Vec<(&str, &str)> {
+/// What a client may read about a piece. Its brand and model stay in the studio, so nobody shops it elsewhere.
+fn facts(item: &Item) -> Vec<(&str, &str)> {
+    details(item).filter(|(k, _)| !names_the_maker(k)).collect()
+}
+
+/// The item's filled-in fields that may leave the studio. One that names where it was bought may not, unless it's asked for as the brand.
+pub fn details(item: &Item) -> impl Iterator<Item = (&str, &str)> {
     let vendors: Vec<String> = item.components.iter().filter_map(|k| k.vendor_name.as_ref()).map(|n| n.to_lowercase()).collect();
-    let safe = |v: &str| !v.is_empty() && !vendors.iter().any(|n| v.to_lowercase().contains(n));
-    item.specs.iter().filter_map(|(k, v)| Some((k.as_str(), v.as_str()?))).filter(|(_, v)| safe(v)).collect()
+    let safe = move |k: &str, v: &str| !v.is_empty() && (names_the_maker(k) || !vendors.iter().any(|n| v.to_lowercase().contains(n)));
+    item.specs.iter().filter_map(|(k, v)| Some((k.as_str(), v.as_str()?))).filter(move |(k, v)| safe(k, v))
 }
