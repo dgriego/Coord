@@ -55,9 +55,10 @@ npm run e2e:desk   # every story in docs/acceptance.md, on the first version of 
 
 ## Two looks, one server
 
-`web/src/house` is the app: a street of houses, the picture and the ground under it. Papers that are
-read or signed (contracts, invoices, schedules, settings) use the screens in `web/src/screens` on a
-plain sheet, through `house/Paper.tsx`. The first version, with its sidebar and Daybook, still builds
+`web/src/house` is the app: a street of small houses, and each project's rooms under its own. The rooms,
+cards and open item are the ones in `web/src/screens/project`, given a `CardLook`. Papers that are read
+or signed (contracts, invoices, schedules, settings) and the order board use the screens in
+`web/src/screens` on a plain sheet, through `house/Paper.tsx`. The first version, with its sidebar and Daybook, still builds
 with `VITE_LOOK=desk`. It's kept to compare against and because its stories cover the money and the
 rules. Classes in `house.css` must not share a name with `web/src/styles`: both load on one page.
 

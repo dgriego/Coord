@@ -16,6 +16,7 @@ import { hourNow } from "./sky.ts"
 type Sheet = ComponentType<{ params: Record<string, string> }>
 const SHEETS: { pattern: string; Screen: Sheet }[] = [
   { pattern: "/settings/:tab?", Screen: lazy(() => import("../screens/settings/index.tsx")) },
+  { pattern: "/orders", Screen: lazy(() => import("../screens/orders/index.tsx")) },
   { pattern: "/po/:id", Screen: lazy(() => import("../screens/orders/Po.tsx")) },
   { pattern: "/proposal/:id", Screen: lazy(() => import("../screens/proposals/Proposal.tsx")) },
   { pattern: "/schedule/:id", Screen: lazy(() => import("../screens/schedules/Schedule.tsx")) },

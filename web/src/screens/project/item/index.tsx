@@ -15,7 +15,7 @@ import { Journey } from "./Journey.tsx"
 import { Parts } from "./Parts.tsx"
 import { Freight, Price } from "./Price.tsx"
 
-export function ItemSheet({ item: i, hub, onClose }: { item: Item; hub: Hub; onClose: () => void }) {
+export function ItemSheet({ item: i, hub, onClose, next }: { item: Item; hub: Hub; onClose: () => void; /** The move to make now, above everything else. */ next?: ComponentChildren }) {
   const room = hub.rooms.find((r) => r.id === i.room_id), tasks = hub.tasks.filter((t) => t.link_kind === "item" && t.link_id === i.id)
   const copyIt = async (): Promise<void> => { if (await save(() => api.post<Item>(`/items/${i.id}/copy`, { room_id: i.room_id }))) { onClose(); toast(`Another ${i.name} is in ${room?.name}`) } }
   return <Sheet label={i.name} onClose={onClose}>
@@ -27,6 +27,7 @@ export function ItemSheet({ item: i, hub, onClose }: { item: Item; hub: Hub; onC
         <Track at={i.journey} stuck={i.flag === "Damaged"} />
         {i.client_note && <blockquote class="client-note">“{i.client_note}”<span class="xs muted">{hub.project.client_name}</span></blockquote>}
       </div>
+      {next}
       {i.flag === "Damaged" && <Broken item={i} />}
       <Basics item={i} rooms={hub.rooms} />
       <Section title="Made of"><Parts item={i} /></Section>

@@ -1,23 +1,25 @@
-// Every page is the same two things: the picture above the ground, and the words below it.
+// Every page is the same two things: a little picture under the sky, and the work on the ground below it.
 import type { ComponentChildren } from "preact"
 import { go } from "../router.tsx"
 import { hourNow } from "./sky.ts"
 import { Say } from "./Say.tsx"
-import type { Hub, Id } from "../api/types.ts"
+import type { Hub } from "../api/types.ts"
 
 export interface Step { to: string; label: string }
-interface WorldProps { steps: Step[]; title: ComponentChildren; sub?: ComponentChildren; picture: ComponentChildren; children: ComponentChildren; say?: { hub?: Hub | undefined; room?: Id | undefined } | null; deep?: boolean }
-export function World({ steps, title, sub, picture, children, say = {}, deep }: WorldProps) {
+interface WorldProps { steps: Step[]; title: ComponentChildren; sub?: ComponentChildren; picture: ComponentChildren; children: ComponentChildren; say?: { hub?: Hub | undefined } | null; /** The picture stands next to the title instead of under it. */ beside?: boolean }
+export function World({ steps, title, sub, picture, children, say = {}, beside }: WorldProps) {
   const out = steps.at(-1)
-  return <div class={`world ${hourNow()}${deep ? " deep" : ""}`}>
-    <header class="title">
-      {out && <nav class="steps" aria-label="Step back">{steps.map((s) => <a key={s.to} href={s.to} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(s.to, false, s.to !== "/") }}>{s === out && <span aria-hidden>←</span>}{s.label}</a>)}</nav>}
-      <h1>{title}</h1>{sub && <p class="sub">{sub}</p>}
-    </header>
-    <main id="content" class="picture">{picture}</main>
-    <section class="ground" aria-label="What you can do here">
+  return <div class={`world ${hourNow()}`}>
+    <div class={beside ? "band beside" : "band"}>
+      <header class="title">
+        {out && <nav class="steps" aria-label="Step back">{steps.map((s) => <a key={s.to} href={s.to} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(s.to) }}>{s === out && <span aria-hidden>←</span>}{s.label}</a>)}</nav>}
+        <h1>{title}</h1>{sub && <p class="sub">{sub}</p>}
+      </header>
+      <div class="picture">{picture}</div>
+    </div>
+    <main id="content" class="ground">
       {say && <Say {...say} />}
       <div class="ground-in">{children}</div>
-    </section>
+    </main>
   </div>
 }

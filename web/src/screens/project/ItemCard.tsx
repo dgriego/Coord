@@ -1,5 +1,6 @@
 import { signal } from "@preact/signals"
 import { Check } from "lucide-preact"
+import type { ComponentChildren } from "preact"
 import type { Item } from "../../api/types.ts"
 import { Link } from "../../router.tsx"
 import { cx, money, Pill, stepLabel, Swatch, Track } from "../../ui/index.tsx"
@@ -16,10 +17,12 @@ export function togglePick(ids: string[], on: boolean): void {
   picked.value = now
 }
 
-export function ItemCard({ item: i, marker }: { item: Item; marker: boolean }) {
+/** Where a card opens, and what goes where the photo does. */
+export interface CardLook { to: (i: Item) => string; picture: (i: Item) => ComponentChildren }
+export function ItemCard({ item: i, marker, lit, look }: { item: Item; marker: boolean; /** Something about it needs you. */ lit?: boolean; look?: CardLook | undefined }) {
   const choosing = picked.value !== null, on = picked.value?.has(i.id) ?? false
   const inside = <>
-    <Swatch color={i.color} image={i.image} weave />
+    {look ? look.picture(i) : <Swatch color={i.color} image={i.image} weave />}
     {i.flag && !choosing && <span class="thing-flag"><Pill tone="warn">{i.flag}</Pill></span>}
     {choosing && canPropose(i) && <span class={cx("thing-pick", on && "on")}><Check /></span>}
     <div class="thing-body">
@@ -28,9 +31,9 @@ export function ItemCard({ item: i, marker }: { item: Item; marker: boolean }) {
       <Track at={i.journey} stuck={i.flag === "Damaged"} />
     </div>
   </>
-  const look = cx("thing", marker && "marker", isDragged(i.id) && "lifted", arrived.value === i.id && "arrived", on && "on")
-  if (choosing) return <button type="button" class={look} data-item={i.id} disabled={!canPropose(i)} role="checkbox" aria-checked={on} onClick={() => togglePick([i.id], !on)}>{inside}</button>
-  return <div class={look} data-item={i.id} draggable onDragStart={(e) => lift(e, i)} onDragEnd={putDown}><Link to={`/item/${i.id}`}>{inside}</Link></div>
+  const name = cx("thing", marker && "marker", isDragged(i.id) && "lifted", arrived.value === i.id && "arrived", on && "on", lit && "lit")
+  if (choosing) return <button type="button" class={name} data-item={i.id} disabled={!canPropose(i)} role="checkbox" aria-checked={on} onClick={() => togglePick([i.id], !on)}>{inside}</button>
+  return <div class={name} data-item={i.id} draggable onDragStart={(e) => lift(e, i)} onDragEnd={putDown}><Link to={look?.to(i) ?? `/item/${i.id}`}>{inside}</Link></div>
 }
 
 export const ReadingCard = ({ reading: r }: { reading: Reading }) => <div class="thing reading" role="status">

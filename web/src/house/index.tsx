@@ -1,7 +1,7 @@
 import "@fontsource-variable/bricolage-grotesque"
 import "@fontsource-variable/instrument-sans"
 import "./house.css"
-import { useEffect } from "preact/hooks"
+import { useEffect, useLayoutEffect } from "preact/hooks"
 import { go, match, path } from "../router.tsx"
 import { House } from "./House.tsx"
 import { NewHouse } from "./NewHouse.tsx"
@@ -18,6 +18,8 @@ function Moved() {
 export default function HouseApp() {
   const at = path.value.split("?")[0], house = match("/h/:id/:room?/:item?")
   const paper = paperAt()
+  // A new place starts at its top. Opening a piece doesn't move the page behind it.
+  useLayoutEffect(() => scrollTo(0, 0), [house?.id ?? at])
   if (paper) return <Paper key={paper.key} Screen={paper.Screen} params={paper.params} />
   return <div class="coord">{at === "/" ? <Street /> : at === "/new" ? <NewHouse /> : at === "/studio" ? <Studio /> : house ? <House key={house.id} params={house} /> : <Moved />}</div>
 }

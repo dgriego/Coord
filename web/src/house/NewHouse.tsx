@@ -6,7 +6,6 @@ import type { Created, ProjectIn } from "../api/types.ts"
 import { signedIn } from "../me.ts"
 import { go } from "../router.tsx"
 import { Action, Button, Field, Input } from "../ui/index.tsx"
-import { kindOf } from "./Facade.tsx"
 import { Scene } from "./Scene.tsx"
 import { World } from "./World.tsx"
 
@@ -21,8 +20,8 @@ export function NewHouse() {
     await refresh()
     go(`/h/${id}`)
   }
-  return <World steps={[{ to: "/", label: "The street" }]} title={name || "A new house"} sub={client ? `For ${client}.` : "It draws itself as you describe it."} say={null}
-    picture={<div class="sketching"><Scene rooms={rooms.map((r) => ({ id: r, name: r, lit: false, pieces: [] }))} color="#9aa39b" flat={kindOf({ id: "", name }) === "flat"} name="The house so far" onRoom={(r) => setRooms(rooms.filter((x) => x !== r))} /></div>}>
+  return <World steps={[{ to: "/", label: "The street" }]} title={name || "A new house"} sub={client ? `For ${client}.` : "It draws itself as you describe it."} say={null} beside
+    picture={<div class="sketching"><Scene rooms={rooms.map((r) => ({ id: r, name: r, lit: false, pieces: [] }))} color="#9aa39b" name="The house so far" onRoom={(r) => setRooms(rooms.filter((x) => x !== r))} /></div>}>
     <div class="fields wide"><Field label="What do you call it?"><Input autofocus value={name} onValue={setName} maxLength={120} placeholder="Hillside Residence" /></Field><Field label="Who's it for?"><Input value={client} onValue={setClient} maxLength={120} placeholder="The Hollis family" /></Field></div>
     <div class="field"><span>Which rooms?</span><div class="acts">{USUAL.map((r) => <Button key={r} aria-pressed={rooms.includes(r)} onClick={() => (rooms.includes(r) ? setRooms(rooms.filter((x) => x !== r)) : add(r))}>{r}</Button>)}
       {rooms.filter((r) => !USUAL.includes(r)).map((r) => <Button key={r} aria-pressed onClick={() => setRooms(rooms.filter((x) => x !== r))}>{r}</Button>)}

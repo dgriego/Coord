@@ -34,3 +34,5 @@ export function roomsOf(h: Hub, picture: (id: string) => string): PlanRoom[] {
     return { id: r.id, name: r.name, lit: pieces.some((p) => p.lit), pieces }
   })
 }
+
+export const itemPath = (i: Pick<Item, "id" | "project_id" | "room_id">): string => `/h/${i.project_id}/${i.room_id}/${i.id}`

@@ -1,46 +1,56 @@
-// A project from the street. Each window with its light on is something that needs you.
+// A project from the street: a small house with somebody home. A lit window is something that needs you.
+import type { ComponentChildren } from "preact"
 import type { ProjectCard } from "../api/types.ts"
 
-const KINDS = ["gable", "tall", "wide", "salt"] as const
-type Kind = (typeof KINDS)[number]
-export function kindOf(p: Pick<ProjectCard, "id" | "name">): Kind | "flat" {
-  if (/condo|loft|apartment|penthouse|flat|office|library|hotel|restaurant|shop|studio/i.test(p.name)) return "flat"
-  return KINDS[[...p.name].reduce((n, c) => n + c.charCodeAt(0), 0) % KINDS.length]!
+type Pane = [x: number, y: number, w: number, h: number]
+interface Plan { w: number; wall: string; roof: string; chimney: [x: number, y: number]; door: number; panes: Pane[]; /** A small round one, up under the roof. */ attic?: [x: number, y: number]; dormer?: string }
+/** Every house stands on y = 120. The first pane is the first to light up. */
+const HOUSES = {
+  cottage: { w: 140, wall: "M22 60H118V120H22Z", roof: "M13 66L70 18L127 66Z", chimney: [94, 16], door: 60, panes: [[90, 80, 18, 18], [32, 80, 18, 18]], attic: [70, 47] },
+  bungalow: { w: 164, wall: "M16 66H148V120H16Z", roof: "M8 70L32 34H132L156 70Z", chimney: [118, 16], door: 34, panes: [[74, 81, 20, 18], [110, 81, 20, 18], [73, 47, 16, 14]], dormer: "M65 45L81 31L97 45" },
+  townhouse: { w: 112, wall: "M20 50H92V120H20Z", roof: "M12 54L56 12L100 54Z", chimney: [76, 10], door: 29, panes: [[61, 88, 18, 17], [32, 61, 16, 17], [64, 61, 16, 17]] },
+  barn: { w: 144, wall: "M24 62H120V120H24Z", roof: "M15 66L28 38L72 16L116 38L129 66Z", chimney: [100, 12], door: 62, panes: [[34, 81, 18, 18], [92, 81, 18, 18], [64, 40, 16, 15]] },
+} satisfies Record<string, Plan>
+export type Kind = keyof typeof HOUSES
+const DETACHED = ["cottage", "bungalow", "barn"] as const
+
+export function kindOf(p: Pick<ProjectCard, "name">): Kind {
+  if (/condo|loft|apartment|penthouse|flat|office|library|hotel|restaurant|shop|studio/i.test(p.name)) return "townhouse"
+  return DETACHED[[...p.name].reduce((n, c) => n + c.charCodeAt(0), 0) % DETACHED.length]!
 }
-const SIZE: Record<Kind | "flat", { w: number; h: number; cols: number; rows: number; top: number }> = {
-  gable: { w: 190, h: 150, cols: 3, rows: 2, top: 62 }, tall: { w: 140, h: 190, cols: 2, rows: 3, top: 58 }, wide: { w: 250, h: 104, cols: 5, rows: 1, top: 50 },
-  salt: { w: 200, h: 138, cols: 3, rows: 2, top: 70 }, flat: { w: 160, h: 226, cols: 3, rows: 4, top: 16 },
-}
-export const frontage = (p: Pick<ProjectCard, "id" | "name">): number => SIZE[kindOf(p)].w + 28
-const roof = (k: Kind | "flat", w: number, t: number): string => (k === "flat" ? `M-4 ${t}V${t - 8}H${w + 4}V${t}Z` : k === "salt" ? `M-10 ${t}L${w * 0.34} 6L${w + 10} ${t}Z` : k === "wide" ? `M-12 ${t}L34 8H${w - 34}L${w + 12} ${t}Z` : `M-10 ${t}L${w / 2} 4L${w + 10} ${t}Z`)
+export const frontage = (kind: Kind): number => HOUSES[kind].w
+
+const Window = ({ at: [x, y, w, h], on, box }: { at: Pane; on: boolean; box: boolean }) => <g class={on ? "f-window on" : "f-window"}>
+  <rect x={x} y={y} width={w} height={h} rx="3" /><path d={`M${x + w / 2} ${y}V${y + h}M${x} ${y + h / 2}H${x + w}`} />
+  {box && <g class="f-box"><circle cx={x + 3} cy={y + h + 2} r="2.7" /><circle class="other" cx={x + w / 2} cy={y + h + 1.4} r="2.7" /><circle cx={x + w - 3} cy={y + h + 2} r="2.7" /><rect x={x - 2} y={y + h + 3} width={w + 4} height="4.5" rx="1.6" /></g>}
+</g>
+const Smoke = ({ x, y }: { x: number; y: number }) => <g class="f-smoke"><circle cx={x} cy={y - 5} r="3" /><circle cx={x + 4} cy={y - 12} r="4" /><circle cx={x + 1} cy={y - 21} r="5" /></g>
+const Drawing = ({ w, class: c, color, children }: { w: number; class: string; color?: string; children: ComponentChildren }) => <svg class={`facade ${c}`} viewBox={`0 -14 ${w} 136`} {...(color && { style: { "--house": color } })} aria-hidden>{children}</svg>
 
 /** `sketch` until the contract is signed: a house you can see through. */
-export function Facade({ kind, color, lights, sketch }: { kind: Kind | "flat"; color: string; lights: number; sketch: boolean }) {
-  const base = SIZE[kind], { w, cols, top } = base
-  // Never more lights than windows.
-  const rows = Math.max(base.rows, Math.ceil((Math.min(lights, 14) + 1) / cols)), h = (base.h / base.rows) * rows, all = top + h, cell = w / (cols + 0.35), tall = h / rows
-  const spots = Array.from({ length: rows * cols }, (_, i) => ({ i, col: i % cols, row: Math.floor(i / cols) })).filter((s) => !(s.row === rows - 1 && s.col === Math.floor(cols / 2)))
-  // Lights come on scattered, the way they do.
-  const lit = new Set([...spots].sort((a, b) => ((a.i * 7) % 11) - ((b.i * 7) % 11)).slice(0, lights).map((s) => s.i))
-  const door = { x: (Math.floor(cols / 2) + 0.5) * cell + cell * 0.175 - 13 }
-  return <svg class={`facade${sketch ? " sketch" : ""}`} viewBox={`-14 0 ${w + 28} ${all}`} style={{ "--house": color }} aria-hidden>
-    {kind !== "flat" && <path class="f-chimney" d={`M${w * 0.72} ${top}V${top * 0.18}H${w * 0.72 + 17}V${top}Z`} />}
-    <rect class="f-wall" x="0" y={top} width={w} height={h} />
-    <path class="f-roof" d={roof(kind, w, top)} />
-    {spots.map(({ i, col, row }) => {
-      const x = col * cell + cell * 0.175 + cell * 0.17, y = top + row * tall + tall * 0.2, ww = cell * 0.66, hh = Math.min(tall * 0.56, 46)
-      return <g key={i} class={lit.has(i) ? "f-window on" : "f-window"}><rect x={x} y={y} width={ww} height={hh} /><path d={`M${x + ww / 2} ${y}V${y + hh}M${x} ${y + hh * 0.42}H${x + ww}`} /></g>
-    })}
-    <path class="f-door" d={`M${door.x} ${all}V${all - 42}H${door.x + 26}V${all}Z`} /><circle class="f-knob" cx={door.x + 21} cy={all - 20} r="1.6" />
-  </svg>
+export function Facade({ kind, color, lights, sketch }: { kind: Kind; color: string; lights: number; sketch: boolean }) {
+  const h: Plan = HOUSES[kind], [cx, cy] = h.chimney
+  return <Drawing w={h.w} class={sketch ? "sketch" : ""} color={color}>
+    <path class="f-chimney" d={`M${cx} 60V${cy}H${cx + 12}V60Z`} />{!sketch && <Smoke x={cx + 6} y={cy} />}
+    <path class="f-wall" d={h.wall} /><path class="f-roof" d={h.roof} />
+    {h.dormer && <><path class="f-wall" d="M68 45L81 33L94 45V64H68Z" /><path class="f-roof line" d={h.dormer} /></>}
+    {h.attic && <circle class="f-round" cx={h.attic[0]} cy={h.attic[1]} r="7" />}
+    {h.panes.map((p, i) => <Window key={p.join()} at={p} on={i < lights} box={p[1] > 78 && !sketch} />)}
+    <path class="f-door" d={`M${h.door} 120V94A10 10 0 0 1 ${h.door + 20} 94V120Z`} /><circle class="f-knob" cx={h.door + 15.5} cy="105" r="1.7" />
+    {!sketch && <g class="f-bush"><circle cx="13" cy="113" r="8" /><circle cx="22" cy="115" r="6" /><circle cx={h.w - 12} cy="114" r="7" /></g>}
+  </Drawing>
 }
 
-/** Your own building. */
+/** Your own place. */
 export function Shop({ name, lights }: { name: string; lights: number }) {
-  return <svg class="facade shop" viewBox="-10 0 160 128" aria-hidden>
-    <rect class="f-wall" x="0" y="22" width="140" height="106" /><rect class="f-roof" x="-5" y="14" width="150" height="9" />
-    <text x="70" y="42" text-anchor="middle" textLength={Math.min(118, name.length * 8)}>{name}</text>
-    <path class="f-awning" d="M6 52H134L142 68H-2Z" /><g class={lights ? "f-window on" : "f-window"}><rect x="12" y="74" width="76" height="40" /><path d="M50 74V114" /></g>
-    <path class="f-door" d="M100 128V76H126V128Z" /><circle class="f-knob" cx="105" cy="104" r="1.6" />
-  </svg>
+  return <Drawing w={150} class="shop">
+    <path class="f-wall" d="M14 38H136V120H14Z" /><path class="f-roof" d="M12 36H138V41H12Z" />
+    <text x="75" y="58" text-anchor="middle" {...(name.length > 14 && { textLength: 112, lengthAdjust: "spacingAndGlyphs" as const })}>{name}</text>
+    <Window at={[24, 84, 58, 26]} on={lights > 0} box={false} />
+    <path class="f-door" d="M100 120V92A11 11 0 0 1 122 92V120Z" /><circle class="f-knob" cx="117" cy="105" r="1.7" />
+    <path class="f-awning" d="M14 65H92V74A6.5 6.5 0 0 1 79 74A6.5 6.5 0 0 1 66 74A6.5 6.5 0 0 1 53 74A6.5 6.5 0 0 1 40 74A6.5 6.5 0 0 1 27 74A6.5 6.5 0 0 1 14 74Z" />
+    <g class="f-bush"><circle cx="8" cy="114" r="7" /><circle cx="140" cy="113" r="8" /></g>
+  </Drawing>
 }
+
+export const Lot = () => <Drawing w={110} class="lot"><path d="M55 118V74M27 38H83V74H27Z" /><path d="M55 47V65M46 56H64" /></Drawing>

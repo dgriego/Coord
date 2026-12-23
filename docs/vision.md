@@ -11,10 +11,10 @@ and says which one needs you now.
 
 1. **The street.** Every project is a house, and every lit window is something that needs you. The
    first screen says where to start, what's next and what lands this week. Lights out means go home.
-2. **The house, cut open.** A project looks like the project. A piece is a pencil line while it's an
-   idea, hatched once the client is asked, inked at their yes, tinted while it's on its way, and in
-   full color when it's here. "Where are we?" and "where's my sofa?" are answered by looking.
-   Everything you can do is under the ground: one line to say it, one next move, then the papers.
+2. **The rooms, with a little house on top.** A project is its rooms and what's going in them: photo
+   cards you add in place, drag around, price and pick for the client. The small house above lights
+   the rooms that need you and takes you to them. Every piece is drawn too: a pencil line while it's
+   an idea, inked at their yes, in color as it becomes real. Homes, not towers: one or two floors.
 3. **The client sees the same house.** One private link, one question at a time with the picture
    standing in front of that piece, a total, a signature. Vendors and contractors get a link too.
    No account, no app, nothing to learn.

@@ -21,19 +21,19 @@ export function StagePanel({ hub, stage, hover, onHover }: Props) {
 }
 type PanelProps = Omit<Props, "stage"> & { items: Item[] }
 
-function usePicks(items: Item[], start = true) {
-  const [off, setOff] = useState(new Set<string>(start ? [] : items.map((i) => i.id)))
+function usePicks(items: Item[], start: (i: Item) => boolean = () => true) {
+  const [off, setOff] = useState(() => new Set(items.filter((i) => !start(i)).map((i) => i.id)))
   const picked = items.filter((i) => !off.has(i.id))
   return { picked, pick: { on: new Set(picked.map((i) => i.id)), flip: (id: string) => setOff((x) => { const n = new Set(x); if (!n.delete(id)) n.add(id); return n }) } }
 }
 
 function Ideas({ hub, items, ...rest }: PanelProps) {
-  const ready = items.filter((i) => i.client !== "declined"), { picked, pick } = usePicks(ready)
+  const ready = items.filter((i) => i.client !== "declined"), { picked, pick } = usePicks(ready, (i) => i.price > 0)
   const [said, setSaid] = useState<string | null>(null), who = theClient(hub.project.client_name), me = signedIn.value.person.name.split(" ")[0]!
   if (said) return <div class="need big"><div class="need-words"><h2>Ready for {who}</h2><p>Paste this into a text or an email. Their page opens on it, with nothing to sign in to.</p></div><Slip text={said} to={who} onDone={() => setSaid(null)} /></div>
-  const free = picked.filter((i) => i.price === 0).length
+  const free = ready.filter((i) => i.price === 0).length, asksFree = picked.some((i) => i.price === 0)
   return <><div class="lead"><h2>{picked.length === 0 ? "Pick what to show them" : `Ask ${who} about ${plural(picked.length, "piece")}`}</h2><p><span class="num">{money(sum(picked))}</span> before freight and tax.{free > 0 && ` ${plural(free, "piece")} ${free === 1 ? "has" : "have"} no price yet.`}</p>
-    {hub.project.status === "active" ? <Action look="primary" size="lg" disabled={picked.length === 0 || free > 0} run={async () => setSaid(await askForYes(hub, picked, me))}>Ask for a yes</Action> : <p>You can ask once the agreement is signed.</p>}</div>
+    {hub.project.status === "active" ? <Action look="primary" size="lg" disabled={picked.length === 0 || asksFree} run={async () => setSaid(await askForYes(hub, picked, me))}>Ask for a yes</Action> : <p>You can ask once the agreement is signed.</p>}</div>
     <Rows hub={hub} items={items} brief pick={pick} {...rest} /></>
 }
 
@@ -55,7 +55,7 @@ function Yes({ hub, items, ...rest }: PanelProps) {
 }
 
 function Coming({ hub, items, ...rest }: PanelProps) {
-  const sorted = [...items].sort((a, b) => (due(a) ?? "9").localeCompare(due(b) ?? "9")), { picked, pick } = usePicks(sorted, false)
+  const sorted = [...items].sort((a, b) => (due(a) ?? "9").localeCompare(due(b) ?? "9")), { picked, pick } = usePicks(sorted, () => false)
   const day = hub.project.install_date, late = day ? items.filter((i) => (due(i) ?? "") > day).length : 0, unknown = items.filter((i) => !due(i)).length
   return <><div class="lead"><h2>{late ? `${plural(late, "piece")} won't make install day` : day && !unknown ? "Everything lands before install day" : "On the way"}</h2><p>{sorted[0] && due(sorted[0]) ? `Next: ${sorted[0].name}, ${niceDay(due(sorted[0])!)}.` : ""}{unknown > 0 && ` ${plural(unknown, "piece")} ${unknown === 1 ? "has" : "have"} no date yet.`} Tick what the truck brought.</p>
     <Action look="primary" size="lg" disabled={picked.length === 0} run={() => arrived(picked.filter((i) => waitingParts(i).length))}>{picked.length ? `${plural(picked.length, "piece")} arrived` : "It arrived"}</Action></div>

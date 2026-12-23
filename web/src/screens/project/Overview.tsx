@@ -7,7 +7,7 @@ import { go } from "../../router.tsx"
 import { Action, Button, money, plural } from "../../ui/index.tsx"
 import { cents } from "../../money/index.ts"
 import { Decisions } from "./Decisions.tsx"
-import { canPropose, picked } from "./ItemCard.tsx"
+import { canPropose, type CardLook, picked } from "./ItemCard.tsx"
 import { Rail } from "./Rail.tsx"
 import { RoomSection } from "./Room.tsx"
 import { RoomChips } from "./Rooms.tsx"
@@ -31,14 +31,15 @@ export function Overview({ hub }: { hub: Hub }) {
   </div>
 }
 
-function Wall({ hub }: { hub: Hub }) {
+/** Every room and what's in it: add, drag, price, and pick what to show the client. */
+export function Wall({ hub, look }: { hub: Hub; look?: CardLook }) {
   const { project, rooms, items } = hub
   if (rooms.length === 0) return <section class="first-rooms"><h2>Which rooms are you doing?</h2><RoomChips chosen={[]} onToggle={(name) => void addRoom(project.id, name)} /></section>
   // Everything the client hasn't answered yet is what you'd most likely send next.
   const start = (): void => { picked.value = new Set(items.filter((i) => canPropose(i) && i.journey === "specified").map((i) => i.id)) }
   return <div class="wall">
     <div class="wall-head"><h2>Rooms</h2>{!picked.value && items.some(canPropose) && <Button onClick={start}><FileText />Make a proposal</Button>}</div>
-    {rooms.map((r) => <RoomSection key={r.id} hub={hub} room={r} />)}
+    {rooms.map((r) => <RoomSection key={r.id} hub={hub} room={r} look={look} />)}
     {!picked.value && <NewRoom project={project.id} />}
   </div>
 }
@@ -50,7 +51,7 @@ function NewRoom({ project }: { project: string }) {
   return <input class="new-room open" ref={(el) => el?.focus()} value={name} placeholder="Sunroom" aria-label="The new room's name" maxLength={100} onInput={(e) => setName(e.currentTarget.value)} onBlur={add} onKeyDown={(e) => { if (e.key === "Enter") add(); if (e.key === "Escape") setName(null) }} />
 }
 
-function PickBar({ hub, chosen }: { hub: Hub; chosen: Item[] }) {
+export function PickBar({ hub, chosen }: { hub: Hub; chosen: Item[] }) {
   const total = cents(chosen.reduce((sum, i) => sum + i.price, 0))
   const make = async (): Promise<void> => {
     const { id } = await api.post<Proposal>(`/projects/${hub.project.id}/proposals`, { item_ids: chosen.map((i) => i.id) })

@@ -1,6 +1,6 @@
 // A designer's week in the house look: draw a house, fill a room, get a yes, order, receive, put it in place.
 import { expect, type Page, test } from "@playwright/test"
-import { amount, clothPhoto, outsider, saved, studioWith, type } from "../bench.ts"
+import { addPiece, amount, clothPhoto, outsider, saved, studioWith } from "../bench.ts"
 
 test.setTimeout(90_000)
 
@@ -9,7 +9,8 @@ const say = async (page: Page, words: string): Promise<void> => {
   await page.keyboard.press("Enter")
   await saved(page)
 }
-const piece = (page: Page, name: string) => page.getByRole("button", { name: new RegExp(`^${name}\\.`) })
+const room = (page: Page, name: string) => page.getByRole("region", { name, exact: true })
+const piece = (page: Page, name: string) => page.getByRole("link", { name: new RegExp(name) })
 const linkIn = async (page: Page, to: string): Promise<string> => /http\S+/.exec(await page.getByRole("textbox", { name: `Message for ${to}` }).inputValue())![0]
 
 async function build(page: Page, rooms = ["Living room"]): Promise<void> {
@@ -29,22 +30,10 @@ test("one sofa, from a word to a place in the room", async ({ page, browser }) =
   await page.goto("/")
   await build(page)
 
-  // An idea is one line of typing.
-  await page.getByRole("button", { name: /^Living room/ }).click()
-  await say(page, "Alder sofa")
-  await expect(piece(page, "Alder sofa")).toHaveAccessibleName("Alder sofa. Just an idea")
-  await piece(page, "Alder sofa").click()
-  await page.getByLabel("Add a part").fill("Alder frame")
-  await page.keyboard.press("Enter")
-  await saved(page)
-  await page.getByRole("combobox", { name: "Vendor" }).fill("Oak & Tow Workroom")
-  await page.getByRole("option", { name: "Oak & Tow Workroom" }).click()
-  await saved(page)
-  await type(page, "Cost per one", "4000")
+  await addPiece(page, "Living room", "Alder sofa", { freight: "650", parts: [{ name: "Alder frame", from: "Oak & Tow Workroom", cost: "4000" }] })
   // Marked up 35% without being asked.
-  await expect(page.getByLabel("They pay")).toHaveValue("$5,400.00")
-  await type(page, "Freight, your best guess", "650")
-
+  await expect(piece(page, "Alder sofa")).toContainText("$5,400.00")
+  await piece(page, "Alder sofa").click()
   await page.getByRole("button", { name: "Ask the Hollis family" }).click()
   const client = await outsider(browser, await linkIn(page, "the Hollis family"), true)
   await expect(client.getByRole("heading", { name: "Alder sofa" })).toBeVisible()
@@ -78,54 +67,91 @@ test("one sofa, from a word to a place in the room", async ({ page, browser }) =
   await page.getByRole("button", { name: /^Here/ }).click()
   await page.getByRole("button", { name: "It's all in place" }).click()
   await saved(page)
-  await page.getByRole("button", { name: /^Living room/ }).click()
-  await expect(piece(page, "Alder sofa")).toHaveAccessibleName("Alder sofa. In place")
+  await page.getByRole("button", { name: "Rooms", exact: true }).click()
+  await expect(piece(page, "Alder sofa")).toContainText("Installed")
 
   await client.reload()
   await expect(client.getByText("Everything is home. Enjoy it.")).toBeVisible()
 })
 
-test("a room pasted from a spreadsheet", async ({ page }) => {
-  await studioWith(page)
-  await page.goto("/")
-  await build(page)
-  await page.getByRole("button", { name: /^Living room/ }).click()
-  await say(page, "Linen sofa\t1\t$5,400.00\nTable lamp\t2\t$320.00\nWool rug, 9 × 12\t1\t$3,562.50")
-  // A list holds what they cost you, so the price has your markup on it.
-  await expect(piece(page, "Linen sofa")).toBeVisible()
-  await expect(page.locator(".rows li")).toHaveCount(3)
-  await expect(page.locator(".rows li", { hasText: "Table lamp" })).toContainText("× 2")
-  await expect(page.locator(".rows li", { hasText: "Wool rug, 9 × 12" })).toContainText("$4,809.38")
-})
-
-test("a damaged piece starts its claim from the picture", async ({ page }) => {
-  await studioWith(page)
-  await page.goto("/")
-  await build(page)
-  await page.getByRole("button", { name: /^Living room/ }).click()
-  await say(page, "Oak bench")
-  await piece(page, "Oak bench").click()
-  await expect(page.getByText("Give it a price, then you can ask the Hollis family.")).toBeVisible()
-  await expect(page.getByRole("button", { name: "It arrived damaged" })).toHaveCount(0)
-  await page.locator(".about input[type=file]").setInputFiles(clothPhoto("oak.png", [160, 120, 80]))
-  await expect(page.locator(".about img")).toBeVisible()
-})
-
-test("the keyboard walks the house, one doorway at a time", async ({ page }) => {
+test("a room pasted from a spreadsheet, then put in order", async ({ page }) => {
   await studioWith(page)
   await page.goto("/")
   await build(page, ["Living room", "Kitchen"])
-  await page.getByRole("button", { name: /^Kitchen/ }).focus()
+  await say(page, "Linen sofa\t1\t$5,400.00\nTable lamp\t2\t$320.00\nWool rug, 9 × 12\t1\t$3,562.50")
+  const living = room(page, "Living room"), kitchen = room(page, "Kitchen"), names = (r: typeof living) => r.locator(".thing-name")
+  await expect(names(living)).toHaveText(["Linen sofa", "Table lamp × 2", "Wool rug, 9 × 12"])
+  // A list holds what they cost you, so the price has your markup on it.
+  await expect(piece(page, "Wool rug, 9 × 12")).toContainText("$4,809.38")
+
+  // Within a room, then to another one.
+  await piece(page, "Wool rug").dragTo(piece(page, "Linen sofa"), { targetPosition: { x: 10, y: 40 } })
+  await saved(page)
+  await expect(names(living)).toHaveText(["Wool rug, 9 × 12", "Linen sofa", "Table lamp × 2"])
+  await piece(page, "Table lamp").dragTo(kitchen.getByRole("button", { name: "Add something to Kitchen" }))
+  await saved(page)
+  await page.reload()
+  await expect(names(living)).toHaveText(["Wool rug, 9 × 12", "Linen sofa"])
+  await expect(names(kitchen)).toHaveText(["Table lamp × 2"])
+
+  // A budget speaks up when the room goes over it.
+  await living.getByRole("button", { name: /planned/ }).click()
+  await page.getByLabel("Budget for this room").fill("10000")
   await page.keyboard.press("Enter")
-  await expect(page.getByRole("heading", { name: "Kitchen", level: 1 })).toBeVisible()
+  await expect(living.getByText("over the $10,000.00 budget")).toBeVisible()
+})
+
+test("a pendant answers its own questions, with a photo and a copy", async ({ page }) => {
+  await studioWith(page)
+  await page.goto("/")
+  await build(page)
+  await page.getByRole("button", { name: "Add something to Living room" }).click()
+  await page.keyboard.type("Glass pendant")
+  await page.keyboard.press("Enter")
+  await saved(page)
+  await piece(page, "Glass pendant").click()
+  const sheet = page.getByRole("dialog", { name: "Glass pendant" })
+  await expect(sheet.getByText("Give it a price, then you can ask the Hollis family.")).toBeVisible()
+  await expect(sheet.getByRole("button", { name: "It arrived damaged" })).toHaveCount(0)
+  // Made once, then every pendant asks the same things.
+  await sheet.getByRole("combobox", { name: /^Type/ }).selectOption("New type…")
+  await sheet.getByPlaceholder("Table lamp").fill("Pendant")
+  await sheet.getByPlaceholder("Bulb, shade, cord color").fill("Bulb, Drop length")
+  await sheet.getByRole("button", { name: "Make the type" }).click()
+  await expect(sheet.getByLabel("Drop length", { exact: true })).toBeVisible()
+  await saved(page)
+  await sheet.getByLabel("Bulb", { exact: true }).fill("E26, warm white")
+  await sheet.getByLabel("Bulb", { exact: true }).blur()
+  await saved(page)
+  await sheet.getByRole("button", { name: "Change the photo or color" }).click()
+  await sheet.locator("input[type=file]").first().setInputFiles(clothPhoto("glass.png", [160, 120, 80]))
+  await expect(sheet.locator(".photo img")).toBeVisible()
+  await sheet.getByRole("button", { name: "Make a copy" }).click()
+  await expect(piece(page, "Glass pendant")).toHaveCount(2)
+  await page.reload()
+  await expect(piece(page, "Glass pendant")).toHaveCount(2)
+  await piece(page, "Glass pendant").last().click()
+  await expect(sheet.getByLabel("Bulb", { exact: true })).toHaveValue("E26, warm white")
+})
+
+test("the keyboard finds a room, adds to it, and goes home", async ({ page }) => {
+  await studioWith(page)
+  await page.goto("/")
+  await build(page, ["Living room", "Kitchen"])
+  await page.getByRole("button", { name: /^Kitchen, 0 pieces/ }).focus()
+  await page.keyboard.press("Enter")
+  await expect(room(page, "Kitchen")).toBeInViewport()
   await page.keyboard.press("/")
   await expect(page.getByLabel("Say it")).toBeFocused()
-  await page.keyboard.type("counter stool")
+  await page.keyboard.type("counter stool kitchen")
   await page.keyboard.press("Enter")
-  await expect(piece(page, "counter stool")).toBeVisible()
+  await expect(room(page, "Kitchen").getByRole("link", { name: /counter stool/ })).toBeVisible()
+  // Escape puts down the piece, then the project.
+  await piece(page, "counter stool").click()
+  await expect(page.getByRole("dialog", { name: "counter stool" })).toBeVisible()
   await page.keyboard.press("Escape")
-  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toBeHidden()
   await expect(page.getByRole("textbox", { name: "Project name" })).toHaveValue("Hollis House")
-  await page.keyboard.press("Escape")
+  await page.locator("body").press("Escape")
   await expect(page.getByRole("link", { name: /New house/ })).toBeVisible()
 })

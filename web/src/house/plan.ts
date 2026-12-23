@@ -74,5 +74,5 @@ export function draw(rooms: PlanRoom[], perFloor: number): HousePlan {
     })
   })
   const h = Math.max(1, floors.length) * (TALL + SLAB)
-  return { rooms: out, w, h, peak: Math.min(74, w * 0.16) }
+  return { rooms: out, w, h, peak: Math.min(84, w * 0.2) }
 }

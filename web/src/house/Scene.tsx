@@ -58,7 +58,6 @@ function useSize(): [RefObject<HTMLDivElement | null>, { w: number; h: number }]
 interface SceneProps {
   rooms: PlanRoom[]
   color: string
-  flat?: boolean
   name: string
   /** Where the camera stands. */
   room?: string | undefined
@@ -70,7 +69,7 @@ interface SceneProps {
   onRoom?: (id: string) => void
   onPiece?: (p: Piece) => void
 }
-export function Scene({ rooms, color, flat, name, room, piece, only, hover, onHover, onRoom, onPiece }: SceneProps) {
+export function Scene({ rooms, color, name, room, piece, only, hover, onHover, onRoom, onPiece }: SceneProps) {
   const [ref, size] = useSize()
   const phone = size.w < 620
   const shape = Math.round((size.w / size.h) * 10) / 10
@@ -88,8 +87,8 @@ export function Scene({ rooms, color, flat, name, room, piece, only, hover, onHo
         {Object.entries(pics).map(([url, src]) => <pattern key={url} id={`pic-${ident(url)}`} width="1" height="1" patternContentUnits="objectBoundingBox"><image href={src} width="1" height="1" preserveAspectRatio="xMidYMid slice" /></pattern>)}
       </defs>
       <rect class="earth" x={-4000} y="0" width="9000" height="4000" />
-      <Roof plan={plan} flat={flat ?? false} />
-      <rect class="walls" x="0" y={-plan.h} width={plan.w} height={plan.h} />
+      <Roof plan={plan} />
+      <rect class="walls" x="0" y={-plan.h} width={plan.w} height={plan.h} rx="4" />
       {plan.rooms.map((r) => <RoomView key={r.room.id} r={r} u={u} small={phone} open={room === r.room.id} asleep={room !== undefined && room !== r.room.id} sees={sees} pics={pics} hover={hover ?? null} onHover={onHover} onRoom={onRoom} onPiece={onPiece} />)}
     </svg>
   </div>
@@ -101,7 +100,7 @@ function frameFor(plan: HousePlan, size: { w: number; h: number }, room?: Drawn,
   const shape = size.w / size.h
   const target: Box = piece ? { x: piece.x - piece.w * 0.5 - 14, y: piece.y - 22, w: piece.w * 2 + 28, h: piece.h + 40 }
     : room ? { x: room.x - 10, y: room.y - 6, w: room.w + 20, h: room.h + 12 }
-      : { x: -24, y: -plan.h - plan.peak - 10, w: plan.w + 48, h: plan.h + plan.peak + 10 }
+      : { x: -70, y: -plan.h - plan.peak - 34, w: plan.w + 132, h: plan.h + plan.peak + 34 }
   // Never so close that a lamp becomes wallpaper.
   const least = piece ? 120 : 0
   const h = Math.max(target.h, target.w / shape, least), w = h * shape
@@ -111,22 +110,23 @@ function frameFor(plan: HousePlan, size: { w: number; h: number }, room?: Drawn,
   return { x: target.x + target.w / 2 - w / 2, y: Math.min(low - h, piece ? target.y - (h - target.h) / 2 : foot - h), w, h }
 }
 
-function Roof({ plan, flat }: { plan: HousePlan; flat: boolean }) {
-  const { w, h, peak } = plan
-  if (flat) return <g class="roof"><rect x={-5} y={-h - 9} width={w + 10} height="9" /><path d={`M${w * 0.7} ${-h - 9}V${-h - 30}H${w * 0.7 + 34}V${-h - 9}`} /></g>
-  return <g class="roof"><path d={`M${w * 0.76} ${-h}V${-h - peak * 0.95}H${w * 0.76 + 17}V${-h}Z`} /><path d={`M-14 ${-h}L${w / 2} ${-h - peak}L${w + 14} ${-h}Z`} /><path class="roof-in" d={`M14 ${-h - 4}L${w / 2} ${-h - peak + 9}L${w - 14} ${-h - 4}Z`} /></g>
+/** A big friendly roof, a chimney, and a garden to stand in. */
+function Roof({ plan: { w, h, peak } }: { plan: HousePlan }) {
+  const chimney = w * 0.7, ridge = w * 0.24
+  return <><g class="garden"><path d="M-36 0V-46" /><circle cx="-36" cy="-66" r="26" /><circle cx="-50" cy="-48" r="15" /><circle cx="-21" cy="-47" r="14" /><circle cx={w + 20} cy="-11" r="13" /><circle cx={w + 38} cy="-15" r="18" /></g>
+    <g class="roof"><path class="stack" d={`M${chimney} ${-h - 4}V${-h - peak - 16}H${chimney + 20}V${-h - 4}Z`} /><path d={`M-14 ${-h - 4}L${ridge} ${-h - peak}H${w - ridge}L${w + 14} ${-h - 4}Z`} /><rect class="attic" x={w / 2 - 15} y={-h - peak * 0.78} width="30" height={peak * 0.5} rx="4" /><path class="bars" d={`M${w / 2} ${-h - peak * 0.78}v${peak * 0.5}M${w / 2 - 15} ${-h - peak * 0.53}h30`} /></g></>
 }
 
 interface RoomProps { r: Drawn; u: number; small: boolean; open: boolean; asleep: boolean; sees: (p: Piece) => boolean; pics: Record<string, string>; hover: string | null; onHover: SceneProps["onHover"]; onRoom: SceneProps["onRoom"]; onPiece: SceneProps["onPiece"] }
 function RoomView({ r, u: px, small, open, asleep, sees, pics, hover, onHover, onRoom, onPiece }: RoomProps) {
-  const u = small ? px * 0.8 : px, { room, x, y, w, h, placed } = r, floor = y + h - 15
+  const u = small ? px * 0.86 : px, { room, x, y, w, h, placed } = r, floor = y + h - 15
   const press = (run: () => void) => ({ onClick: run, onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); run() } } })
-  const tag = Math.min(w, (room.name.length * 7.6 + 18) * u)
+  const tag = Math.min(w - 10 * u, (room.name.length * 6.6 + 18) * u)
   const real = room.pieces.filter((p) => p.stage === "here" || p.stage === "in").length
   const says = `${room.name}, ${plural(room.pieces.length, "piece")}, ${real} here${room.lit ? ", needs you" : ""}`
   const enter = onRoom && !open ? { role: "button" as const, tabindex: 0, "aria-label": says, ...press(() => onRoom(room.id)) } : { role: "group" as const, "aria-label": says }
   return <g class={cx("cell", room.lit && "lit", open && "open", asleep && "asleep")} {...enter}>
-    <rect class="cell-wall" x={x} y={y} width={w} height={h} />
+    <rect class="cell-wall" x={x} y={y} width={w} height={h} rx="3" />
     <rect class="cell-floor" x={x} y={floor} width={w} height="15" />
     {placed.map((p) => {
       const { piece: k } = p, on = onPiece && open
@@ -140,7 +140,7 @@ function RoomView({ r, u: px, small, open, asleep, sees, pics, hover, onHover, o
         {k.lit && !asleep && sees(k) && <circle class="bulb" cx={p.x + p.w / 2} cy={p.y - 7 * u} r={4.5 * u} />}
       </g>
     })}
-    {!open && <><path class="cell-tag" d={`M${x} ${y}h${tag}v${22 * u}h${-tag}Z`} /><text class="cell-name" style={{ "--u": u }} x={x + 9 * u} y={y + 16 * u} textLength={Math.max(1, tag - 18 * u)} lengthAdjust="spacingAndGlyphs">{room.name}</text></>}
+    {!open && <><rect class="cell-tag" x={x + 5 * u} y={y + 5 * u} width={tag} height={20 * u} rx={10 * u} /><text class="cell-name" style={{ "--u": u }} x={x + 14 * u} y={y + 19 * u} textLength={Math.max(1, tag - 18 * u)} lengthAdjust="spacingAndGlyphs">{room.name}</text></>}
     {open && placed.length === 0 && <text class="cell-empty" text-anchor="middle" x={x + w / 2} y={y + h / 2}>Nothing here yet</text>}
   </g>
 }

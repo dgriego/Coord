@@ -4,20 +4,20 @@ import { Button, cx, EditText, Menu, money, MoneyField, Popover, toast } from ".
 import { AddItem } from "./AddItem.tsx"
 import { reading } from "./add.ts"
 import { drop, isDragged, over, spot } from "./drag.ts"
-import { canPropose, ItemCard, picked, ReadingCard, togglePick } from "./ItemCard.tsx"
+import { canPropose, type CardLook, ItemCard, picked, ReadingCard, togglePick } from "./ItemCard.tsx"
 import { editRoom, moveRoom, removeRoom } from "./save.ts"
 import { roomWords } from "./words.ts"
 
-export function RoomSection({ hub, room }: { hub: Hub; room: Room }) {
+export function RoomSection({ hub, room, look }: { hub: Hub; room: Room; look?: CardLook | undefined }) {
   const id = hub.project.id, items = hub.items.filter((i) => i.room_id === room.id)
   const here = spot.value?.room === room.id ? spot.value.at : -1, still = items.filter((i) => !isDragged(i.id))
-  return <section class={cx("room", here >= 0 && "over")} aria-label={room.name} onDragOver={(e) => over(e, room.id)} onDrop={drop}>
+  return <section id={`room-${room.id}`} class={cx("room", here >= 0 && "over")} aria-label={room.name} onDragOver={(e) => over(e, room.id)} onDrop={drop}>
     <header class="room-head">
       <EditText class="room-name" value={room.name} aria-label="Room name" onSave={(name) => { if (name) void editRoom(id, room.id, { name }) }} />
       {picked.value ? <PickAll items={items} /> : <><Budget project={id} room={room} /><RoomMenu hub={hub} room={room} empty={items.length === 0} /></>}
     </header>
     <div class="things">
-      {items.map((i) => <ItemCard key={i.id} item={i} marker={here >= 0 && still[here]?.id === i.id} />)}
+      {items.map((i) => <ItemCard key={i.id} item={i} marker={here >= 0 && still[here]?.id === i.id} lit={hub.cards.some((c) => c.item_id === i.id)} look={look} />)}
       {reading.value.filter((r) => r.room === room.id).map((r) => <ReadingCard key={r.key} reading={r} />)}
       {here >= still.length && here >= 0 && <span class="end-marker" />}
       {!picked.value && <AddItem project={id} room={room.id} roomName={room.name} />}

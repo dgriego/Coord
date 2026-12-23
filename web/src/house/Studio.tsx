@@ -15,7 +15,7 @@ export function Studio() {
   const cards = (useData<Daybook>("/daybook").data?.cards ?? []).filter((c) => !c.project_id && !c.task), wanted = query.value.get("vendor")
   const flip = (t: Task): Promise<boolean> => save(() => api.patch(`/tasks/${t.id}`, { done: !t.done }))
   const leave = async (): Promise<void> => { await api.post("/logout"); forgetEverything(); go("/", true); me.value = null }
-  return <World steps={[{ to: "/", label: "The street" }]} title={studio.name} sub={`${plural(people.filter((p) => p.active).length, "person", "people")} and ${plural(vendors.length, "vendor")}.`} picture={<div class="own-shop"><Shop name={studio.name} lights={cards.length} /></div>}>
+  return <World steps={[{ to: "/", label: "The street" }]} title={studio.name} sub={`${plural(people.filter((p) => p.active).length, "person", "people")} and ${plural(vendors.length, "vendor")}.`} beside picture={<div class="own-shop"><Shop name={studio.name} lights={cards.length} /></div>}>
     {cards.map((c) => <NeedCard key={c.key} card={c} big />)}
     <div class="papers">
       <section><h3>To do</h3>{tasks.length === 0 && <p>Nothing. Type a to-do in the line above, like “call the framer friday”.</p>}

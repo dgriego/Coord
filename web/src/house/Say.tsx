@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "preact/hooks"
 import { api } from "../api/client.ts"
 import { refresh, useData } from "../api/data.ts"
-import type { Hub, Id, JumpHit, PoDetail, ProjectCard, Vendor } from "../api/types.ts"
+import type { Hub, JumpHit, PoDetail, ProjectCard, Vendor } from "../api/types.ts"
 import { formatDuration } from "../money/index.ts"
 import { signedIn, team } from "../me.ts"
 import { go } from "../router.tsx"
@@ -25,7 +25,7 @@ export async function openTarget(target: string): Promise<void> {
   go(`/studio?vendor=${id}`)
 }
 
-export function Say({ hub, room }: { hub?: Hub | undefined; room?: Id | undefined }) {
+export function Say({ hub }: { hub?: Hub | undefined }) {
   const [text, setText] = useState(""), [open, setOpen] = useState(false), [at, setAt] = useState(0)
   const box = useRef<HTMLTextAreaElement>(null)
   const { data: projects = [] } = useData<ProjectCard[]>("/projects"), { data: vendors = [] } = useData<Vendor[]>("/vendors")
@@ -40,15 +40,14 @@ export function Say({ hub, room }: { hub?: Hub | undefined; room?: Id | undefine
     return () => removeEventListener("keydown", key)
   }, [])
 
-  const heard = q ? hear({ q, hub, room, projects, vendors, hits }) : []
+  const heard = q ? hear({ q, hub, projects, vendors, hits }) : []
   const pick = async (h: Heard | undefined): Promise<void> => {
     if (!h) return
     setText(""); setAt(0)
     await attempt(async () => { await h.run() })
     await refresh()
   }
-  const roomName = hub?.rooms.find((r) => r.id === room)?.name
-  const hint = roomName ? `Add to the ${roomName.toLowerCase()}: a name, a link, or a whole pasted list` : hub ? "Add a piece, log time, note a task, or ask where something is" : "Find anything, log time, or note a task"
+  const hint = hub ? "Add a piece or paste a whole list, log time, or note a task" : "Find anything, log time, or note a task"
   return <div class={cx("say", open && q && "open")} onFocusOut={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false) }}>
     <label class="say-line"><span class="sr">Say it</span>
       <textarea ref={box} rows={1} value={text} placeholder={hint} aria-controls="heard" aria-autocomplete="list" {...(heard[at] ? { "aria-activedescendant": `heard-${at}` } : {})}
@@ -63,10 +62,10 @@ export function Say({ hub, room }: { hub?: Hub | undefined; room?: Id | undefine
   </div>
 }
 
-interface Ears { q: string; hub: Hub | undefined; room: Id | undefined; projects: ProjectCard[]; vendors: Vendor[]; hits: JumpHit[] }
-function hear({ q, hub, room, projects, vendors, hits }: Ears): Heard[] {
+interface Ears { q: string; hub: Hub | undefined; projects: ProjectCard[]; vendors: Vendor[]; hits: JumpHit[] }
+function hear({ q, hub, projects, vendors, hits }: Ears): Heard[] {
   const { today, person } = signedIn.value, out: Heard[] = []
-  const rooms = hub ? hub.rooms.filter((r) => (room ? r.id === room : true)) : []
+  const rooms = hub ? hub.rooms : []
   const said = hub && roomNamed(hub, q), into = said ? hub.rooms.filter((r) => r.id === said) : rooms
   if (hub && isLink(q)) return rooms.map((r) => ({ key: r.id, does: `Put it in the ${r.name}`, about: "Coord reads the page for its name, picture and price", run: () => addFromLink(hub.project.id, r.id, q) }))
   const lines = q.includes("\n") ? readList(q, vendors) : []
@@ -92,7 +91,7 @@ function hear({ q, hub, room, projects, vendors, hits }: Ears): Heard[] {
   const task: Heard = { key: "task", does: `To do: ${t.name}`, about: [hub ? hub.project.name : "For the studio", t.due && relativeDay(t.due, today), t.assignee?.name].filter(Boolean).join(", "), run: async () => {
     await api.post("/tasks", { name: t.name, priority: t.priority, ...(hub && { project_id: hub.project.id }), ...(t.due && { due: t.due }), ...(t.assignee && { assignee: t.assignee.id }) }); toast("Noted") } }
   const place = hub ? into.map((r): Heard => { const name = said ? q.replace(new RegExp(`\\s*(?:in|for|to)?\\s*(?:the\\s)?${r.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`, "i"), " ").trim() || q : q; return { key: r.id, does: `Put “${name}” in the ${r.name}`, about: "A new idea", run: () => addNamed(hub.project.id, r.id, name) } }) : []
-  // In a room you're usually adding. Anywhere else you're usually looking. A date means a task.
+  // Naming a room means adding to it. Otherwise you're usually looking. A date means a task.
   if (t.due) return [...out, task, ...found, ...place]
-  return room || said ? [...out, ...place, ...found, task] : [...out, ...strong, ...found.filter((h) => !strong.includes(h)), ...place, task]
+  return said ? [...out, ...place, ...found, task] : [...out, ...strong, ...found.filter((h) => !strong.includes(h)), ...place, task]
 }
