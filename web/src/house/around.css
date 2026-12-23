@@ -5,11 +5,11 @@
 .house-look :is(h1, h2, h3) { font-family: var(--serif); font-weight: 640; letter-spacing: -0.02em; }
 .house-look .door-mark { display: none; }
 .house-look .door { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } .house-look .door-other { width: 41%; }
-.door-street { height: 100dvh; min-height: 0; position: sticky; top: 0; }
-.door-street .world { min-height: 0; height: 100%; flex-direction: row; align-items: flex-end; background: linear-gradient(var(--sky-1), var(--sky-2) 80%); border-bottom: 84px solid var(--grass); }
-.door-street .houses { width: 100%; justify-content: center; gap: 1.5%; padding: 0 4%; background: none; }
-.door-street svg { flex: 0 1 auto; width: 24%; min-width: 0; height: auto; }
+.door-neighborhood { height: 100dvh; min-height: 0; position: sticky; top: 0; }
+.door-neighborhood .world { min-height: 0; height: 100%; flex-direction: row; align-items: flex-end; background: linear-gradient(var(--sky-1), var(--sky-2) 80%); border-bottom: 84px solid var(--grass); }
+.door-neighborhood .houses { width: 100%; justify-content: center; gap: 1.5%; padding: 0 4%; background: none; }
+.door-neighborhood svg { flex: 0 1 auto; width: 24%; min-width: 0; height: auto; }
 .house-look .work-head { border-bottom: 3px solid var(--ink); padding: 0 0 16px; } .house-look .work-head h1 { font-size: 40px; }
 .house-look .work-card { border-radius: 0; background: none; box-shadow: none; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .house-look .work-now { background: #ffedc2; padding: 22px 20px; border: 0; }
-@media (max-width: 860px) { .house-look .door-street { height: 170px; position: static; } .door-street .world { border-bottom-width: 18px; } .door-street svg { max-height: 120px; } .house-look .door-other { width: auto; } }
+@media (max-width: 860px) { .house-look .door-neighborhood { height: 170px; position: static; } .door-neighborhood .world { border-bottom-width: 18px; } .door-neighborhood svg { max-height: 120px; } .house-look .door-other { width: auto; } }

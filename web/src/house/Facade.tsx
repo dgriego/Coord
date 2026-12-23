@@ -1,4 +1,4 @@
-// A project from the street: a small house with somebody home. A lit window is something that needs you.
+// A project from the neighborhood: a small house with somebody home. A lit window is something that needs you.
 import type { ComponentChildren } from "preact"
 import type { ProjectCard } from "../api/types.ts"
 

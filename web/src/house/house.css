@@ -41,8 +41,8 @@
 .crew-panel h3 { font: 620 15px/1.3 var(--display); padding: 2px 8px 8px; } .crew-panel > .btn { width: 100%; margin-top: 8px; } .crew-panel > p { padding: 6px 8px 0; }
 .crew-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 10px; background: none; text-align: left; cursor: pointer; } .crew-row:hover { background: var(--tint); } .crew-row .grow { display: grid; line-height: 1.3; } .crew-row b { font-weight: 600; } .crew-row > svg.lucide { color: var(--ok); }
 
-/* ---------- The street ---------- */
-.street { overflow: auto hidden; scrollbar-width: none; }
+/* ---------- The neighborhood ---------- */
+.neighborhood { overflow: auto hidden; scrollbar-width: none; }
 .houses { display: flex; align-items: flex-end; width: max-content; min-width: 100%; padding-block: 14px 0; background: linear-gradient(var(--grass), var(--grass)) bottom / 100% 58px no-repeat; }
 .plot { width: calc(var(--w) * 0.94px); flex: none; margin: 0 3px; text-align: center; position: relative; display: grid; }
 .plot svg { display: block; width: 100%; height: auto; transition: transform 0.3s var(--spring); transform-origin: 50% 100%; position: relative; }
@@ -222,7 +222,7 @@
 @media (max-width: 1080px) { .ground .overview { grid-template-columns: minmax(0, 1fr); } .lit-now { display: none; } /* The tab above says it. */ }
 @media (max-width: 900px) { .two, .cards { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
-  .corner { right: 12px; top: 8px; } .me-name { display: none; } .me-button { height: 44px; } .crew-button { height: 40px; } .title { padding-right: 84px !important; }
+  .corner { right: 12px; top: 8px; } .me-name { display: none; } .corner { gap: 5px; } .corner .timer-face { padding-left: 11px; } .corner .timer-stop { font-size: 0; gap: 0; } .me-button { height: 44px; } .crew-button { height: 40px; } .title { padding-right: 84px !important; }
   .title, .houses { padding-inline: 16px; } .title { padding-top: 14px; } .title h1, .title h1 .input { font-size: 26px; } .title .sub { font-size: 14.5px; }
   .band.beside { grid-template-columns: minmax(0, 1fr); } .band.beside .title { padding-bottom: 4px; } .beside .picture { height: 176px; }
   .ground-in { padding: 2px 16px 26px; } .say { padding: 10px 16px; } #heard { left: 16px; right: 16px; } .say kbd { display: none; } .say textarea { text-overflow: ellipsis; }

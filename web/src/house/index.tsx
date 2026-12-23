@@ -8,7 +8,7 @@ import { House } from "./House.tsx"
 import { NewHouse } from "./NewHouse.tsx"
 import { Paper, paperAt } from "./Paper.tsx"
 import { openTarget } from "./Say.tsx"
-import { Street } from "./Street.tsx"
+import { Neighborhood } from "./Neighborhood.tsx"
 import { Studio } from "./Studio.tsx"
 
 /** Links people already have, from the first version. */
@@ -22,7 +22,7 @@ function Place() {
   // A new place starts at its top. Opening a piece doesn't move the page behind it.
   useLayoutEffect(() => scrollTo(0, 0), [house?.id ?? at])
   if (paper) return <Paper key={paper.key} Screen={paper.Screen} params={paper.params} />
-  return <div class="coord">{at === "/" ? <Street /> : at === "/new" ? <NewHouse /> : at === "/studio" ? <Studio /> : house ? <House key={house.id} params={house} /> : <Moved />}</div>
+  return <div class="coord">{at === "/" ? <Neighborhood /> : at === "/new" ? <NewHouse /> : at === "/studio" ? <Studio /> : house ? <House key={house.id} params={house} /> : <Moved />}</div>
 }
 export default function HouseApp() {
   return <><Place />{changing.value && <ChangePassword />}</>

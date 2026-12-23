@@ -48,7 +48,7 @@ function HousePaper({ params }: { params: Record<string, string> }) {
 
 export function Paper({ Screen, params }: { Screen: Sheet; params: Record<string, string> }) {
   return <div class="paper">
-    <header class={`world ${hourNow()} paper-sky`}><Button look="ghost" onClick={() => (canGoBack.value ? back() : go("/"))}><span aria-hidden>←</span> Back</Button><Button look="ghost" onClick={() => go("/")}>The street</Button><Corner /></header>
+    <header class={`world ${hourNow()} paper-sky`}><Button look="ghost" onClick={() => (canGoBack.value ? back() : go("/"))}><span aria-hidden>←</span> Back</Button><Button look="ghost" onClick={() => go("/")}>The neighborhood</Button><Corner /></header>
     <main class="content" id="content" tabIndex={-1}><Suspense fallback={null}><Screen params={params} /></Suspense></main>
   </div>
 }

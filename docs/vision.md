@@ -9,7 +9,7 @@ and says which one needs you now.
 
 ## The three ideas
 
-1. **The street.** Every project is a house, and every lit window is something that needs you. The
+1. **The neighborhood.** Every project is a house, and every lit window is something that needs you. The
    first screen says where to start, what's next and what lands this week. Lights out means go home.
 2. **The rooms, with a little house on top.** A project is its rooms and what's going in them: photo
    cards you add in place, drag around, price and pick for the client. The small house above lights

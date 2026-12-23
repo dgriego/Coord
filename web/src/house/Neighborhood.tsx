@@ -12,7 +12,7 @@ import { hourNow } from "./sky.ts"
 import { World } from "./World.tsx"
 
 const HELLO = { night: "Good evening", dawn: "Good morning", day: new Date().getHours() < 12 ? "Good morning" : "Good afternoon", dusk: "Good evening" }
-export function Street() {
+export function Neighborhood() {
   const { person, studio } = signedIn.value, first = person.name.split(" ")[0]!
   const { data: projects } = useData<ProjectCard[]>("/projects"), { data: book } = useData<Daybook>("/daybook")
   const [shown, setShown] = useState<string | null>(null)
@@ -22,8 +22,8 @@ export function Street() {
   useEffect(() => { row.current?.querySelector(".now")?.scrollIntoView({ inline: "center", block: "nearest" }) }, [now?.key, projects?.length])
   const lights = (p: ProjectCard): number => cards.filter((c) => c.project_id === p.id).length
   const title = !book ? " " : cards.length === 0 && projects?.length ? `Lights out, ${first}.` : `${HELLO[hourNow()]}, ${first}.`
-  const sub = !book ? "" : cards.length === 0 ? (projects?.length ? "Nothing needs you. Go and choose a fabric." : "Your street is empty.") : `The lights are on where something needs you. ${plural(cards.length, "thing")} to do.`
-  return <World steps={[]} title={title} sub={sub} picture={<div class="street" ref={row}><div class="houses">
+  const sub = !book ? "" : cards.length === 0 ? (projects?.length ? "Nothing needs you. Go and choose a fabric." : "Your neighborhood is empty.") : `The lights are on where something needs you. ${plural(cards.length, "thing")} to do.`
+  return <World steps={[]} title={title} sub={sub} picture={<div class="neighborhood" ref={row}><div class="houses">
     <a class={cx("plot own", now && !now.project_id && "now")} href="/studio" style={{ "--w": 150 }} onClick={(e) => { e.preventDefault(); go("/studio") }}><Shop name={studio.name} lights={own} /><b>{studio.name}</b><span>{own ? `${own} to do` : "Your studio"}</span></a>
     {projects?.map((p) => <a key={p.id} class={cx("plot", now?.project_id === p.id && "now")} href={`/h/${p.id}`} style={{ "--w": frontage(kindOf(p)) }} onMouseEnter={() => warm(hubPath(p.id))} onFocus={() => warm(hubPath(p.id))} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(`/h/${p.id}`) }}>
       <Facade kind={kindOf(p)} color={p.color} lights={lights(p)} sketch={p.status === "pending"} /><b>{p.name}</b><span>{p.status === "pending" ? "Still a sketch" : lights(p) ? `${lights(p)} to do` : "All quiet"}</span></a>)}

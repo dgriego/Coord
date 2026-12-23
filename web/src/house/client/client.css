@@ -1,4 +1,4 @@
-/* The client stands on the same street. This side is for reading and saying yes, so the words are bigger. */
+/* The client stands on the same neighborhood. This side is for reading and saying yes, so the words are bigger. */
 .visit { font-size: 16px; }
 .visit .picture { height: clamp(260px, 38dvh, 400px); } .visit .beside { grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); }
 .visit .ground-in { padding: 24px 36px 40px; max-width: 1360px; gap: 28px; }

@@ -68,13 +68,13 @@ test("invite a designer from a project, then put them on it and take them off", 
   await expect(box).not.toBeChecked()
 })
 
-test("a finished house leaves the street and can come back", async ({ page }) => {
+test("a finished house moves out of the neighborhood and can come back", async ({ page }) => {
   await studioWith(page)
   await page.goto("/")
   await build(page)
   await page.getByRole("button", { name: "More about this project" }).click()
-  await page.getByText("Take it off the street").click()
-  await expect(page.getByText("Hollis House is off the street")).toBeVisible()
+  await page.getByText("Move it out of the neighborhood").click()
+  await expect(page.getByText("Hollis House moved out of the neighborhood")).toBeVisible()
   await expect(page.getByRole("link", { name: /Hollis House/ })).toHaveCount(0)
   await page.goto("/studio")
   await page.getByRole("listitem").filter({ hasText: "Hollis House" }).getByRole("button", { name: "Open" }).click()

@@ -28,7 +28,7 @@ import { World } from "./World.tsx"
 
 const CARDS = { to: itemPath, picture: (i: Item) => <Picture item={i} /> }
 type See = "rooms" | "needs" | Stage | "papers" | "note"
-const STREET = [{ to: "/", label: "The street" }]
+const HOME = [{ to: "/", label: "The neighborhood" }]
 const toRoom = (id: string): void => document.getElementById(`room-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
 
 export function House({ params }: { params: Record<string, string> }) {
@@ -40,7 +40,7 @@ export function House({ params }: { params: Record<string, string> }) {
   useEffect(() => { if (asked) setAt(asked) }, [asked])
   useEffect(() => { if (hub && room && !item) toRoom(room) }, [room, hub === undefined])
   useEffect(() => () => { picked.value = null }, [])
-  // Escape goes back to the street, unless there's something closer to put down first.
+  // Escape goes back to the neighborhood, unless there's something closer to put down first.
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       if (e.key !== "Escape" || e.defaultPrevented || (e.target as Element).closest?.("input, textarea, select, dialog") || match("/h/:id/:room?/:item?")?.item) return
@@ -50,7 +50,7 @@ export function House({ params }: { params: Record<string, string> }) {
     addEventListener("keydown", key)
     return () => removeEventListener("keydown", key)
   }, [])
-  if (!hub) return <World steps={STREET} title={error ? "This house isn't here" : " "} picture={null} say={null}>{error && <p>It may have been deleted. {error.message}</p>}</World>
+  if (!hub) return <World steps={HOME} title={error ? "This house isn't here" : " "} picture={null} say={null}>{error && <p>It may have been deleted. {error.message}</p>}</World>
 
   const p = hub.project, { today } = signedIn.value, cards = hub.cards.filter((c) => c.kind !== "onboarding")
   const piece = hub.items.find((i) => i.id === item), count = (s: Stage): number => hub.items.filter((i) => stageOf(i) === s).length
@@ -61,7 +61,7 @@ export function House({ params }: { params: Record<string, string> }) {
   const walkTo = (r: string): void => { setAt("rooms"); requestAnimationFrame(() => toRoom(r)) }
   const tab = (to: See, label: string, n?: number, mark?: Stage) => <button key={to} type="button" class={cx("tab", to === "needs" && "lamp")} aria-pressed={at === to} onClick={() => setAt(to)}>{mark && <span class={cx("mark", mark)} style={{ "--c": p.color }} aria-hidden />}{label}{n !== undefined && <b class="num">{n}</b>}</button>
 
-  return <><World beside steps={STREET} title={<EditText aria-label="Project name" value={p.name} onSave={(name) => { if (name) void saveProject(id, { name }) }} />}
+  return <><World beside steps={HOME} title={<EditText aria-label="Project name" value={p.name} onSave={(name) => { if (name) void saveProject(id, { name }) }} />}
     sub={<>For {theClient(p.client_name)}. {p.install_date ? <>Install {niceDay(p.install_date)}{left !== null && left >= 0 && `, in ${plural(left, "day")}`}. </> : p.status === "active" && "No install day yet. "}{total("planned") > 0 && <span class="line"><span class="num">{money(total("planned"))}</span> planned, <span class="num">{money(total("paid"))}</span> paid.</span>}</>}
     tools={<Crew project={p} />}
     picture={rooms.length > 0 && <div class={cx(p.status === "pending" && "sketching")}><Scene rooms={rooms} color={p.color} name={p.name} only={only} hover={hover} onHover={setHover} onRoom={walkTo} /></div>} say={{ hub }}>

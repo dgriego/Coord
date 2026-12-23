@@ -8,7 +8,7 @@ export async function build(page: Page, rooms = ["Living room"]): Promise<void> 
   await page.getByLabel("What do you call it?").fill("Hollis House")
   await page.getByLabel("Who's it for?").fill("The Hollis family")
   for (const r of rooms) await page.getByRole("button", { name: r, exact: true }).click()
-  await page.getByRole("button", { name: "Put it on the street" }).click()
+  await page.getByRole("button", { name: "Add it to the neighborhood" }).click()
   await page.getByRole("button", { name: "They signed on paper" }).click()
   await saved(page)
   await page.getByRole("button", { name: "Skip it for them" }).click()

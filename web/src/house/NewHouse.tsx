@@ -20,12 +20,12 @@ export function NewHouse() {
     await refresh()
     go(`/h/${id}`)
   }
-  return <World steps={[{ to: "/", label: "The street" }]} title={name || "A new house"} sub={client ? `For ${client}.` : "It draws itself as you describe it."} say={null} beside
+  return <World steps={[{ to: "/", label: "The neighborhood" }]} title={name || "A new house"} sub={client ? `For ${client}.` : "It draws itself as you describe it."} say={null} beside
     picture={<div class="sketching"><Scene rooms={rooms.map((r) => ({ id: r, name: r, lit: false, pieces: [] }))} color="#9aa39b" name="The house so far" onRoom={(r) => setRooms(rooms.filter((x) => x !== r))} /></div>}>
     <div class="fields wide"><Field label="What do you call it?"><Input autofocus value={name} onValue={setName} maxLength={120} placeholder="Hillside Residence" /></Field><Field label="Who's it for?"><Input value={client} onValue={setClient} maxLength={120} placeholder="The Hollis family" /></Field></div>
     <div class="field"><span>Which rooms?</span><div class="acts">{USUAL.map((r) => <Button key={r} aria-pressed={rooms.includes(r)} onClick={() => (rooms.includes(r) ? setRooms(rooms.filter((x) => x !== r)) : add(r))}>{r}</Button>)}
       {rooms.filter((r) => !USUAL.includes(r)).map((r) => <Button key={r} aria-pressed onClick={() => setRooms(rooms.filter((x) => x !== r))}>{r}</Button>)}
       <form onSubmit={(e) => { e.preventDefault(); add(other) }}><input class="input" aria-label="Another room" placeholder="Another room" value={other} maxLength={80} onInput={(e) => setOther(e.currentTarget.value)} onBlur={() => add(other)} /></form></div></div>
-    <div class="acts"><Action look="primary" size="lg" disabled={!name.trim() || !client.trim() || rooms.length === 0} run={build}>Put it on the street</Action></div>
+    <div class="acts"><Action look="primary" size="lg" disabled={!name.trim() || !client.trim() || rooms.length === 0} run={build}>Add it to the neighborhood</Action></div>
   </World>
 }

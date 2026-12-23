@@ -17,7 +17,7 @@ export function Crew({ project: p }: { project: Project }) {
   const archive = async (): Promise<void> => {
     if (!(await saveProject(p.id, { archived: true }))) return
     go("/")
-    toast(`${p.name} is off the street`, { undo: () => void saveProject(p.id, { archived: false }) })
+    toast(`${p.name} moved out of the neighborhood`, { undo: () => void saveProject(p.id, { archived: false }) })
   }
   const flip = (id: string): void => void saveProject(p.id, { team: p.team.includes(id) ? p.team.filter((x) => x !== id) : [...p.team, id] })
   return <div class="crew">
@@ -33,7 +33,7 @@ export function Crew({ project: p }: { project: Project }) {
       p.status === "pending" ? null : { label: "Install day", icon: <CalendarDays />, run: () => go(`/p/${p.id}/install`) },
       { label: "Copy the client's link", icon: <LinkIcon />, run: () => void share("client", p.id, "The client's private link is copied") },
       { label: "Copy the contractor's link", icon: <LinkIcon />, run: () => void share("trade", p.id, "The contractor's link is copied. It shows schedules only.") },
-      done ? { label: "Bring it back", icon: <Archive />, run: () => void saveProject(p.id, { archived: false }) } : { label: "Take it off the street", icon: <Archive />, run: () => void archive() },
+      done ? { label: "Bring it back", icon: <Archive />, run: () => void saveProject(p.id, { archived: false }) } : { label: "Move it out of the neighborhood", icon: <Archive />, run: () => void archive() },
     ].filter((x) => x !== null)} />
     {open === "details" && <Details project={p} onClose={() => setOpen(null)} />}
     {open === "invite" && <InviteDialog onClose={() => setOpen(null)} />}
