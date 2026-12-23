@@ -30,14 +30,15 @@ export function Crew({ project: p }: { project: Project }) {
       {signedIn.value.person.owner ? <Button onClick={() => { close(); setOpen("invite") }}><UserPlus />Invite someone new</Button> : <p class="muted small">Someone new? An owner can invite them.</p>}
     </>}</Popover>
     <button type="button" class="crew-button" onClick={() => setOpen("details")}>Details</button>
-    <button type="button" class="crew-button" onClick={() => setOpen("house")}>House style</button>
+    {/* Together, so the last little button never drops to a line of its own. */}
+    <span class="crew-last"><button type="button" class="crew-button" onClick={() => setOpen("house")}>House style</button>
     <Menu label="More about this project" trigger={<Ellipsis />} items={[
       p.status === "active" && me.value?.timer?.project_id !== p.id ? { label: "Start the timer", icon: <Play />, run: () => void startTimer(p.id, "") } : null,
       p.status === "pending" ? null : { label: "Install day", icon: <CalendarDays />, run: () => go(`/p/${p.id}/install`) },
       { label: "Copy the client's link", icon: <LinkIcon />, run: () => void share("client", p.id, "The client's private link is copied") },
       { label: "Copy the contractor's link", icon: <LinkIcon />, run: () => void share("trade", p.id, "The contractor's link is copied. It shows schedules only.") },
       done ? { label: "Bring it back", icon: <Archive />, run: () => void saveProject(p.id, { archived: false }) } : { label: "Move it out of the neighborhood", icon: <Archive />, run: () => void archive() },
-    ].filter((x) => x !== null)} />
+    ].filter((x) => x !== null)} /></span>
     {open === "details" && <Details project={p} onClose={() => setOpen(null)} look={look} />}
     {open === "house" && <Dialog title={`How ${p.name} looks`} onClose={() => setOpen(null)}><div class="stack gap-16 details">{look}</div><div class="dialog-foot"><Button look="primary" onClick={() => setOpen(null)}>Done</Button></div></Dialog>}
     {open === "invite" && <InviteDialog onClose={() => setOpen(null)} />}
