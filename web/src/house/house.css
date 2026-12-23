@@ -31,17 +31,14 @@
 .band.beside { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.15fr); }
 .band.beside .title { padding-bottom: 26px; }
 .beside .picture { position: relative; height: 240px; } @media (min-width: 641px) { .beside:has(.timer-pill) .picture { margin-right: 130px; } }
-/* The clock stands on the grass, and the house makes room for it. */
-.picture:has(.yard-clock) .scene { left: 104px; right: 56px; }
-.yard-clock { position: absolute; z-index: 1; left: 0; bottom: 5px; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; } .yard-clock svg { display: block; width: 100px; height: auto; overflow: visible; transition: transform 0.3s var(--spring); transform-origin: 50% 100%; } .yard-clock:hover svg { transform: scale(1.05); }
-.c-post { stroke: #6b5140; stroke-width: 7; } .c-grass { fill: color-mix(in oklab, var(--grass) 82%, #fff); } .c-box { fill: color-mix(in oklab, var(--house) 18%, #fff6e6); } .c-roof { fill: none; stroke: color-mix(in oklab, var(--house) 82%, #2a2320); stroke-width: 8; stroke-linejoin: round; stroke-linecap: round; }
-.c-hole { fill: #3a2f2a; } .c-dial { fill: #fffdf6; stroke: color-mix(in oklab, var(--house) 82%, #2a2320); stroke-width: 3; } .c-mark { stroke: #8b8577; stroke-width: 2; stroke-linecap: round; } .c-hour, .c-minute { stroke: #23262b; stroke-width: 3.2; stroke-linecap: round; } .c-minute { stroke-width: 2.2; } .c-second { stroke: #c8452f; stroke-width: 1.2; display: none; } .running .c-second { display: inline; } .c-pin { fill: #23262b; }
-.c-sign { fill: #fffdf6; stroke: #6b5140; stroke-width: 1.6; } .yard-clock text { font: 620 13px var(--sans); fill: #232820; }
-/* The bird peeks out when you reach for the clock, and stays out while it's timing you. */
-.c-bird { fill: #3f7fb5; transform: scale(0); transform-origin: 42px 31px; transition: transform 0.35s var(--spring); } .c-bird circle { fill: #fff; } .yard-clock:is(:hover, :focus-visible, .running) .c-bird { transform: none; } .running .c-bird path { animation: chirp 2s ease-in-out infinite; } @keyframes chirp { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-2px); } }
-.running .c-sign { fill: #23262b; stroke: #23262b; } .running text { fill: #fffdf6; }
-.night .yard-clock :is(.c-box, .c-roof, .c-post) { filter: brightness(0.78); }
-.clock-panel { width: 270px; } .clock-time { font: 640 30px/1.1 var(--display); } .clock-hours { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--edge); }
+.name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; } .name h1 { min-width: 0; }
+/* The timer. Dark glass in any light, so it reads the same day and night. */
+.clock { display: flex; align-items: center; gap: 6px; }
+.clock-face { height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: #10141f; box-shadow: inset 0 0 0 1px #ffffff2b; color: #aab0bd; font: 560 17px/1 var(--sans); letter-spacing: 0.045em; cursor: pointer; } .clock-face .num { font-variant-numeric: tabular-nums; } .clock-face:hover { background: #1c2231; }
+.running .clock-face { color: #fff; } .clock-face .quiet { color: #8a91a0; }
+.clock-go { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #10141f; cursor: pointer; transition: transform 0.2s var(--spring); } .clock-go:hover { transform: scale(1.08); } .clock-go svg.lucide { width: 15px; height: 15px; fill: currentColor; translate: 1px 0; }
+.running .clock-go { background: #d8412f; } .clock-go i { width: 11px; height: 11px; border-radius: 2.5px; background: #fff; }
+.clock-panel { width: 260px; } .clock-used { display: grid; gap: 6px; }
 /* Grass runs the whole width, under the title too. */
 .band.beside::before { content: ""; position: absolute; inset: auto 0 0; height: 14px; background: var(--grass); }
 
@@ -256,9 +253,9 @@
 @media (max-width: 1080px) { .ground .overview { grid-template-columns: minmax(0, 1fr); } .lit-now { display: none; } /* The tab above says it. */ }
 @media (max-width: 900px) { .two, .cards { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
-  .corner { right: 12px; top: 8px; } .me-name { display: none; } .corner { gap: 5px; } .corner .timer-face { padding-left: 11px; } .corner .timer-stop { font-size: 0; gap: 0; } .me-button { height: 44px; } .crew-button { height: 40px; } .crew-last > .btn.btn.btn { width: 40px; height: 40px; } .title { padding-right: 84px !important; }
+  .corner { right: 12px; top: 8px; } .me-name { display: none; } .corner { gap: 5px; } .corner .timer-face { padding-left: 11px; } .corner .timer-stop { font-size: 0; gap: 0; } .me-button { height: 44px; } .crew-button { height: 40px; } .clock-face, .clock-go { height: 40px; } .clock-go { width: 40px; } .crew-last > .btn.btn.btn { width: 40px; height: 40px; } .title { padding-right: 84px !important; }
   .title, .houses { padding-inline: 16px; } .title { padding-top: 14px; } .title h1, .title h1 .input { font-size: 26px; } .title .sub { font-size: 14.5px; }
-  .band.beside { grid-template-columns: minmax(0, 1fr); } .band.beside .title { padding-bottom: 4px; } .beside .picture { height: 176px; } .picture:has(.yard-clock) .scene { left: 76px; right: 0; } .yard-clock { left: 8px; } .yard-clock svg { width: 78px; }
+  .band.beside { grid-template-columns: minmax(0, 1fr); } .band.beside .title { padding-bottom: 4px; } .beside .picture { height: 176px; }
   .ground-in { padding: 2px 16px 26px; } .say { padding: 10px 16px; } #heard { left: 16px; right: 16px; } .say kbd { display: none; } .say textarea { text-overflow: ellipsis; }
   .houses { padding-block: 10px 0; } .plot { width: calc(var(--w) * 0.86px); margin: 0 4px; } .next-move { padding-inline: 18px; }
   .ribbon { flex-wrap: nowrap; min-height: 44px; overflow: auto; margin: 0 -16px; padding: 0 8px; scrollbar-width: none; } .tab { flex: none; } .coord .btn:not(.sm, .icon) { height: 44px; }
