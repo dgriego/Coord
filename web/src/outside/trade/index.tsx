@@ -14,8 +14,7 @@ function Row({ r, change, photo }: { r: ScheduleRow; change: RowChange | undefin
       {change && <p class="tag-change">{change.what}{change.reason && <span>{change.reason}</span>}</p>}
       <h3>{r.name}</h3>
       <p class="tag-where"><b class="num">Qty {r.qty}</b>{r.location}</p>
-      {r.finish && <p>{r.finish}</p>}
-      {r.spec && <p>{r.spec}</p>}
+      {(r.finish || r.spec) && <dl class="tag-facts">{r.finish && <div><dt>Finish</dt><dd>{r.finish}</dd></div>}{r.spec && <div><dt>Spec</dt><dd>{r.spec}</dd></div>}</dl>}
       {r.notes && <p class="tag-note">{r.notes}</p>}
     </div>
     {r.image && <img src={photo(r.image)} alt={r.name} loading="lazy" />}
@@ -27,7 +26,7 @@ function Schedule({ s, base }: { s: TradeSchedule; base: string }) {
   const changes = new Map(s.revision.changes.map((c) => [c.row_id, c])), gone = s.revision.changes.filter((c) => !s.rows.some((r) => r.id === c.row_id))
   const rows = s.rows.filter((r) => `${r.tag} ${r.name} ${r.location}`.toLowerCase().includes(q.trim().toLowerCase()))
   return <section aria-label={s.name}>
-    <div class="rev"><p><b>Revision {s.revision.number}</b><span>{longDay(dayOf(s.revision.issued))}</span></p><a class="btn lg" href={`/api${base}/pdf/${s.id}`} target="_blank" rel="noopener"><FileText />PDF</a></div>
+    <div class="rev"><p><b>{s.name}</b><span><span>Revision {s.revision.number}</span>, {longDay(dayOf(s.revision.issued))}</span></p><a class="btn lg" href={`/api${base}/pdf/${s.id}`} target="_blank" rel="noopener"><FileText />PDF</a></div>
     {s.revision.changes.length > 0 && <p class="rev-new"><b>{plural(s.revision.changes.length, "change")}</b> since the last one, marked below.{s.revision.note && ` ${s.revision.note}`}</p>}
     {s.rows.length > 6 && <div class="trade-find"><Search /><Input type="search" value={q} onValue={setQ} placeholder="Find a tag or room" aria-label="Find a tag or room" /></div>}
     <ul class="tag-rows">{gone.map((c) => <li key={c.row_id} class="tag-row changed gone"><span class="tag">{c.tag}</span><div><p class="tag-change">Removed{c.reason && <span>{c.reason}</span>}</p><h3>{c.name}</h3></div></li>)}

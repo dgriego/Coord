@@ -145,3 +145,33 @@ test("the keyboard finds a room, adds to it, and goes home", async ({ page }) =>
   await page.locator("body").press("Escape")
   await expect(page.getByRole("link", { name: /New house/ })).toBeVisible()
 })
+
+test("the client answers every piece on one page, and changes their mind", async ({ page, browser }) => {
+  await studioWith(page)
+  await page.goto("/")
+  await build(page)
+  await addPiece(page, "Living room", "Alder sofa", { freight: "650", parts: [{ name: "Alder frame", from: "Oak & Tow Workroom", cost: "4000" }] })
+  await addPiece(page, "Living room", "Birch table", { parts: [{ name: "Birch top", from: "Oak & Tow Workroom", cost: "1000" }] })
+  await piece(page, "Alder sofa").click()
+  await page.getByRole("button", { name: "Ask the Hollis family" }).click()
+  const link = await linkIn(page, "the Hollis family")
+  await page.goto("/")
+  await page.getByRole("link", { name: /Hollis House/ }).first().click()
+  await piece(page, "Birch table").click()
+  await page.getByRole("button", { name: "Ask the Hollis family" }).click()
+  await linkIn(page, "the Hollis family")
+  const client = await outsider(browser, link, true)
+  await expect(client.getByText(/Oak & Tow/)).toHaveCount(0)
+  const sofa = client.getByRole("group", { name: "Your answer on Alder sofa" })
+  // The first answer is slow to arrive. The last thing they pressed is still what counts.
+  let slow = true
+  await client.route("**/lines/*", async (r) => { if (slow) { slow = false; await new Promise((ok) => setTimeout(ok, 600)) } await r.continue() })
+  // Asked in two goes, and both are here to answer.
+  await expect(client.getByRole("group", { name: "Your answer on Birch table" })).toBeVisible()
+  await sofa.getByRole("button", { name: "Not this one" }).click()
+  await client.getByLabel("What would you rather see?").fill("Something lower")
+  await sofa.getByRole("button", { name: "Yes", exact: true }).click()
+  await expect(amount(client, "Your total")).toHaveText("$6,549.13")
+  await client.reload()
+  await expect(sofa.getByRole("button", { name: "Yes", exact: true })).toHaveAttribute("aria-pressed", "true")
+})

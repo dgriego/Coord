@@ -108,6 +108,7 @@
 .work-head > p:first-child { font-size: 15px; color: var(--muted); }
 .work-head h1 { margin-top: 4px; font-size: 34px; letter-spacing: -0.03em; }
 .work-lead { margin-top: 8px; font-size: 18px; line-height: 1.45; color: var(--ink-2); }
+.work-do { display: contents; }
 .work-card { display: flex; flex-direction: column; gap: 16px; padding: 22px 20px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); }
 .work-card h2 { font-size: 20px; }
 .work-now { box-shadow: var(--shadow-2); }
@@ -146,6 +147,7 @@
 .tag-row h3 { font-size: 18px; font-weight: 650; line-height: 1.3; }
 .tag-where { display: flex; align-items: center; gap: 9px; margin: 6px 0; }
 .tag-where b { padding: 1px 9px; border-radius: 7px; background: var(--tint); font-weight: 680; }
+.tag-facts { margin: 0; } .tag-facts > div { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; } .tag-facts dt { color: var(--ink-2); } .tag-facts dd { margin: 0; }
 .tag-note { margin-top: 6px; font-weight: 600; }
 .tag-row > img { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; }
 .tag-row.changed { box-shadow: inset 0 0 0 2.5px light-dark(#e0a800, #d9a514); }
