@@ -15,7 +15,7 @@
 .choose { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px 48px; align-items: start; }
 .choose-room { margin-top: 28px; display: grid; gap: 12px; } .choose-room ul { display: grid; gap: 12px; }
 .choice { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 10px 24px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--edge); }
-.choice > :first-child { grid-row: span 3; align-self: start; } .choice-words { display: contents; } .choice-words > :not(h4) { grid-column: 2 / -1; } .choice.approved { box-shadow: 0 0 0 2px #3c6b45; } .choice.declined > :is(:first-child, .choice-price), .choice.declined .choice-words > * { opacity: 0.55; }
+.choice > :first-child { grid-row: span 3; align-self: start; } .choice-words { display: contents; } .choice-words > :not(h4) { grid-column: 2 / -1; } .choice.approved { box-shadow: 0 0 0 2px #3c6b45; } .choice.declined { background: #f8f9f4; } .choice.declined > :first-child { opacity: 0.6; filter: saturate(0.5); } .choice.declined :is(h4, dd, .choice-price b) { color: var(--muted); } .choice.declined .choice-price b { text-decoration: line-through; }
 .choice h4 { font: 620 19px/1.25 var(--display); margin: 0; grid-column: 2; grid-row: 1; }
 .choice-specs { margin: 0; display: grid; gap: 4px; font-size: 15px; } .choice-specs > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; } .choice-specs dt { color: var(--muted); } .choice-specs dd { margin: 0; }
 .choice-price { grid-column: 3; grid-row: 1; display: grid; justify-items: end; align-content: start; gap: 2px; } .choice-price b { font: 640 20px/1.25 var(--display); } .choice-price span { color: var(--muted); font-size: 14px; }
@@ -23,7 +23,8 @@
 .visit .choice-yes { background: #232820; color: #fff; } .visit .choice-yes:hover { background: #3e4539; } .visit .choice-yes[aria-pressed="true"] { background: #3c6b45; } .visit .choice.declined .choice-yes { background: #f4f5ee; color: inherit; }
 .choice-instead { grid-column: 2 / -1; }
 .visit :is(.choice, .where-row) :is(.drawn, .photo-of > img) { border-radius: 11px; } .visit .photo-of > img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; } .visit .photo-of .drawn { width: 62px; }
-.choose-sum { position: sticky; top: 24px; display: grid; gap: 14px; padding: 22px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--edge), 0 8px 26px #2328200f; scroll-margin-top: 16px; } .choose-sum h2 { font-size: 21px; } .choose-sum .pays { margin: 0; } .choose-sum .btn { width: 100%; }
+.choose-sum { position: sticky; top: 24px; display: grid; gap: 14px; padding: 22px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--edge), 0 8px 26px #2328200f; scroll-margin-top: 16px; } .choose-sum h2 { font-size: 21px; } .choose-sum .visit .pay-how { background: var(--raised); }
+.pays { margin: 0; } .choose-sum .btn { width: 100%; }
 .choose-line { height: 6px; border-radius: 9px; background: var(--edge); overflow: hidden; } .choose-line i { display: block; height: 100%; border-radius: 9px; background: #3c6b45; transition: width 0.3s; }
 .choose-bar { display: none; }
 

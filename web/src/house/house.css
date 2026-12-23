@@ -1,7 +1,7 @@
 /* A little row of houses under the sky, and the work on the ground below them.
    One color is kept for one meaning: lamp yellow is a light left on for you. */
 .coord, .paper {
-  --floor: #f3f5ee; --raised: #e8ecdf; --edge: #dadfce; --lamp: #ffc64b; --lamp-deep: #b26f00; --ink-line: #23262b;
+  --floor: #f3f5ee; --raised: #e8ecdf; --edge: #dadfce; --lamp: #ffc64b; --lamp-deep: #945a00; --ink-line: #23262b;
   --paper: var(--floor); --surface: #fff; --surface-2: #fafbf7; --tint: var(--raised); --line: #dfe3d5; --line-strong: #b4bba6; --ink: #232820; --ink-2: #3e4539; --muted: #586051; --faint: #636b5c; --accent: #35663f; --accent-tint: #e4efdf;
   --display: "Bricolage Grotesque Variable", "Avenir Next", system-ui, sans-serif;
   --sans: "Instrument Sans Variable", system-ui, sans-serif;
@@ -122,6 +122,8 @@
 .night .cell:not(.lit) .cell-floor { fill: color-mix(in oklab, var(--house) 30%, #969593); }
 .cell[role="button"] { cursor: pointer; }
 .cell[role="button"]:hover .cell-wall { filter: brightness(1.05); }
+/* A button that has to wait is still one you can read. */
+.coord .btn.btn.btn[disabled] { opacity: 1; background: #e3e7da; color: #596150; }
 .coord :is(.cell, .piece):focus-visible { outline: none; }
 .cell:focus-visible > .cell-wall { stroke: var(--lamp-deep); stroke-width: calc(4 * var(--u)); }
 /* The lights are off in the rooms you are not in. */
@@ -142,9 +144,10 @@
 .piece.asked .b, .piece.asked .g { fill: url(#asked); stroke: #34383e; stroke-width: 0.9; }
 .piece.asked .k, .piece.asked .leaf { stroke: #6a6f74; stroke-width: 1.2; }
 .piece.asked .d { stroke: #8b9094; }
-.piece.yes .b, .piece.yes .g { fill: #fffdf7; stroke: #16181c; stroke-width: 1.7; }
-.piece.yes .leaf { stroke: #16181c; stroke-width: 1.2; }
-.piece.coming .b { fill: color-mix(in oklab, var(--c) 42%, #fffdf7); stroke-width: 1; }
+/* A yes brings the first wash of its color. More comes with each step after it. */
+.piece.yes .b { fill: color-mix(in oklab, var(--c) 32%, #fbf7ec); stroke: color-mix(in oklab, var(--c) 35%, #2a2d28); stroke-width: 1.2; }
+.piece.yes .leaf { opacity: 0.35; }
+.piece.coming .b { fill: color-mix(in oklab, var(--c) 66%, #fbf7ec); stroke-width: 1; }
 .piece.coming .leaf { opacity: 0.45; }
 .piece.in .b, .piece.here .b { stroke-width: 0.7; }
 .piece.in { filter: drop-shadow(0 1.4px 1px #0003); }
@@ -177,7 +180,7 @@
 .say-line:focus-within { box-shadow: 0 0 0 2px var(--lamp-deep); }
 .say textarea { flex: 1; min-width: 0; border: 0; background: none; outline: none; resize: none; height: 46px; padding: 12px 0; font-size: 16px; line-height: 22px; white-space: nowrap; overflow: hidden; }
 .say textarea::placeholder { color: var(--muted); opacity: 1; }
-.say kbd { font: 560 12.5px var(--sans); color: var(--muted); border: 1px solid var(--line-strong); border-radius: 5px; padding: 1px 7px; }
+.say kbd { opacity: 1; background: none; font: 560 12.5px var(--sans); color: var(--muted); border: 1px solid var(--line-strong); border-radius: 5px; padding: 1px 7px; }
 #heard { position: absolute; top: calc(100% - 6px); left: 36px; right: 36px; margin: 0; padding: 6px; list-style: none; background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-3); max-height: 52dvh; overflow: auto; }
 #heard li { display: flex; gap: 12px; align-items: baseline; padding: 11px 13px; border-radius: 9px; cursor: pointer; }
 #heard li[aria-selected="true"] { background: var(--raised); }
@@ -222,7 +225,7 @@
 .tab.lamp { color: #8a5200; } .tab.lamp b { color: inherit; }
 .mark { width: 17px; height: 17px; border-radius: 4px; flex: none; border: 1.5px solid var(--line-strong); }
 .mark.idea { border-style: dashed; } .mark.asked { background: repeating-linear-gradient(45deg, var(--line-strong) 0 1px, transparent 1px 4px); }
-.mark.yes { border: 2.5px solid var(--ink); } .mark.coming { background: color-mix(in oklab, var(--c) 52%, var(--floor)); }
+.mark.yes { background: color-mix(in oklab, var(--c) 26%, var(--floor)); border-color: color-mix(in oklab, var(--c) 60%, var(--ink)); } .mark.coming { background: color-mix(in oklab, var(--c) 62%, var(--floor)); border-color: color-mix(in oklab, var(--c) 70%, var(--ink)); }
 .mark.here, .mark.in { background: var(--c); border-color: var(--c); } .mark.in { box-shadow: 0 0 0 2px var(--floor), 0 0 0 3.5px var(--c); }
 
 .lead { display: grid; gap: 6px; justify-items: start; } .lead .btn { margin-top: 8px; }
