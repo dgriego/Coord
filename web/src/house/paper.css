@@ -1,7 +1,7 @@
 .paper { height: 100dvh; display: flex; flex-direction: column; }
 .paper h1, .paper h2, .paper h3 { font-family: "Bricolage Grotesque Variable", system-ui, sans-serif; letter-spacing: -0.015em; }
-.paper-sky { min-height: 0; flex-direction: row; color: var(--sky-ink); background: linear-gradient(var(--sky-1), var(--sky-2)); border-bottom: 8px solid var(--grass); display: flex; gap: 4px; padding: 10px 26px; flex: none; }
+.paper-sky { position: relative; min-height: 0; flex-direction: row; color: var(--sky-ink); background: linear-gradient(var(--sky-1), var(--sky-2)); border-bottom: 8px solid var(--grass); display: flex; gap: 4px; padding: 10px 26px; flex: none; }
 .paper-sky .btn { color: inherit; font-weight: 600; } .paper-sky .btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 .paper .page h1 { font-size: 32px; font-weight: 640; margin: 2px 0 18px; } .paper-of { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .paper .btn.primary { background: var(--ink); color: var(--floor); border: 0; } .paper .btn.primary:hover { background: var(--ink-2); }
-@media (max-width: 640px) { .paper .page { padding: 20px 18px 60px; } .paper-sky { padding: 8px 10px; } }
+@media (max-width: 640px) { .paper .page { padding: 20px 18px 60px; } .paper-sky { padding: 8px 10px; } .paper-sky:has(.timer-pill) > .btn + .btn { display: none; } }

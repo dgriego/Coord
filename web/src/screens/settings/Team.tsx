@@ -4,6 +4,7 @@ import { api } from "../../api/client.ts"
 import { refresh, useData } from "../../api/data.ts"
 import type { Invite, Person, PersonPatch } from "../../api/types.ts"
 import { me, signedIn } from "../../me.ts"
+import { go, query } from "../../router.tsx"
 import { Action, attempt, Avatar, Button, ColorPicker, confirm, dayOf, Dialog, EditText, Field, Input, Switch, toast } from "../../ui/index.tsx"
 import { ShareDialog } from "../billing/ShareDialog.tsx"
 import { shortDay } from "../proposals/words.ts"
@@ -33,7 +34,7 @@ function PersonDialog({ p, onClose }: { p: Person; onClose: () => void }) {
   </div><div class="dialog-foot">{boss && !self && <Button look="ghost" onClick={() => void remove()}>Remove from the studio</Button>}<span class="grow" /><Button look="primary" onClick={onClose}>Done</Button></div></Dialog>
 }
 
-function InviteDialog({ onClose }: { onClose: () => void }) {
+export function InviteDialog({ onClose }: { onClose: () => void }) {
   const { studio, person } = signedIn.value
   const [name, setName] = useState("")
   const [title, setTitle] = useState("")
@@ -51,14 +52,15 @@ export function Team() {
   const { data: invites } = useData<Invite[]>(person.owner ? "/invites" : null)
   const [open, setOpen] = useState<string | null>(null)
   const [inviting, setInviting] = useState(false)
-  const chosen = people.find((p) => p.id === open)
+  const you = query.value.has("you"), chosen = people.find((p) => p.id === (you ? person.id : open))
+  const close = (): void => { setOpen(null); if (you) go("/settings/team", true, true) }
   const row = (p: Person) => { const inside = <><Avatar person={p} large /><span class="grow"><b>{p.name}{p.id === person.id && <span class="muted"> · you</span>}</b><span class="muted small">{p.title}</span></span><span class="muted small">{p.owner ? "Owner" : p.sees_costs ? "Sees costs" : ""}</span></>
     return person.owner || p.id === person.id ? <button key={p.id} type="button" class="doc-row" onClick={() => setOpen(p.id)}>{inside}</button> : <div key={p.id} class="doc-row">{inside}</div> }
   return <>
     <header class="set-head"><h2>Team</h2>{person.owner && <Button look="primary" onClick={() => setInviting(true)}><UserPlus />Invite someone</Button>}</header>
     <div class="card doc-list">{people.filter((p) => p.active).map(row)}
       {invites?.map((v) => <div key={v.id} class="doc-row"><span class="invite-mark"><Link2 /></span><span class="grow"><b>{v.name}</b><span class="muted small">Invited. Their link works once, until {shortDay(dayOf(v.expires))}. If it got lost, cancel this and invite them again.</span></span><Button look="ghost" size="sm" icon aria-label={`Cancel ${v.name}'s invite`} onClick={() => void attempt(() => api.delete(`/invites/${v.id}`)).then((ok) => { if (ok) toast("Invite cancelled"); return refresh() })}><X /></Button></div>)}</div>
-    {chosen && <PersonDialog p={chosen} onClose={() => setOpen(null)} />}
+    {chosen && <PersonDialog p={chosen} onClose={close} />}
     {inviting && <InviteDialog onClose={() => setInviting(false)} />}
   </>
 }

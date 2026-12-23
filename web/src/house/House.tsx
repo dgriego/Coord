@@ -14,6 +14,7 @@ import { hubPath, saveProject } from "../screens/project/save.ts"
 import { daysUntil } from "../screens/project/words.ts"
 import { Action, cx, EditText, money, niceDay, plural } from "../ui/index.tsx"
 import { Cards, NeedCard } from "./Card.tsx"
+import { Crew } from "./Crew.tsx"
 import { Picture } from "./Drawn.tsx"
 import { clientLink } from "./acts.ts"
 import { NextMove } from "./NextMove.tsx"
@@ -62,6 +63,7 @@ export function House({ params }: { params: Record<string, string> }) {
 
   return <><World beside steps={STREET} title={<EditText aria-label="Project name" value={p.name} onSave={(name) => { if (name) void saveProject(id, { name }) }} />}
     sub={<>For {theClient(p.client_name)}. {p.install_date ? <>Install {niceDay(p.install_date)}{left !== null && left >= 0 && `, in ${plural(left, "day")}`}. </> : p.status === "active" && "No install day yet. "}{total("planned") > 0 && <span class="line"><span class="num">{money(total("planned"))}</span> planned, <span class="num">{money(total("paid"))}</span> paid.</span>}</>}
+    tools={<Crew project={p} />}
     picture={rooms.length > 0 && <div class={cx(p.status === "pending" && "sketching")}><Scene rooms={rooms} color={p.color} name={p.name} only={only} hover={hover} onHover={setHover} onRoom={walkTo} /></div>} say={{ hub }}>
     <div class="ribbon" role="group" aria-label="What to look at">
       {tab("rooms", "Rooms")}{cards.length > 0 && tab("needs", "Needs you", cards.length)}

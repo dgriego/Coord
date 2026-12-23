@@ -46,7 +46,7 @@ function TimerButton({ project: p }: { project: Project }) {
   return <Button aria-label="Start timer" onClick={() => void startTimer(p.id, "")}><Play /><span class="wide-only">Start timer</span></Button>
 }
 
-const share = (audience: "client" | "trade", id: string, said: string) => attempt(async () => copy((await api.post<ShareLink>(`/links/${audience}/${id}`)).url, said))
+export const share = (audience: "client" | "trade", id: string, said: string) => attempt(async () => copy((await api.post<ShareLink>(`/links/${audience}/${id}`)).url, said))
 
 function Actions({ project: p, onEdit }: { project: Project; onEdit: () => void }) {
   const archive = async (): Promise<void> => {

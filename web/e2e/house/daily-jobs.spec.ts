@@ -1,6 +1,7 @@
 // A designer's week in the house look: draw a house, fill a room, get a yes, order, receive, put it in place.
 import { expect, type Page, test } from "@playwright/test"
 import { addPiece, amount, clothPhoto, outsider, saved, studioWith } from "../bench.ts"
+import { build } from "./house.ts"
 
 test.setTimeout(90_000)
 
@@ -12,18 +13,6 @@ const say = async (page: Page, words: string): Promise<void> => {
 const room = (page: Page, name: string) => page.getByRole("region", { name, exact: true })
 const piece = (page: Page, name: string) => page.getByRole("link", { name: new RegExp(name) })
 const linkIn = async (page: Page, to: string): Promise<string> => /http\S+/.exec(await page.getByRole("textbox", { name: `Message for ${to}` }).inputValue())![0]
-
-async function build(page: Page, rooms = ["Living room"]): Promise<void> {
-  await page.getByRole("link", { name: /New house/ }).click()
-  await page.getByLabel("What do you call it?").fill("Hollis House")
-  await page.getByLabel("Who's it for?").fill("The Hollis family")
-  for (const r of rooms) await page.getByRole("button", { name: r, exact: true }).click()
-  await page.getByRole("button", { name: "Put it on the street" }).click()
-  await page.getByRole("button", { name: "They signed on paper" }).click()
-  await saved(page)
-  await page.getByRole("button", { name: "Skip it for them" }).click()
-  await expect(page.getByRole("heading", { name: "Still a sketch" })).toBeHidden()
-}
 
 test("one sofa, from a word to a place in the room", async ({ page, browser }) => {
   await studioWith(page)
@@ -127,6 +116,7 @@ test("a pendant answers its own questions, with a photo and a copy", async ({ pa
   await sheet.locator("input[type=file]").first().setInputFiles(clothPhoto("glass.png", [160, 120, 80]))
   await expect(sheet.locator(".photo img")).toBeVisible()
   await sheet.getByRole("button", { name: "Make a copy" }).click()
+  await expect(sheet).toBeHidden()
   await expect(piece(page, "Glass pendant")).toHaveCount(2)
   await page.reload()
   await expect(piece(page, "Glass pendant")).toHaveCount(2)

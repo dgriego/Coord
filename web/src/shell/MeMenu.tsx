@@ -1,5 +1,5 @@
 import { signal } from "@preact/signals"
-import { KeyRound, LogOut, Moon, Settings, Sun } from "lucide-preact"
+import { KeyRound, LogOut, Moon, Settings, Sun, UserRound, Users } from "lucide-preact"
 import type { ComponentChildren } from "preact"
 import { useState } from "preact/hooks"
 import { api } from "../api/client.ts"
@@ -31,12 +31,13 @@ export function ChangePassword() {
   </Dialog>
 }
 
-export function MeMenu({ trigger, class: c }: { trigger: ComponentChildren; class: string }) {
+export function MeMenu({ trigger, class: c, house }: { trigger: ComponentChildren; class: string; /** The house look has one set of colors, and more room to name things. */ house?: boolean }) {
   const dark = theme.value === "dark"
   return <Popover class={c} panel="menu" label="You and your studio" trigger={trigger}>
     {(close) => <>
-      <button type="button" onClick={() => { close(); setTheme(dark ? "light" : "dark") }}>{dark ? <Sun /> : <Moon />}{dark ? "Light" : "Dark"} mode</button>
-      <button type="button" onClick={() => { close(); go("/settings") }}><Settings />Settings</button>
+      {house ? <button type="button" onClick={() => { close(); go("/settings/team?you") }}><UserRound />Your name and color</button> : <button type="button" onClick={() => { close(); setTheme(dark ? "light" : "dark") }}>{dark ? <Sun /> : <Moon />}{dark ? "Light" : "Dark"} mode</button>}
+      <button type="button" onClick={() => { close(); go("/settings") }}><Settings />{house ? "Studio settings" : "Settings"}</button>
+      {house && <button type="button" onClick={() => { close(); go("/settings/team") }}><Users />Your team</button>}
       <button type="button" onClick={() => { close(); changing.value = true }}><KeyRound />Change password</button>
       <hr />
       <button type="button" onClick={() => { close(); void signOut() }}><LogOut />Sign out</button>

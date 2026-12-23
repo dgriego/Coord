@@ -11,6 +11,7 @@ import type { Hub } from "../api/types.ts"
 import { back, canGoBack, go, match } from "../router.tsx"
 import { hubPath } from "../screens/project/save.ts"
 import { Button } from "../ui/index.tsx"
+import { Corner } from "./Corner.tsx"
 import { hourNow } from "./sky.ts"
 
 type Sheet = ComponentType<{ params: Record<string, string> }>
@@ -47,7 +48,7 @@ function HousePaper({ params }: { params: Record<string, string> }) {
 
 export function Paper({ Screen, params }: { Screen: Sheet; params: Record<string, string> }) {
   return <div class="paper">
-    <header class={`world ${hourNow()} paper-sky`}><Button look="ghost" onClick={() => (canGoBack.value ? back() : go("/"))}><span aria-hidden>←</span> Back</Button><Button look="ghost" onClick={() => go("/")}>The street</Button></header>
+    <header class={`world ${hourNow()} paper-sky`}><Button look="ghost" onClick={() => (canGoBack.value ? back() : go("/"))}><span aria-hidden>←</span> Back</Button><Button look="ghost" onClick={() => go("/")}>The street</Button><Corner /></header>
     <main class="content" id="content" tabIndex={-1}><Suspense fallback={null}><Screen params={params} /></Suspense></main>
   </div>
 }
