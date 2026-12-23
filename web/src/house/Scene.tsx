@@ -4,6 +4,7 @@ import type { HouseStyle } from "../api/types.ts"
 import { cx, plural } from "../ui/index.tsx"
 import type { RefObject } from "preact"
 import { HOUSES } from "./Facade.tsx"
+import { fit } from "./fit.ts"
 import { best, type Box, type Drawn, type HousePlan, type Placed } from "./plan.ts"
 import { type Piece, type PlanRoom, type Stage, wordFor } from "./stage.ts"
 import { Garden, lifted, Top } from "./Top.tsx"
@@ -118,7 +119,7 @@ interface RoomProps { r: Drawn; u: number; small: boolean; open: boolean; asleep
 function RoomView({ r, u: px, small, open, asleep, sees, pics, hover, onHover, onRoom, onPiece }: RoomProps) {
   const u = small ? px * 0.86 : px, { room, x, y, w, h, placed } = r, floor = y + h - 15
   const press = (run: () => void) => ({ onClick: run, onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); run() } } })
-  const tag = Math.min(w - 10 * u, (room.name.length * 6.6 + 18) * u)
+  const edge = small ? 3 : 5, pad = small ? 7 : 9, tag = fit(room.name, w / u - 2 * (edge + pad), 12.5, 10.5)
   const real = room.pieces.filter((p) => p.stage === "here" || p.stage === "in").length
   const says = `${room.name}, ${plural(room.pieces.length, "piece")}, ${real} here${room.lit ? ", needs you" : ""}`
   const enter = onRoom && !open ? { role: "button" as const, tabindex: 0, "aria-label": says, ...press(() => onRoom(room.id)) } : { role: "group" as const, "aria-label": says }
@@ -137,7 +138,7 @@ function RoomView({ r, u: px, small, open, asleep, sees, pics, hover, onHover, o
         {k.lit && !asleep && sees(k) && <circle class="bulb" cx={p.x + p.w / 2} cy={p.y - 7 * u} r={4.5 * u} />}
       </g>
     })}
-    {!open && <><rect class="cell-tag" x={x + 5 * u} y={y + 5 * u} width={tag} height={20 * u} rx={10 * u} /><text class="cell-name" style={{ "--u": u }} x={x + 14 * u} y={y + 19 * u} textLength={Math.max(1, tag - 18 * u)} lengthAdjust="spacingAndGlyphs">{room.name}</text></>}
+    {!open && tag.text && <><rect class="cell-tag" x={x + edge * u} y={y + edge * u} width={(tag.width + 2 * pad) * u} height={20 * u} rx={10 * u} /><text class="cell-name" style={{ "--u": u, "--size": tag.size }} x={x + (edge + pad) * u} y={y + (edge + 14) * u}>{tag.text}</text></>}
     {open && placed.length === 0 && <text class="cell-empty" text-anchor="middle" x={x + w / 2} y={y + h / 2}>Nothing here yet</text>}
   </g>
 }

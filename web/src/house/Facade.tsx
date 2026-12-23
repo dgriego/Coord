@@ -1,6 +1,7 @@
 // A project from the neighborhood: a small house with somebody home. A lit window is something that needs you.
 import type { ComponentChildren } from "preact"
 import type { HouseStyle } from "../api/types.ts"
+import { fit } from "./fit.ts"
 
 type Look = "cross" | "glass" | "arch" | "shutters"
 type Pane = [x: number, y: number, w: number, h: number, look?: Look]
@@ -87,9 +88,10 @@ const Door = ({ x, y, foot, square }: { x: number; y: number; foot: number; squa
 
 /** Your own place. */
 export function Shop({ name, lights }: { name: string; lights: number }) {
+  const sign = fit(name, 112, 13.5, 9.5, 660)
   return <Drawing w={150} class="shop">
     <path class="f-wall" d="M14 38H136V120H14Z" /><path class="f-roof" d="M12 36H138V41H12Z" />
-    <text x="75" y="58" text-anchor="middle" {...(name.length > 14 && { textLength: 112, lengthAdjust: "spacingAndGlyphs" as const })}>{name}</text>
+    <text x="75" y="58" text-anchor="middle" style={{ fontSize: `${sign.size}px` }}>{sign.text}</text>
     <Window at={[24, 84, 58, 26]} on={lights > 0} box={false} />
     <path class="f-door" d="M100 120V92A11 11 0 0 1 122 92V120Z" /><circle class="f-knob" cx="117" cy="105" r="1.7" />
     <path class="f-awning" d="M14 65H92V74A6.5 6.5 0 0 1 79 74A6.5 6.5 0 0 1 66 74A6.5 6.5 0 0 1 53 74A6.5 6.5 0 0 1 40 74A6.5 6.5 0 0 1 27 74A6.5 6.5 0 0 1 14 74Z" />

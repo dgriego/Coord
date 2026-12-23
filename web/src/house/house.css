@@ -115,7 +115,7 @@
 .cell:focus-visible > .cell-wall { stroke: var(--lamp-deep); stroke-width: calc(4 * var(--u)); }
 /* The lights are off in the rooms you are not in. */
 .cell.asleep .piece { opacity: 0.25; } .cell.asleep .cell-wall, .cell.asleep .cell-floor { filter: brightness(0.42) saturate(0.8); }
-.cell-name { font: 620 calc(12.5px * var(--u)) var(--display); fill: #232820; }
+.cell-name { font: 620 calc(var(--size) * 1px * var(--u)) var(--display); fill: #232820; }
 .cell-tag { fill: #ffffffd9; }
 .cell.lit .cell-tag { fill: var(--lamp); } .cell.lit .cell-name { fill: #2a1d00; }
 .cell-empty { font: 500 8px var(--sans); fill: #5c625f; }
