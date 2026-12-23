@@ -60,7 +60,8 @@ cards and open item are the ones in `web/src/screens/project`, given a `CardLook
 or signed (contracts, invoices, schedules, settings) and the order board use the screens in
 `web/src/screens` on a plain sheet, through `house/Paper.tsx`. The first version, with its sidebar and Daybook, still builds
 with `VITE_LOOK=desk`. It's kept to compare against and because its stories cover the money and the
-rules. Classes in `house.css` must not share a name with `web/src/styles`: both load on one page.
+rules. A project's house style is drawn twice: whole in `house/Facade.tsx` (`HOUSES`), and as the roof over its rooms in
+`house/Top.tsx`. To add a style, add it to `HouseStyle` in Rust and TypeScript asks for both. Classes in `house.css` must not share a name with `web/src/styles`: both load on one page.
 
 ## The try-it page
 

@@ -7,7 +7,7 @@
 .visit .btn[aria-pressed="true"] { background: #232820; color: #fff; } .visit .btn.primary[aria-pressed="true"] { background: #3c6b45; } .visit .btn:hover:not(.primary, [aria-pressed="true"]) { background: var(--edge); }
 .visit .btn.ghost { background: none; } .visit-back { justify-self: start; margin-left: -10px; }
 .visit-studio { font-weight: 600; margin-bottom: 2px; }
-.visit-lot { position: absolute; inset: 0; display: grid; place-items: end center; } .visit-lot svg { height: min(100%, 300px); }
+.visit-lot { position: absolute; inset: 0; } .visit-lot svg { display: block; width: 100%; height: 100%; }
 
 .visit-note { font: 400 19px/1.5 var(--sans); white-space: pre-line; margin-bottom: 22px; } .visit-note cite { font: inherit; font-size: 15px; color: var(--muted); display: block; margin-top: 4px; }
 .ask-in { display: flex; gap: 34px; align-items: flex-start; } .ask-photo { width: 300px; height: 230px; object-fit: cover; flex: none; }

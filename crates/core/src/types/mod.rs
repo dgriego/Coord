@@ -93,7 +93,7 @@ mod export {
         let body = decls!(
             cfg, Cents, Ppm, Milli, Secs, At, ApiError, Created,
             BillingMode, Person, Studio, Me, SignupIn, LoginIn, InviteIn, Invite, InviteInfo, JoinIn, PersonPatch, StudioPatch,
-            ProjectStatus, ProjectCard, Project, ProjectIn, ProjectPatch, Room, RoomIn, RoomPatch, RoomMoney, Priority, LinkKind, Task,
+            ProjectStatus, HouseStyle, ProjectCard, Project, ProjectIn, ProjectPatch, Room, RoomIn, RoomPatch, RoomMoney, Priority, LinkKind, Task,
             TaskIn, TaskPatch, Note, NoteIn, Activity, Hub, InstallState, InstallLine, InstallPlan, FileInfo, JumpHit, Vendor, VendorIn, VendorPatch, ShareLink,
             Pricing, ItemType, ItemTypeIn, ClientState, Journey, Component, ComponentIn, Item, ItemIn, ItemPatch, CostView, Clip, ClipIn,
             CfaStatus, FreightDecision, OrderStage, BoardColumn, ColumnIn, ColumnPatch, OrderLine, Board, MoveIn, CfaIn, ReceiveIn, PoStatus, Po, PoDetail, PoPatch, GeneratePosIn, Shipment, ShipmentIn, AckIn,

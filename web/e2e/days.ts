@@ -41,6 +41,7 @@ export async function okToOrder(page: Page, name: string): Promise<void> {
   await sheet.getByRole("button", { name: /OK to order/ }).click()
   await saved(page)
   await page.keyboard.press("Escape")
+  await expect(sheet).toBeHidden()
 }
 
 /** Opens a piece and types what the client pays for it. */

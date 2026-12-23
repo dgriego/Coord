@@ -69,13 +69,15 @@ export const Input = ({ value, onValue, small, bare, class: c, type = "text", ..
 /** Saves when you leave it or press Enter. Escape puts it back. `wraps` lets one long value run onto a second line. */
 export function EditText({ value, onSave, multiline, wraps, class: c, ...rest }: { value: string; onSave: (v: string) => void; multiline?: boolean; wraps?: boolean; placeholder?: string; class?: string; "aria-label": string; disabled?: boolean }) {
   const [text, setText] = useState(value)
-  useEffect(() => setText(value), [value])
+  // Before anyone can type: a plain effect could wipe the first letters.
+  useLayoutEffect(() => setText(value), [value])
   const latest = useRef(value)
   latest.current = value
   // An address already has several lines, and a single-line box would run them together.
   const lines = multiline || value.includes("\n")
-  const save = (): void => {
-    const now = lines ? text.trim() : text.trim().replace(/\s*\n\s*/g, " ")
+  // What's in the box, which can be a keystroke ahead of `text`.
+  const save = (e: TargetedEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+    const typed = e.currentTarget.value.trim(), now = lines ? typed : typed.replace(/\s*\n\s*/g, " ")
     if (now !== value) onSave(now)
     else setText(value)
     // A name can't be emptied. Whoever refused it still has the old one, so show that again.
@@ -85,7 +87,7 @@ export function EditText({ value, onSave, multiline, wraps, class: c, ...rest }:
     onInput: (e: TargetedEvent<HTMLInputElement | HTMLTextAreaElement>) => setText(e.currentTarget.value),
     onKeyDown: (e: TargetedKeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       if (e.key === "Enter" && !lines) { e.preventDefault(); e.currentTarget.blur() }
-      if (e.key === "Escape" && text !== value) { e.stopPropagation(); e.preventDefault(); setText(value) }
+      if (e.key === "Escape" && e.currentTarget.value !== value) { e.stopPropagation(); e.preventDefault(); e.currentTarget.value = value; setText(value) }
     } }
   return lines || wraps ? <textarea rows={1} class={cx(multiline ? "textarea" : "input wraps", c)} {...props} /> : <input class={cx("input", c)} {...props} />
 }
@@ -96,17 +98,19 @@ function numberField<N extends number>(parse: (t: string) => Parsed<N>, format: 
     const show = value === null ? "" : format(value)
     const [text, setText] = useState(show)
     const [wrong, setWrong] = useState<string | null>(null)
-    useEffect(() => { setText(show); setWrong(null) }, [show])
-    const save = (): void => {
-      if (text.trim() === "" && optional) { setWrong(null); if (value !== null) onValue(null); return }
-      const p = parse(text)
+    useLayoutEffect(() => { setText(show); setWrong(null) }, [show])
+    // Reads the box itself, which can be a keystroke ahead of `text`: a figure typed and entered fast still counts.
+    const save = (e: TargetedEvent<HTMLInputElement>): void => {
+      const typed = e.currentTarget.value
+      if (typed.trim() === "" && optional) { setWrong(null); if (value !== null) onValue(null); return }
+      const p = parse(typed)
       if (!p.ok) { setWrong(p.reason); return }
       setWrong(null)
       setText(format(p.value))
       if (p.value !== value) onValue(p.value)
     }
     return <Field label={label} hint={hint} wrong={wrong}>
-      <input class={cx("input num", small && "sm")} inputMode={mode} value={text} disabled={disabled} placeholder={placeholder} onInput={(e) => setText(e.currentTarget.value)} onFocus={(e) => e.currentTarget.select()} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape" && text !== show) { e.stopPropagation(); e.preventDefault(); setText(show); setWrong(null) } }} />
+      <input class={cx("input num", small && "sm")} inputMode={mode} value={text} disabled={disabled} placeholder={placeholder} onInput={(e) => setText(e.currentTarget.value)} onFocus={(e) => e.currentTarget.select()} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") save(e); if (e.key === "Escape" && e.currentTarget.value !== show) { e.stopPropagation(); e.preventDefault(); e.currentTarget.value = show; setText(show); setWrong(null) } }} />
     </Field>
   }
 }

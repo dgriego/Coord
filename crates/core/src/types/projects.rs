@@ -4,6 +4,12 @@ use crate::{wire, words};
 words! {
     /// Pending until the contract is signed and the first payment is in or waived.
     pub enum ProjectStatus { Pending = "pending", Active = "active", Archived = "archived" }
+    /// How a project's house is drawn. A picture only: nothing else depends on it.
+    pub enum HouseStyle {
+        Cottage = "cottage", Traditional = "traditional", Modern = "modern", Midcentury = "midcentury", Ranch = "ranch", Victorian = "victorian",
+        Colonial = "colonial", AFrame = "a_frame", Craftsman = "craftsman", Farmhouse = "farmhouse", Tudor = "tudor", Spanish = "spanish",
+        Townhouse = "townhouse", Building = "building", Cabin = "cabin", Beach = "beach",
+    }
     pub enum Priority { High = "high", Normal = "normal", Low = "low" }
     pub enum LinkKind { Item = "item", Po = "po" }
     pub enum InstallState {
@@ -21,7 +27,7 @@ words! {
 wire! {
     /// One line in the sidebar.
     pub struct ProjectCard {
-        pub id: Id, pub name: String, pub code: String, pub color: String, pub client_name: String,
+        pub id: Id, pub name: String, pub code: String, pub color: String, pub house: HouseStyle, pub client_name: String,
         pub status: ProjectStatus,
         /// Pinned to this person's sidebar.
         pub pinned: bool,
@@ -33,7 +39,7 @@ wire! {
         pub id: Id, pub name: String,
         /// Short code used in PO numbers: HILL gives HILL-01. Locked once a PO is sent.
         pub code: String,
-        pub color: String, pub status: ProjectStatus, pub pinned: bool,
+        pub color: String, pub house: HouseStyle, pub status: ProjectStatus, pub pinned: bool,
         pub client_name: String, pub client_email: String, pub client_phone: String,
         /// Job site.
         pub address: String,
@@ -46,10 +52,10 @@ wire! {
     }
 
     #[ts(optional_fields)]
-    pub struct ProjectIn { pub name: String, pub code: Option<String>, pub client_name: String, pub client_email: String, pub address: String, pub color: Option<String>, pub lead: Option<Id>, pub team: Vec<Id>, pub rooms: Vec<String> }
+    pub struct ProjectIn { pub name: String, pub code: Option<String>, pub client_name: String, pub client_email: String, pub address: String, pub color: Option<String>, pub house: Option<HouseStyle>, pub lead: Option<Id>, pub team: Vec<Id>, pub rooms: Vec<String> }
     #[ts(optional_fields)]
     pub struct ProjectPatch {
-        pub name: Option<String>, pub code: Option<String>, pub color: Option<String>, pub pinned: Option<bool>,
+        pub name: Option<String>, pub code: Option<String>, pub color: Option<String>, pub house: Option<HouseStyle>, pub pinned: Option<bool>,
         pub client_name: Option<String>, pub client_email: Option<String>, pub client_phone: Option<String>, pub address: Option<String>,
         pub lead: Option<Id>, pub team: Option<Vec<Id>>, pub rate: Option<Cents>, pub budget: Option<Secs>, pub tax: Option<Ppm>,
         pub install_date: Option<Day>, pub archived: Option<bool>,

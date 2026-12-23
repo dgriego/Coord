@@ -80,14 +80,14 @@ fn contract(s: &Seed) -> Res<Id> {
     Ok(id)
 }
 
-pub struct Client<'a> { pub name: &'a str, pub code: &'a str, pub color: &'a str, pub client: &'a str, pub address: &'a str, pub lead: usize, pub team: &'a [usize], pub install: Option<i64>, pub upfront: i64, pub tax: i64, pub started: i64, pub pinned: bool }
+pub struct Client<'a> { pub name: &'a str, pub code: &'a str, pub color: &'a str, pub house: HouseStyle, pub client: &'a str, pub address: &'a str, pub lead: usize, pub team: &'a [usize], pub install: Option<i64>, pub upfront: i64, pub tax: i64, pub started: i64, pub pinned: bool }
 
 /// A pending project, the way every project begins.
 pub fn project(s: &Seed, p: &Client) -> Res<Id> {
     let id = new_id();
     s.c.execute(
-        "INSERT INTO projects (id, name, code, color, client_name, client_email, address, lead, tax, install_date, created, upfront) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (&id, p.name, p.code, p.color, p.client, "client@example.com", p.address, &s.people[p.lead], p.tax, p.install.map(|d| s.day(d)), Seed::ago(p.started), p.upfront),
+        "INSERT INTO projects (id, name, code, color, house, client_name, client_email, address, lead, tax, install_date, created, upfront) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (&id, p.name, p.code, p.color, p.house.as_str(), p.client, "client@example.com", p.address, &s.people[p.lead], p.tax, p.install.map(|d| s.day(d)), Seed::ago(p.started), p.upfront),
     )?;
     for who in p.team {
         s.c.execute("INSERT INTO project_team (project_id, person_id) VALUES (?, ?)", (&id, &s.people[*who]))?;

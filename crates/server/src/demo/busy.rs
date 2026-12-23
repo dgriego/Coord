@@ -32,19 +32,19 @@ const LATE: [Stage; 4] = [Stage::Received, Stage::Installed, Stage::Installed, S
 
 pub fn build(s: &Seed, shop: &Shop) -> Res<()> {
     let mut dice = Dice(7);
-    let client = |name, code, color, client, address, lead, team, install, pinned| Client { name, code, color, client, address, lead, team, install, upfront: 450_000, tax: 0, started: 90, pinned };
-    let lake = active(s, shop, &mut dice, &client("Lakeview Condo", "LAKE", "#6d7f99", "A. Moreau", "88 Shore Drive, Unit 9", JO, &[JO, LEE], Some(18), true), &EARLY, &["Great room", "Balcony", "Guest bedroom"])?;
+    let client = |name, code, color, house, client, address, lead, team, install, pinned| Client { name, code, color, house, client, address, lead, team, install, upfront: 450_000, tax: 0, started: 90, pinned };
+    let lake = active(s, shop, &mut dice, &client("Lakeview Condo", "LAKE", "#6d7f99", HouseStyle::Modern, "A. Moreau", "88 Shore Drive, Unit 9", JO, &[JO, LEE], Some(18), true), &EARLY, &["Great room", "Balcony", "Guest bedroom"])?;
     lakeview(s, shop, &lake)?;
-    let elm = active(s, shop, &mut dice, &client("Elm Street Kitchen", "ELM", "#c9a27a", "The Shepherd family", "340 Elm Street", SAM, &[SAM], Some(60), true), &EARLY, &["Kitchen", "Pantry", "Powder room"])?;
+    let elm = active(s, shop, &mut dice, &client("Elm Street Kitchen", "ELM", "#c9a27a", HouseStyle::Colonial, "The Shepherd family", "340 Elm Street", SAM, &[SAM], Some(60), true), &EARLY, &["Kitchen", "Pantry", "Powder room"])?;
     elm_street(s, shop, &elm)?;
     oak_lane(s)?;
-    let pier = active(s, shop, &mut dice, &client("Pier 9 Loft", "PIER", "#8a7fa8", "K. Tanaka", "9 Pier Street, Loft 4", JO, &[JO], Some(75), false), &EARLY, &["Main floor", "Mezzanine"])?;
+    let pier = active(s, shop, &mut dice, &client("Pier 9 Loft", "PIER", "#8a7fa8", HouseStyle::Building, "K. Tanaka", "9 Pier Street, Loft 4", JO, &[JO], Some(75), false), &EARLY, &["Main floor", "Mezzanine"])?;
     pier_nine(s, shop, &pier)?;
-    let ridge = active(s, shop, &mut dice, &client("Ridgeview Remodel", "RIDG", "#5f8f8b", "The Amari family", "77 Ridgeview Court", SAM, &[SAM, LEE], Some(52), false), &EARLY, &["Living room", "Den", "Primary bedroom"])?;
+    let ridge = active(s, shop, &mut dice, &client("Ridgeview Remodel", "RIDG", "#5f8f8b", HouseStyle::Midcentury, "The Amari family", "77 Ridgeview Court", SAM, &[SAM, LEE], Some(52), false), &EARLY, &["Living room", "Den", "Primary bedroom"])?;
     ridgeview(s, shop, &ridge)?;
-    let bay = active(s, shop, &mut dice, &client("Bayside Guest House", "BAY", "#b08a4e", "M. Ellison", "5 Bayside Lane", JO, &[JO], Some(88), false), &EARLY, &["Guest suite", "Porch"])?;
+    let bay = active(s, shop, &mut dice, &client("Bayside Guest House", "BAY", "#b08a4e", HouseStyle::Beach, "M. Ellison", "5 Bayside Lane", JO, &[JO], Some(88), false), &EARLY, &["Guest suite", "Porch"])?;
     bayside(s, shop, &bay)?;
-    let fern = active(s, shop, &mut dice, &client("Fernwood Library", "FERN", "#7d6b5d", "Fernwood Trust", "1 Fernwood Green", SAM, &[SAM], None, false), &LATE, &["Reading room", "Entry", "Children's corner"])?;
+    let fern = active(s, shop, &mut dice, &client("Fernwood Library", "FERN", "#7d6b5d", HouseStyle::Victorian, "Fernwood Trust", "1 Fernwood Green", SAM, &[SAM], None, false), &LATE, &["Reading room", "Entry", "Children's corner"])?;
     fernwood(s, &fern)
 }
 
@@ -144,7 +144,7 @@ fn elm_street(s: &Seed, shop: &Shop, elm: &Id) -> Res<()> {
 /// A new client, waiting for their contract.
 fn oak_lane(s: &Seed) -> Res<()> {
     let oak = project(s, &Client {
-        name: "Oak Lane Cottage", code: "OAK", color: "#a46a5a", client: "R. Delgado", address: "21 Oak Lane, Hood River, OR 97031", lead: SAM, team: &[SAM, JO], install: None, upfront: 500_000, tax: 0, started: 2, pinned: true,
+        name: "Oak Lane Cottage", code: "OAK", color: "#a46a5a", house: HouseStyle::Cottage, client: "R. Delgado", address: "21 Oak Lane, Hood River, OR 97031", lead: SAM, team: &[SAM, JO], install: None, upfront: 500_000, tax: 0, started: 2, pinned: true,
     })?;
     for name in ["Sunroom", "Living room", "Loft bedroom"] {
         room(s, &oak, name, 0)?;

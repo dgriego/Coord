@@ -1,11 +1,12 @@
 import { Check } from "lucide-preact"
+import type { ComponentChildren } from "preact"
 import type { Project } from "../../api/types.ts"
 import { signedIn, team } from "../../me.ts"
 import { Avatar, Button, ColorPicker, cx, Dialog, EditText, Field, MoneyField, RateField, TimeField } from "../../ui/index.tsx"
 import { saveProject } from "./save.ts"
 
 /** Each field saves when you leave it. */
-export function Details({ project: p, onClose }: { project: Project; onClose: () => void }) {
+export function Details({ project: p, onClose, look }: { project: Project; onClose: () => void; /** Stands in for the color, where a project looks like more than one. */ look?: ComponentChildren }) {
   const set = (change: Parameters<typeof saveProject>[1]) => void saveProject(p.id, change)
   const upfront = signedIn.value.studio.upfront_name.toLowerCase()
   return <Dialog title="Project details" onClose={onClose}>
@@ -17,7 +18,7 @@ export function Details({ project: p, onClose }: { project: Project; onClose: ()
       {p.status === "pending" ? <p class="small muted">The hourly rate and hours unlock once the contract is signed and the {upfront} is in.</p>
         : <div class="grid-3"><MoneyField label="Hourly rate" value={p.rate} onValue={(rate) => { if (rate !== null) set({ rate }) }} /><TimeField label="Hours budgeted" value={p.budget} placeholder="60h" onValue={(budget) => { if (budget !== null) set({ budget }) }} /><RateField label="Sales tax" value={p.tax} onValue={(tax) => { if (tax !== null) set({ tax }) }} /></div>}
       <div class="field"><span>Team</span><TeamPicker chosen={p.team} onChange={(ids) => set({ team: ids })} /></div>
-      <div class="field"><span>Color</span><ColorPicker value={p.color} onPick={(color) => set({ color })} /></div>
+      {look ?? <div class="field"><span>Color</span><ColorPicker value={p.color} onPick={(color) => set({ color })} /></div>}
     </div>
     <div class="dialog-foot"><Button look="primary" onClick={onClose}>Done</Button></div>
   </Dialog>

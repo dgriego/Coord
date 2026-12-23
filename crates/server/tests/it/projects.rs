@@ -77,6 +77,23 @@ async fn a_new_project_starts_pending_with_the_studios_defaults() {
 }
 
 #[tokio::test]
+async fn a_house_has_a_style_and_a_color() {
+    let w = World::new();
+    let sam = w.owner("sam@example.com").await;
+    assert_eq!(project(&sam, "Oak").await.project.house, HouseStyle::Cottage);
+    let picked = |house: &str| { let mut p = project_in("Elm"); p["house"] = json!(house); p["color"] = json!("#4F7CAC"); p };
+    let id = sam.post("/api/projects", picked("a_frame")).await.ok::<Created>().id;
+    let elm = hub(&sam, &id).await.project;
+    assert_eq!((elm.house, elm.color.as_str()), (HouseStyle::AFrame, "#4f7cac"));
+    sam.post("/api/projects", picked("castle")).await.is(422);
+
+    // Changing one leaves the other, and the neighborhood sees it.
+    sam.patch(&format!("/api/projects/{id}"), json!({"house": "tudor"})).await.is(200);
+    let card = sam.get("/api/projects").await.ok::<Vec<ProjectCard>>().into_iter().find(|p| p.id == id).unwrap();
+    assert_eq!((card.house, card.color.as_str()), (HouseStyle::Tudor, "#4f7cac"));
+}
+
+#[tokio::test]
 async fn the_list_is_pinned_first_and_archived_projects_are_apart() {
     let w = World::new();
     let sam = w.owner("sam@example.com").await;

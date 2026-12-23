@@ -14,7 +14,7 @@ const SITE: &str = "Hillside Residence, job site\n12 Hill Road\nPortland, OR 972
 
 pub fn build(s: &Seed, shop: &Shop) -> Res<()> {
     let hill = project(s, &Client {
-        name: "Hillside Residence", code: "HILL", color: "#7b8b69", client: "The Hollis family", address: "12 Hill Road, Portland, OR 97221", lead: SAM, team: &[SAM, JO, LEE],
+        name: "Hillside Residence", code: "HILL", color: "#7b8b69", house: HouseStyle::Craftsman, client: "The Hollis family", address: "12 Hill Road, Portland, OR 97221", lead: SAM, team: &[SAM, JO, LEE],
         install: Some(45), upfront: 525_000, tax: 82_500, started: 64, pinned: true,
     })?;
     bring_on_board(s, shop, &hill)?;

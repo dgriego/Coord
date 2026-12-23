@@ -1,9 +1,12 @@
 // The picture: one house, cut open. Walking into a room moves the camera, never the page.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks"
+import type { HouseStyle } from "../api/types.ts"
 import { cx, plural } from "../ui/index.tsx"
 import type { RefObject } from "preact"
+import { HOUSES } from "./Facade.tsx"
 import { best, type Box, type Drawn, type HousePlan, type Placed } from "./plan.ts"
 import { type Piece, type PlanRoom, type Stage, wordFor } from "./stage.ts"
+import { Garden, lifted, Top } from "./Top.tsx"
 
 const still = matchMedia("(prefers-reduced-motion: reduce)")
 
@@ -57,6 +60,7 @@ function useSize(): [RefObject<HTMLDivElement | null>, { w: number; h: number }]
 
 interface SceneProps {
   rooms: PlanRoom[]
+  house: HouseStyle
   color: string
   name: string
   /** Where the camera stands. */
@@ -69,11 +73,11 @@ interface SceneProps {
   onRoom?: (id: string) => void
   onPiece?: (p: Piece) => void
 }
-export function Scene({ rooms, color, name, room, piece, only, hover, onHover, onRoom, onPiece }: SceneProps) {
+export function Scene({ rooms, house, color, name, room, piece, only, hover, onHover, onRoom, onPiece }: SceneProps) {
   const [ref, size] = useSize()
   const phone = size.w < 620
   const shape = Math.round((size.w / size.h) * 10) / 10
-  const plan = useMemo(() => best(rooms, shape), [rooms, shape])
+  const plan = useMemo(() => lifted(best(rooms, shape), house), [rooms, shape, house])
   const pics = usePictures([...new Set(rooms.flatMap((r) => r.pieces.flatMap((p) => (p.image && p.stage !== "idea" && p.stage !== "asked" ? [p.image] : []))))])
   const here = plan.rooms.find((r) => r.room.id === room), focus = here?.placed.find((p) => p.piece.id === piece)
   const cam = useCamera(useMemo(() => frameFor(plan, size, here, focus), [plan, size.w, size.h, here, focus]))
@@ -87,8 +91,8 @@ export function Scene({ rooms, color, name, room, piece, only, hover, onHover, o
         {Object.entries(pics).map(([url, src]) => <pattern key={url} id={`pic-${ident(url)}`} width="1" height="1" patternContentUnits="objectBoundingBox"><image href={src} width="1" height="1" preserveAspectRatio="xMidYMid slice" /></pattern>)}
       </defs>
       <rect class="earth" x={-4000} y="0" width="9000" height="4000" />
-      <Roof plan={plan} />
-      <rect class="walls" x="0" y={-plan.h} width={plan.w} height={plan.h} rx="4" />
+      <Garden house={house} w={plan.w} /><Top house={house} plan={plan} />
+      <rect class={cx("walls", HOUSES[house].painted && "painted")} x="0" y={-plan.h} width={plan.w} height={plan.h} rx="4" />
       {plan.rooms.map((r) => <RoomView key={r.room.id} r={r} u={u} small={phone} open={room === r.room.id} asleep={room !== undefined && room !== r.room.id} sees={sees} pics={pics} hover={hover ?? null} onHover={onHover} onRoom={onRoom} onPiece={onPiece} />)}
     </svg>
   </div>
@@ -108,13 +112,6 @@ function frameFor(plan: HousePlan, size: { w: number; h: number }, room?: Drawn,
   // Looking at something, the floor it stands on is the bottom of the picture.
   const low = room ? room.y + room.h + 6 : 0
   return { x: target.x + target.w / 2 - w / 2, y: Math.min(low - h, piece ? target.y - (h - target.h) / 2 : foot - h), w, h }
-}
-
-/** A big friendly roof, a chimney, and a garden to stand in. */
-function Roof({ plan: { w, h, peak } }: { plan: HousePlan }) {
-  const chimney = w * 0.7, ridge = w * 0.24
-  return <><g class="garden"><path d="M-36 0V-46" /><circle cx="-36" cy="-66" r="26" /><circle cx="-50" cy="-48" r="15" /><circle cx="-21" cy="-47" r="14" /><circle cx={w + 20} cy="-11" r="13" /><circle cx={w + 38} cy="-15" r="18" /></g>
-    <g class="roof"><path class="stack" d={`M${chimney} ${-h - 4}V${-h - peak - 16}H${chimney + 20}V${-h - 4}Z`} /><path d={`M-14 ${-h - 4}L${ridge} ${-h - peak}H${w - ridge}L${w + 14} ${-h - 4}Z`} /><rect class="attic" x={w / 2 - 15} y={-h - peak * 0.78} width="30" height={peak * 0.5} rx="4" /><path class="bars" d={`M${w / 2} ${-h - peak * 0.78}v${peak * 0.5}M${w / 2 - 15} ${-h - peak * 0.53}h30`} /></g></>
 }
 
 interface RoomProps { r: Drawn; u: number; small: boolean; open: boolean; asleep: boolean; sees: (p: Piece) => boolean; pics: Record<string, string>; hover: string | null; onHover: SceneProps["onHover"]; onRoom: SceneProps["onRoom"]; onPiece: SceneProps["onPiece"] }

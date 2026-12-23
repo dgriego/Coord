@@ -7,7 +7,7 @@ import { go } from "../router.tsx"
 import { hubPath } from "../screens/project/save.ts"
 import { Button, cx, plural } from "../ui/index.tsx"
 import { Cards } from "./Card.tsx"
-import { Facade, frontage, kindOf, Lot, Shop } from "./Facade.tsx"
+import { Facade, HOUSES, Lot, Shop } from "./Facade.tsx"
 import { hourNow } from "./sky.ts"
 import { World } from "./World.tsx"
 
@@ -25,8 +25,8 @@ export function Neighborhood() {
   const sub = !book ? "" : cards.length === 0 ? (projects?.length ? "Nothing needs you. Go and choose a fabric." : "Your neighborhood is empty.") : `The lights are on where something needs you. ${plural(cards.length, "thing")} to do.`
   return <World steps={[]} title={title} sub={sub} picture={<div class="neighborhood" ref={row}><div class="houses">
     <a class={cx("plot own", now && !now.project_id && "now")} href="/studio" style={{ "--w": 150 }} onClick={(e) => { e.preventDefault(); go("/studio") }}><Shop name={studio.name} lights={own} /><b>{studio.name}</b><span>{own ? `${own} to do` : "Your studio"}</span></a>
-    {projects?.map((p) => <a key={p.id} class={cx("plot", now?.project_id === p.id && "now")} href={`/h/${p.id}`} style={{ "--w": frontage(kindOf(p)) }} onMouseEnter={() => warm(hubPath(p.id))} onFocus={() => warm(hubPath(p.id))} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(`/h/${p.id}`) }}>
-      <Facade kind={kindOf(p)} color={p.color} lights={lights(p)} sketch={p.status === "pending"} /><b>{p.name}</b><span>{p.status === "pending" ? "Still a sketch" : lights(p) ? `${lights(p)} to do` : "All quiet"}</span></a>)}
+    {projects?.map((p) => <a key={p.id} class={cx("plot", now?.project_id === p.id && "now")} href={`/h/${p.id}`} style={{ "--w": HOUSES[p.house].w }} onMouseEnter={() => warm(hubPath(p.id))} onFocus={() => warm(hubPath(p.id))} onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(`/h/${p.id}`) }}>
+      <Facade house={p.house} color={p.color} lights={lights(p)} sketch={p.status === "pending"} /><b>{p.name}</b><span>{p.status === "pending" ? "Still a sketch" : lights(p) ? `${lights(p)} to do` : "All quiet"}</span></a>)}
     {projects && <a class="plot lot" href="/new" style={{ "--w": 110 }} onClick={(e) => { e.preventDefault(); go("/new") }}><Lot /><b>New house</b><span>Empty lot</span></a>}
   </div></div>}>
     <div class="two"><div>{projects?.length === 0 && <div class="lead"><h2>Every project is a house</h2><p>Name it, pick its rooms, and fill them one piece at a time. Each piece starts as a pencil sketch and turns real as your client says yes, you order it, and it arrives.</p><div class="acts"><Button look="primary" onClick={() => go("/new")}>Put up the first house</Button>{person.owner && <Button onClick={() => go("/settings/billing")}>Set your tax and markup</Button>}</div></div>}

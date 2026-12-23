@@ -35,7 +35,7 @@ async fn list(actor: Actor, Query(q): Query<Which>) -> Res<Json<Vec<ProjectCard>
             let id: Id = r.get("id")?;
             let needs = needs.get(&id).copied().unwrap_or(0);
             Ok(ProjectCard {
-                id, name: r.get("name")?, code: r.get("code")?, color: r.get("color")?, client_name: r.get("client_name")?,
+                id, name: r.get("name")?, code: r.get("code")?, color: r.get("color")?, house: word(r, "house")?, client_name: r.get("client_name")?,
                 status: word(r, "status")?, pinned: r.get("pinned")?, needs,
             })
         };
@@ -97,9 +97,9 @@ async fn create(actor: Actor, Body(b): Body<ProjectIn>) -> Res<Json<Created>> {
         let id = new_id();
         // A studio that doesn't take a first payment has nothing to wait for.
         c.execute(
-            "INSERT INTO projects (id, name, code, color, client_name, client_email, address, lead, created, tax, upfront, upfront_waived)
-             SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, tax, iif(billing = 'plain', 0, upfront_default), billing = 'plain' FROM studio",
-            (&id, &name, code, color.unwrap_or_else(|| COLORS[n % COLORS.len()].into()), client, email, address, lead, now().0),
+            "INSERT INTO projects (id, name, code, color, house, client_name, client_email, address, lead, created, tax, upfront, upfront_waived)
+             SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, tax, iif(billing = 'plain', 0, upfront_default), billing = 'plain' FROM studio",
+            (&id, &name, code, color.unwrap_or_else(|| COLORS[n % COLORS.len()].into()), b.house.unwrap_or(HouseStyle::Cottage).as_str(), client, email, address, lead, now().0),
         )?;
         c.execute("INSERT INTO pins (person_id, project_id) VALUES (?, ?)", (&actor.id, &id))?;
         set_team(c, &id, &b.team)?;
@@ -124,7 +124,7 @@ pub fn one(c: &Connection, id: &Id, person: &Id) -> Res<Project> {
     let team = c.prepare_cached("SELECT person_id FROM project_team WHERE project_id = ?")?.query_map([id], |r| r.get(0))?.collect::<Result<_, _>>()?;
     let row = |r: &Row| {
         Ok(Project {
-            id: r.get("id")?, name: r.get("name")?, code: r.get("code")?, color: r.get("color")?, status: word(r, "status")?, pinned: r.get("pinned")?,
+            id: r.get("id")?, name: r.get("name")?, code: r.get("code")?, color: r.get("color")?, house: word(r, "house")?, status: word(r, "status")?, pinned: r.get("pinned")?,
             client_name: r.get("client_name")?, client_email: r.get("client_email")?, client_phone: r.get("client_phone")?, address: r.get("address")?,
             lead: r.get("lead")?, team, rate: r.get::<_, Option<i64>>("rate")?.map(Cents), budget: r.get::<_, Option<i64>>("budget")?.map(Secs),
             tax: Ppm(r.get("tax")?), install_date: r.get("install_date")?, created: At(r.get("created")?),
@@ -210,7 +210,7 @@ fn save_edit(c: &Transaction, id: &Id, b: &ProjectPatch, code: Option<String>) -
     let lead = b.lead.as_deref().map(check::id);
     known_people(c, "lead", lead.as_ref().and_then(Option::as_ref).map_or(&[], std::slice::from_ref))?;
     c.prepare_cached(
-        "UPDATE projects SET name = COALESCE(:name, name), code = COALESCE(:code, code), color = COALESCE(:color, color), client_name = COALESCE(:client, client_name),
+        "UPDATE projects SET name = COALESCE(:name, name), code = COALESCE(:code, code), color = COALESCE(:color, color), house = COALESCE(:house, house), client_name = COALESCE(:client, client_name),
          client_email = COALESCE(:email, client_email), client_phone = COALESCE(:phone, client_phone), address = COALESCE(:address, address),
          lead = CASE WHEN :lead_set THEN :lead ELSE lead END, install_date = CASE WHEN :install_set THEN :install ELSE install_date END,
          rate = COALESCE(:rate, rate), budget = COALESCE(:budget, budget), tax = COALESCE(:tax, tax),
@@ -218,7 +218,7 @@ fn save_edit(c: &Transaction, id: &Id, b: &ProjectPatch, code: Option<String>) -
            WHEN contract_status = 'signed' AND (upfront_waived OR upfront_paid IS NOT NULL) THEN 'active' ELSE 'pending' END
          WHERE id = :id",
     )?.execute(named_params! {
-        ":name": name, ":code": code, ":color": color, ":client": client, ":email": text("client_email", &b.client_email, 254)?,
+        ":name": name, ":code": code, ":color": color, ":house": b.house.map(HouseStyle::as_str), ":client": client, ":email": text("client_email", &b.client_email, 254)?,
         ":phone": text("client_phone", &b.client_phone, 50)?, ":address": text("address", &b.address, 1000)?,
         ":lead_set": lead.is_some(), ":lead": lead.flatten(), ":install_set": install.is_some(), ":install": install.flatten(),
         ":rate": b.rate.map(|v| check::cents("rate", v)).transpose()?, ":budget": b.budget.map(|v| check::secs("budget", v)).transpose()?,

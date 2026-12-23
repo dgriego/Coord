@@ -13,7 +13,7 @@ import { Invoices, Pay } from "../../outside/client/Invoices.tsx"
 import { headline, longDay, whereIs } from "../../outside/client/words.ts"
 import { Off } from "../../outside/Off.tsx"
 import { attempt, Button } from "../../ui/index.tsx"
-import { Facade, kindOf } from "../Facade.tsx"
+import { Facade } from "../Facade.tsx"
 import { Scene } from "../Scene.tsx"
 import { hourNow } from "../sky.ts"
 import { pictureOf, type Seen } from "./picture.ts"
@@ -53,8 +53,8 @@ export default function ClientHouse({ link }: { link: string }) {
   return <div class={`coord visit`}><div class={`world ${hourNow()}${unsigned ? " reading-it" : ""}`}>
     <div class="band beside"><header class="title"><p class="visit-studio">{studio.name}</p><h1>{home.project_name}</h1><p class="sub">{headline(home)}</p></header>
     <div class="picture">{pieces.length > 0
-      ? <Scene rooms={rooms} color={home.color} name={home.project_name} room={room} piece={focus?.id} onRoom={(r) => setLook({ room: r })} onPiece={(p) => setLook({ room: p.room, piece: p.id })} />
-      : <div class="visit-lot"><Facade kind={kindOf({ name: home.project_name })} color={home.color} lights={0} sketch={unsigned || upfront !== null} /></div>}</div></div>
+      ? <Scene rooms={rooms} house={home.house} color={home.color} name={home.project_name} room={room} piece={focus?.id} onRoom={(r) => setLook({ room: r })} onPiece={(p) => setLook({ room: p.room, piece: p.id })} />
+      : <div class="visit-lot"><Facade house={home.house} color={home.color} lights={0} sketch={unsigned || upfront !== null} /></div>}</div></div>
     <main id="content" class="ground"><div class="ground-in">
       {!line && (look?.room || look?.piece) && <Button look="ghost" class="visit-back" onClick={() => setLook(lines.some((l) => l.decision === "pending") ? null : {})}>{lines.some((l) => l.decision === "pending") ? "Back to the questions" : "See the whole house"}</Button>}
       <div class="announce" role="status">{signed && !look?.room && <p class="just-signed"><span aria-hidden>{signed}</span>Signed. Thank you.</p>}</div>

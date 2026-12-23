@@ -84,3 +84,35 @@ test("a finished house moves out of the neighborhood and can come back", async (
   await page.goto("/")
   await expect(page.getByRole("link", { name: /Hollis House/ })).toBeVisible()
 })
+
+test("pick a house's style and color, and change them later", async ({ page, browser }) => {
+  await studioWith(page)
+  await page.goto("/new")
+  await page.getByLabel("What do you call it?").fill("Fir Point")
+  await page.getByLabel("Who's it for?").fill("The Hollis family")
+  await page.getByRole("button", { name: "Kitchen", exact: true }).click()
+  await page.getByRole("button", { name: "A-frame" }).click()
+  await page.getByRole("button", { name: "Color #9c3f3a" }).click()
+  await page.getByRole("button", { name: "Add it to the neighborhood" }).click()
+  await saved(page)
+
+  // It's still that house after a reload, and changing it sticks.
+  await page.getByRole("button", { name: "House style" }).click()
+  const looks = page.getByRole("dialog", { name: "How Fir Point looks" })
+  await expect(looks.getByRole("button", { name: "A-frame" })).toHaveAttribute("aria-pressed", "true")
+  await expect(looks.getByRole("button", { name: "Color #9c3f3a" })).toHaveAttribute("aria-pressed", "true")
+  await looks.getByRole("button", { name: "Victorian" }).click()
+  await saved(page)
+  await looks.getByLabel("Any color").fill("#12ab90")
+  await saved(page)
+  await page.reload()
+  await page.getByRole("button", { name: "House style" }).click()
+  await expect(looks.getByRole("button", { name: "Victorian" })).toHaveAttribute("aria-pressed", "true")
+  await expect(looks.getByLabel("Any color")).toHaveValue("#12ab90")
+  await looks.getByRole("button", { name: "Done" }).click()
+
+  // The client sees the same one.
+  const { url } = await (await page.request.post(`/api/links/client/${page.url().split("/h/")[1]!.split("/")[0]}`, { headers: { "x-coord": "1" } })).json() as { url: string }
+  const client = await outsider(browser, url)
+  await expect(client.locator(".facade.painted")).toHaveCSS("--house", "#12ab90")
+})

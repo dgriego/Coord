@@ -18,7 +18,7 @@ wire! {
     pub struct PortalItem { pub name: String, pub room: String, pub qty: u32, pub color: String, pub image: Option<Id>, pub step: PortalStep, pub eta: Option<Day> }
     /// Everything the client needs, on one page.
     pub struct PortalHome {
-        pub studio: PortalStudio, pub project_name: String, pub client_name: String, pub color: String,
+        pub studio: PortalStudio, pub project_name: String, pub client_name: String, pub color: String, pub house: HouseStyle,
         pub contract: Option<PortalContract>, pub proposals: Vec<PortalProposal>, pub items: Vec<PortalItem>, pub invoices: Vec<PortalInvoice>,
         pub install_date: Option<Day>,
     }

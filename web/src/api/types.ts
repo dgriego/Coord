@@ -71,7 +71,8 @@ export type JoinIn = { token: string, name: string, email: string, password: str
 export type PersonPatch = { name?: string, title?: string, color?: string, owner?: boolean, sees_costs?: boolean, active?: boolean, };
 export type StudioPatch = { name?: string, address?: string, ship_to?: string, tz?: string, billing?: BillingMode, upfront_name?: string, upfront_default?: Cents, rate?: Cents, markup?: Ppm, tax?: Ppm, increment_min?: number, pay_instructions?: string, ack_days?: number, proposal_days?: number, };
 export type ProjectStatus = "pending" | "active" | "archived";
-export type ProjectCard = { id: string, name: string, code: string, color: string, client_name: string, status: ProjectStatus, 
+export type HouseStyle = "cottage" | "traditional" | "modern" | "midcentury" | "ranch" | "victorian" | "colonial" | "a_frame" | "craftsman" | "farmhouse" | "tudor" | "spanish" | "townhouse" | "building" | "cabin" | "beach";
+export type ProjectCard = { id: string, name: string, code: string, color: string, house: HouseStyle, client_name: string, status: ProjectStatus, 
 /**
  * Pinned to this person's sidebar.
  */
@@ -84,7 +85,7 @@ export type Project = { id: string, name: string,
 /**
  * Short code used in PO numbers: HILL gives HILL-01. Locked once a PO is sent.
  */
-code: string, color: string, status: ProjectStatus, pinned: boolean, client_name: string, client_email: string, client_phone: string, 
+code: string, color: string, house: HouseStyle, status: ProjectStatus, pinned: boolean, client_name: string, client_email: string, client_phone: string, 
 /**
  * Job site.
  */
@@ -93,8 +94,8 @@ address: string, lead: string | null, team: Array<string>,
  * Hourly rate and budgeted hours. Null until the project is active.
  */
 rate: Cents | null, budget: Secs | null, tax: Ppm, install_date: string | null, created: At, };
-export type ProjectIn = { name: string, code?: string, client_name: string, client_email: string, address: string, color?: string, lead?: string, team: Array<string>, rooms: Array<string>, };
-export type ProjectPatch = { name?: string, code?: string, color?: string, pinned?: boolean, client_name?: string, client_email?: string, client_phone?: string, address?: string, lead?: string, team?: Array<string>, rate?: Cents, budget?: Secs, tax?: Ppm, install_date?: string, archived?: boolean, };
+export type ProjectIn = { name: string, code?: string, client_name: string, client_email: string, address: string, color?: string, house?: HouseStyle, lead?: string, team: Array<string>, rooms: Array<string>, };
+export type ProjectPatch = { name?: string, code?: string, color?: string, house?: HouseStyle, pinned?: boolean, client_name?: string, client_email?: string, client_phone?: string, address?: string, lead?: string, team?: Array<string>, rate?: Cents, budget?: Secs, tax?: Ppm, install_date?: string, archived?: boolean, };
 export type Room = { id: string, name: string, budget: Cents, money: RoomMoney, };
 export type RoomIn = { name: string, budget?: Cents, };
 export type RoomPatch = { name?: string, budget?: Cents, position?: number, };
@@ -385,7 +386,7 @@ export type LinkAudience = "client" | "vendor" | "trade";
 export type OpenIn = { token: string, };
 export type Opened = { link_id: string, audience: LinkAudience, };
 export type PortalStudio = { name: string, pay_instructions: string, };
-export type PortalHome = { studio: PortalStudio, project_name: string, client_name: string, color: string, contract: PortalContract | null, proposals: Array<PortalProposal>, items: Array<PortalItem>, invoices: Array<PortalInvoice>, install_date: string | null, };
+export type PortalHome = { studio: PortalStudio, project_name: string, client_name: string, color: string, house: HouseStyle, contract: PortalContract | null, proposals: Array<PortalProposal>, items: Array<PortalItem>, invoices: Array<PortalInvoice>, install_date: string | null, };
 export type PortalItem = { name: string, room: string, qty: number, color: string, image: string | null, step: PortalStep, eta: string | null, };
 export type PortalStep = "choosing" | "approved" | "ordered" | "making" | "on_its_way" | "arrived" | "installed";
 export type PortalContract = { file: string, fields: Array<ContractField>, values: Record<string, string>, signed: At | null, signed_by: string, upfront_name: string, upfront: Cents, upfront_paid: boolean, 

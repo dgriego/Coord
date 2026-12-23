@@ -21,10 +21,10 @@ pub fn mark_opened(c: &Connection, project: &Id) -> Res<()> {
 
 pub fn home(c: &Connection, project: &Id) -> Res<PortalHome> {
     let studio = c.prepare_cached("SELECT name, pay_instructions FROM studio")?.query_row([], |r| Ok(PortalStudio { name: r.get(0)?, pay_instructions: r.get(1)? }))?;
-    let (project_name, client_name, color, install_date) = c.prepare_cached("SELECT name, client_name, color, install_date FROM projects WHERE id = ?")?
-        .query_row([project], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?;
+    let (project_name, client_name, color, install_date, house) = c.prepare_cached("SELECT name, client_name, color, install_date, house FROM projects WHERE id = ?")?
+        .query_row([project], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, word(r, "house")?)))?;
     Ok(PortalHome {
-        studio, project_name, client_name, color, contract: contract(c, project)?, proposals: proposals(c, project)?,
+        studio, project_name, client_name, color, house, contract: contract(c, project)?, proposals: proposals(c, project)?,
         items: progress(c, project)?, invoices: invoices(c, project)?, install_date,
     })
 }
