@@ -1,6 +1,7 @@
 // Finding your own settings, and who's on a project.
 import { expect, test } from "@playwright/test"
 import { outsider, saved, studioWith, takeLink } from "../bench.ts"
+import { timerRan } from "../days.ts"
 import { newEmail, PASSWORD } from "../studio.ts"
 import { build } from "./house.ts"
 
@@ -117,37 +118,43 @@ test("pick a house's style and color, and change them later", async ({ page, bro
   await expect(client.locator(".facade.painted")).toHaveCSS("--house", "#12ab90")
 })
 
-test("one click starts a house's timer and one stops it, with no note needed", async ({ page }) => {
-  await studioWith(page)
+test("one click starts a house's timer, and stopping it asks what it was", async ({ page }) => {
+  const owner = await studioWith(page)
   await page.goto("/")
   await build(page)
-  const clock = page.getByRole("group", { name: "Timer for Hollis House" }), digits = clock.getByRole("timer")
+  const clock = page.getByRole("group", { name: "Timer for Hollis House" }), digits = clock.getByRole("timer"), corner = page.getByRole("group", { name: "Timer running on Hollis House" })
+  const start = clock.getByRole("button", { name: "Start the timer" }), stop = clock.getByRole("button", { name: "Stop the timer" }), asks = page.getByRole("dialog", { name: "What did you work on?" })
   await expect(digits).toHaveText("00:00:00")
-  await clock.getByRole("button", { name: "Start the timer" }).click()
+  await start.click()
   await expect(digits).toHaveText("00:00:01")
-  // The house shows its own timer, and the corner carries it everywhere else.
-  const corner = page.getByRole("group", { name: "Timer running on Hollis House" })
   await expect(corner).toHaveCount(0)
-  await clock.getByRole("button", { name: "Stop the timer" }).click()
-  await expect(page.getByText(/^Saved /)).toBeVisible()
+  // A slip of the hand isn't work, so there's nothing to save or ask.
+  await stop.click()
+  await expect(page.getByText("Under a minute, so nothing was saved")).toBeVisible()
+  await expect(asks).toHaveCount(0)
 
-  // A note is there for whoever wants one.
-  await clock.getByRole("button", { name: "Start the timer" }).click()
-  await clock.getByRole("button", { name: /hours so far/ }).click()
-  await page.getByLabel("Add a note, if you like").fill("Drapery drawings")
-  await page.keyboard.press("Escape")
-  await clock.getByRole("button", { name: "Stop the timer" }).click()
+  const run = async (): Promise<void> => { await start.click(); await saved(page); timerRan(owner, 12 * 60); await page.reload(); await expect(digits).toContainText("00:12:") }
+  await run()
+  await stop.click()
+  await expect(asks).toContainText("0:12 on Hollis House is saved")
+  await asks.getByLabel("A few words").fill("Drapery drawings")
+  await page.keyboard.press("Enter")
+  await expect(asks).toHaveCount(0)
   await saved(page)
 
-  await clock.getByRole("button", { name: "Start the timer" }).click()
-  await saved(page)
+  // The same again is one click, and the corner asks too.
+  await run()
   await page.goto("/")
   await corner.getByRole("button", { name: "Stop the timer" }).click()
-  await expect(corner).toHaveCount(0)
+  await asks.getByRole("button", { name: "Drapery drawings" }).click()
   await saved(page)
   await page.getByRole("link", { name: /Hollis House/ }).click()
-  await clock.getByRole("button", { name: /hours so far/ }).click()
+  // Skipping it keeps the time.
+  await run()
+  await stop.click()
+  await asks.getByRole("button", { name: "Skip" }).click()
+  await saved(page)
+  await clock.getByRole("button", { name: "0:36 hours so far. See more" }).click()
   await page.getByRole("link", { name: "All hours" }).click()
-  const notes = page.getByLabel("What you did", { exact: true })
-  await expect.poll(() => notes.evaluateAll((all) => all.map((x) => (x as HTMLInputElement).value).filter(Boolean))).toEqual(["Drapery drawings"])
+  await expect.poll(() => page.getByLabel("What you did", { exact: true }).evaluateAll((all) => all.map((x) => (x as HTMLInputElement).value).toSorted())).toEqual(["", "", "Drapery drawings", "Drapery drawings"])
 })

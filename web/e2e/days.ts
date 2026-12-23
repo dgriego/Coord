@@ -11,12 +11,23 @@ const open = (path: string): DatabaseSync => {
   return db
 }
 
-/** Moves everything that ever happened in this studio, and every date in it, back by some days. */
-export function daysPass(owner: string, days: number): void {
+function studioOf(owner: string): DatabaseSync {
   const control = open("control.db")
   const { studio_id } = control.prepare("SELECT studio_id FROM users WHERE email = ?").get(owner) as { studio_id: string }
   control.close()
-  const db = open(`studios/${studio_id}/studio.db`)
+  return open(`studios/${studio_id}/studio.db`)
+}
+
+/** Makes the timer that's on now one that was started a while ago. */
+export function timerRan(owner: string, secs: number): void {
+  const db = studioOf(owner)
+  db.exec(`UPDATE timers SET started = started - ${secs}`)
+  db.close()
+}
+
+/** Moves everything that ever happened in this studio, and every date in it, back by some days. */
+export function daysPass(owner: string, days: number): void {
+  const db = studioOf(owner)
   for (const { name: table } of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as { name: string }[]) {
     for (const { name, type } of db.prepare(`PRAGMA table_info("${table}")`).all() as { name: string; type: string }[]) {
       // A moment is a number of seconds; nothing else in a test studio is that large.

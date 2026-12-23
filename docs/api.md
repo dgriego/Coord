@@ -54,8 +54,8 @@ reply; no arrow means 204. M = any member, C = sees costs, O = owner.
 | GET | /projects/{id}/time | M → `{summary: TimeSummary, entries: TimeEntry[]}` newest first |
 | POST | /projects/{id}/time TimeIn | M → TimeEntry |
 | PATCH DELETE | /time/{id} | M: own, O: any. Refused once invoiced |
-| POST | /timer TimerIn | M → Timer. Starting one stops and saves any other |
-| POST | /timer/stop TimerStopIn | M → TimeEntry \| null |
+| POST | /timer TimerIn | M → Timer. Starting one stops and saves any other. Under a minute is not saved |
+| POST | /timer/stop TimerStopIn | M → TimeEntry \| null when thrown away, not running, or under a minute |
 
 ## Proposals (`proposals.rs`)
 | | | |

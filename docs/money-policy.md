@@ -145,7 +145,8 @@ the client; nothing changes it afterward.
 
 ## 7. Time
 
-- Time is recorded in seconds from the timer or manual entry.
+- Time is recorded in seconds from the timer or manual entry. A timer stopped in under a minute
+  saves nothing, so a slip of the hand is never rounded up and billed.
 - **All time is billable by default**, and an entry can be marked non-billable. Non-billable time
   never reaches an invoice, never draws down the deposit and never counts as hours past it.
   It still counts toward a project's total hours and is shown as its own figure.

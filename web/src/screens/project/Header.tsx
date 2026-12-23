@@ -42,7 +42,7 @@ function InstallNote({ project: p }: { project: Project }) {
 function TimerButton({ project: p }: { project: Project }) {
   const timer = me.value?.timer
   if (p.status === "archived") return null
-  if (timer?.project_id === p.id) return <Button aria-label="Stop timer" onClick={() => { if (timer.task) void stopTimer(timer.task); else document.getElementById("timer-panel")?.showPopover() }}><Square /><span class="wide-only">Stop timer</span></Button>
+  if (timer?.project_id === p.id) return <Button aria-label="Stop timer" onClick={() => void stopTimer(timer.task)}><Square /><span class="wide-only">Stop timer</span></Button>
   return <Button aria-label="Start timer" onClick={() => void startTimer(p.id, "")}><Play /><span class="wide-only">Start timer</span></Button>
 }
 

@@ -135,6 +135,7 @@ async fn starting_a_timer_stops_and_saves_the_other() {
     assert_eq!(me.timer.unwrap().project_id, elm);
     assert!(lee.get("/api/me").await.ok::<Me>().timer.is_some(), "everyone has their own");
 
+    sql(&w, "UPDATE timers SET started = started - 60").await;
     let e: Option<TimeEntry> = sam.post("/api/timer/stop", json!({"task": "Trade show", "discard": false})).await.ok();
     assert_eq!(e.unwrap().task, "Trade show");
     let none: Option<TimeEntry> = sam.post("/api/timer/stop", json!({"discard": false})).await.ok();
@@ -143,6 +144,28 @@ async fn starting_a_timer_stops_and_saves_the_other() {
     assert!(thrown.is_none());
     assert_eq!(time(&sam, &oak).await.1.len(), 1);
     assert!(lee.get("/api/me").await.ok::<Me>().timer.is_none());
+}
+
+#[tokio::test]
+async fn under_a_minute_is_never_saved() {
+    let w = World::new();
+    let sam = w.owner("sam@example.com").await;
+    let (oak, elm) = (project(&sam, "Oak").await.project.id, project(&sam, "Elm").await.project.id);
+    let start = async |id: &str| sam.post("/api/timer", json!({"project_id": id, "task": "Drawings"})).await.is(200);
+    let stop = async || sam.post("/api/timer/stop", json!({"discard": false})).await.ok::<Option<TimeEntry>>();
+    // Stopped by hand, stopped by starting another, and with a clock that was set back.
+    start(&oak).await;
+    assert!(stop().await.is_none());
+    start(&oak).await;
+    start(&elm).await;
+    sql(&w, "UPDATE timers SET started = started + 600").await;
+    assert!(stop().await.is_none());
+    assert!(sam.get("/api/me").await.ok::<Me>().timer.is_none(), "it still stops");
+    assert!(time(&sam, &oak).await.1.is_empty() && time(&sam, &elm).await.1.is_empty());
+
+    start(&oak).await;
+    sql(&w, "UPDATE timers SET started = started - 60").await;
+    assert!(stop().await.unwrap().time.0 >= 60);
 }
 
 #[tokio::test]

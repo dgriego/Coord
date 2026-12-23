@@ -11,6 +11,7 @@ import { BottomBar, TopBar } from "./Bars.tsx"
 import { Jump } from "./Jump.tsx"
 import { ChangePassword, changing } from "./MeMenu.tsx"
 import { Sidebar } from "./Sidebar.tsx"
+import { WorkedOn } from "./WorkedOn.tsx"
 import { jumpOpen, projectsOpen } from "./state.ts"
 
 function Page() {
@@ -60,6 +61,6 @@ export default function Shell() {
     </div>
     {jumpOpen.value && <Jump />}
     {projectsOpen.value && <AllProjects />}
-    {changing.value && <ChangePassword />}
+    {changing.value && <ChangePassword />}<WorkedOn />
   </div>
 }

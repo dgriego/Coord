@@ -40,11 +40,18 @@ export async function startTimer(project_id: string, task: string): Promise<void
   await attempt(() => api.post<Timer>("/timer", { project_id, task }))
   await Promise.all([loadMe(), refresh()])
 }
+/** Time that was just saved with nothing said about it, for `WorkedOn` to ask. */
+export const finished = signal<TimeEntry | null>(null)
+
+/** Saves what the timer measured, then asks what it was if nobody has said. The server drops anything under a minute. */
 export async function stopTimer(task: string, discard = false): Promise<TimeEntry | null> {
+  const timer = me.value?.timer, short = timer ? elapsed(timer) < 60 : false
   show(null)
   let entry: TimeEntry | null = null
   const ok = await attempt(async () => { entry = await api.post<TimeEntry | null>("/timer/stop", { task, discard }) })
   await Promise.all([loadMe(), refresh()])
-  if (ok) toast(entry ? `Saved ${minutes((entry as TimeEntry).time)}` : "Timer thrown away")
-  return entry
+  const saved = entry as TimeEntry | null
+  if (saved && !saved.task) finished.value = saved
+  else if (ok) toast(saved ? `Saved ${minutes(saved.time)}` : discard ? "Timer thrown away" : short ? "Under a minute, so nothing was saved" : "The timer was already stopped")
+  return saved
 }

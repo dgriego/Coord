@@ -11,10 +11,12 @@ const busy = new WeakMap<Page, { now: Set<Request>; at: number }>()
 /** Knows what's on its way to the server, so `saved` can wait for it. */
 function watch(page: Page): void {
   const line = { now: new Set<Request>(), at: 0 }
-  const over = (r: Request): void => { if (line.now.delete(r)) line.at = Date.now() }
-  page.on("request", (r) => {
+  const over = (r: Request): void => {
     // Leaving a page drops what it was still asking for, and the browser doesn't always say so.
     if (r.isNavigationRequest()) line.now.clear()
+    if (line.now.delete(r)) line.at = Date.now()
+  }
+  page.on("request", (r) => {
     if (r.url().includes("/api/")) line.now.add(r)
   }).on("requestfinished", over).on("requestfailed", over)
   busy.set(page, line)

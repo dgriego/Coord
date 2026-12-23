@@ -134,16 +134,22 @@ fn running(c: &Connection, person: &Id) -> Res<Option<Timer>> {
         .query_row([person], |r| Ok(Timer { project_id: r.get(0)?, task: r.get(1)?, started: At(r.get(2)?) })).optional()?)
 }
 
-/// Turns the timer off and saves what it measured, on the day it was started.
-fn finish(c: &Transaction, person: &Id, t: Timer) -> Res<TimeEntry> {
+/// Anything shorter was a slip of the hand, not work. Rounding up would still bill it.
+const LEAST: i64 = 60;
+
+/// Turns the timer off and saves what it measured, on the day it was started. Under a minute, there is nothing to save.
+fn finish(c: &Transaction, person: &Id, t: Timer) -> Res<Option<TimeEntry>> {
     c.prepare_cached("DELETE FROM timers WHERE person_id = ?")?.execute([person])?;
+    // The clock can be set back while a timer runs, and that saves nothing either.
+    let time = Secs(now().0 - t.started.0);
+    if time.0 < LEAST {
+        return Ok(None);
+    }
     let day = match jiff::Timestamp::from_second(t.started.0) {
         Ok(at) => at.to_zoned_datetime(zone(c)?).date().to_string(),
         Err(_) => today(c)?,
     };
-    // The clock can be set back while a timer runs.
-    let time = Secs((now().0 - t.started.0).max(1));
-    save(c, TimeEntry { id: new_id(), project_id: t.project_id, person: person.clone(), task: t.task, day, time, billed: time, billable: true, invoice_id: None })
+    save(c, TimeEntry { id: new_id(), project_id: t.project_id, person: person.clone(), task: t.task, day, time, billed: time, billable: true, invoice_id: None }).map(Some)
 }
 
 async fn start(actor: Actor, Body(b): Body<TimerIn>) -> Res<Json<Timer>> {
@@ -174,7 +180,7 @@ async fn stop(actor: Actor, Body(b): Body<TimerStopIn>) -> Res<Json<Option<TimeE
             return Ok(None);
         }
         let task = task.unwrap_or(t.task);
-        finish(c, &actor.id, Timer { task, ..t }).map(Some)
+        finish(c, &actor.id, Timer { task, ..t })
     }).await?;
     Ok(Json(out))
 }

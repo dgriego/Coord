@@ -1,10 +1,9 @@
 // The running timer. It shows on every page and can be stopped from any of them.
-import { useState } from "preact/hooks"
 import { useData } from "../api/data.ts"
 import type { ProjectCard, Timer } from "../api/types.ts"
 import { me } from "../me.ts"
 import { Link } from "../router.tsx"
-import { Action, Button, Dot, Field, Input, Popover } from "../ui/index.tsx"
+import { Action, Button, Dot, Popover } from "../ui/index.tsx"
 import { clock, elapsed, stopTimer, useTick } from "./state.ts"
 
 export function TimerPill() {
@@ -14,17 +13,15 @@ export function TimerPill() {
 
 function Running({ timer }: { timer: Timer }) {
   useTick(true)
-  const [task, setTask] = useState(timer.task)
   const project = useData<ProjectCard[]>("/projects").data?.find((p) => p.id === timer.project_id)
   const time = clock(elapsed(timer))
   return <div class="timer-pill" role="group" aria-label={`Timer running${project ? ` on ${project.name}` : ""}`}>
-    <Popover class="timer-face" label="Timer details" trigger={<><span class="pulse" /><span class="timer-time num">{time}</span><span class="timer-what truncate">{task || project?.name}</span></>}>
-      {(close) => <form class="stack gap-12" onSubmit={(e) => { e.preventDefault(); close(); void stopTimer(task.trim()) }}>
+    <Popover class="timer-face" label="Timer details" trigger={<><span class="pulse" /><span class="timer-time num">{time}</span><span class="timer-what truncate">{timer.task || project?.name}</span></>}>
+      {(close) => <div class="stack gap-12">
         {project && <Link to={`/p/${project.id}`} class="row small"><Dot color={project.color} />{project.name}</Link>}
-        <Field label="Add a note, if you like"><Input value={task} onValue={setTask} placeholder="Drapery drawings" maxLength={200} /></Field>
-        <div class="row spread"><Action look="ghost" size="sm" run={async () => { close(); await stopTimer(task, true) }}>Throw away</Action><Button look="primary" size="sm" type="submit">Stop and save</Button></div>
-      </form>}
+        <div class="row spread"><Action look="ghost" size="sm" run={async () => { close(); await stopTimer("", true) }}>Throw away</Action><Button look="primary" size="sm" onClick={() => { close(); void stopTimer(timer.task) }}>Stop and save</Button></div>
+      </div>}
     </Popover>
-    <button type="button" class="timer-stop" onClick={() => void stopTimer(task.trim())} aria-label="Stop the timer"><i />Stop</button>
+    <button type="button" class="timer-stop" onClick={() => void stopTimer(timer.task)} aria-label="Stop the timer"><i />Stop</button>
   </div>
 }

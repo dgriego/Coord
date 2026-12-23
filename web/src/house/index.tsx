@@ -4,6 +4,7 @@ import "./house.css"
 import { useEffect, useLayoutEffect } from "preact/hooks"
 import { go, match, path } from "../router.tsx"
 import { ChangePassword, changing } from "../shell/MeMenu.tsx"
+import { WorkedOn } from "../shell/WorkedOn.tsx"
 import { House } from "./House.tsx"
 import { NewHouse } from "./NewHouse.tsx"
 import { Paper, paperAt } from "./Paper.tsx"
@@ -25,5 +26,5 @@ function Place() {
   return <div class="coord">{at === "/" ? <Neighborhood /> : at === "/new" ? <NewHouse /> : at === "/studio" ? <Studio /> : house ? <House key={house.id} params={house} /> : <Moved />}</div>
 }
 export default function HouseApp() {
-  return <><Place />{changing.value && <ChangePassword />}</>
+  return <><Place /><WorkedOn />{changing.value && <ChangePassword />}</>
 }
