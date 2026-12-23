@@ -39,20 +39,3 @@ const forClient = (i: Item): string => {
 }
 /** "Where's my sofa?" answered before the phone is put down. */
 export const answerFor = (i: Item, h: Hub, me: string): string => clientMessage(h, me, `Your ${many(i)} ${is(i)} ${forClient(i)}.${h.project.install_date ? ` We're still planning to install on ${niceDay(h.project.install_date)}.` : ""}`)
-
-/** The Friday note. One designer said hers "completely quelled the massive amount of emails". */
-export function weeklyNote(h: Hub, me: string, link: string): string {
-  const at = (s: Stage): Item[] => h.items.filter((i) => stageOf(i) === s)
-  const names = (items: Item[]): string => list([...items.slice(0, 5).map(many), ...(items.length > 5 ? [`${items.length - 5} more`] : [])])
-  const coming = at("coming").filter((i) => due(i)).sort((a, b) => due(a)!.localeCompare(due(b)!))
-  const lines = [
-    at("here").length > 0 && `Already here: ${names(at("here"))}.`,
-    coming.length > 0 && `Arriving next: ${coming.slice(0, 4).map((i) => `${many(i)} (${niceDay(due(i)!)})`).join(", ")}.`,
-    at("coming").length > coming.length && `Being made: ${names(at("coming").filter((i) => !due(i)))}.`,
-    at("yes").length > 0 && `Being ordered now: ${names(at("yes"))}.`,
-    at("asked").length > 0 && `We need a yes from you on: ${names(at("asked"))}. You can answer here: ${link}`,
-    at("asked").length === 0 && `You can see everything here any time: ${link}`,
-    h.project.install_date && `Install day is ${niceDay(h.project.install_date)}.`,
-  ].filter(Boolean)
-  return clientMessage(h, me, `Here's where ${h.project.name} stands this week.\n\n${lines.join("\n")}`)
-}

@@ -25,7 +25,7 @@ One color has one meaning: lamp yellow is a light left on for you.
 
 Checked in December 2026. Programa, Studio Designer, DesignFiles, Gather, Mydoma and Design Manager
 are built around tables of records, and most charge by the seat. What designers still do by hand, and Coord does:
-the whole state of a house at a glance, the weekly note to the client, the dates a mill or a vendor
+the whole state of a house at a glance, the dates a mill or a vendor
 won't warn you about, moving a spreadsheet in by pasting it, and doing any of it on a phone on site.
 
 ## How we decide
